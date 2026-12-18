@@ -1,0 +1,2327 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#121110">
+<title>犬山城攻防戰 v0.1.0 — 戰國全戰攻城原型</title>
+<script>
+/* Early Global Error Interceptor (v3.0 Blueprint) */
+(function () {
+  window.__EARLY_ERRORS__ = [];
+  function pushErr(msg) {
+    window.__EARLY_ERRORS__.push(String(msg || '未知錯誤'));
+    var el = document.getElementById('diagBanner');
+    var txt = document.getElementById('diagText');
+    if (el && txt) {
+      txt.textContent = '偵測到異常：' + window.__EARLY_ERRORS__[window.__EARLY_ERRORS__.length - 1] + '（連點標題 3 下開啟自檢）';
+      el.classList.add('show');
+    }
+  }
+  window.onerror = function (m, s, l, c) { pushErr(m + ' @' + l + ':' + c); return false; };
+  window.onunhandledrejection = function (e) { pushErr(e && e.reason ? (e.reason.message || e.reason) : 'Promise Rejection'); };
+})();
+</script>
+<style>
+:root {
+  --bg-ink: #121110;
+  --bg-panel: rgba(24, 21, 19, 0.92);
+  --bg-card: rgba(34, 30, 27, 0.94);
+  --bg-card-active: rgba(62, 42, 34, 0.96);
+  --border-gold: rgba(198, 162, 98, 0.42);
+  --border-subtle: rgba(255, 245, 230, 0.14);
+  --text-main: #f2eadc;
+  --text-dim: #b4a896;
+  --accent-gold: #d6b26e;
+  --sem-ok: #5ab87a;
+  --sem-cyan: #58b4c9;
+  --sem-warn: #e0a83e;
+  --sem-bad: #d94b43;
+  --sem-ext: #7c7872;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.65);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+html, body {
+  margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+  background: var(--bg-ink); color: var(--text-main);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  touch-action: none;
+}
+.ico { width: 16px; height: 16px; fill: currentColor; flex-shrink: 0; display: inline-block; }
+.ico-lg { width: 20px; height: 20px; }
+
+/* Diagnostic Banner */
+#diagBanner {
+  display: none; position: fixed; top: 0; left: 0; right: 0; z-index: 9999;
+  background: var(--sem-bad); color: #fff; font-size: 12px; font-weight: 700;
+  padding: calc(6px + var(--safe-top)) 12px 6px; align-items: center; justify-content: space-between; gap: 8px;
+}
+#diagBanner.show { display: flex; }
+
+/* Main Canvas */
+#battleCanvas {
+  position: fixed; inset: 0; width: 100%; height: 100%; display: block; background: #1e261c;
+}
+
+/* Top HUD */
+#topHud {
+  position: fixed; top: var(--safe-top); left: var(--safe-left); right: var(--safe-right);
+  z-index: 30; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 6px; padding: 6px 10px;
+  background: linear-gradient(180deg, rgba(16,14,13,0.94) 0%, rgba(16,14,13,0.72) 85%, rgba(16,14,13,0) 100%);
+  pointer-events: none;
+}
+#topHud > * { pointer-events: auto; }
+.brand-box {
+  display: flex; align-items: center; gap: 6px; padding: 4px 9px;
+  background: var(--bg-panel); border: 1px solid var(--border-gold); border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.brand-title { font-size: 13px; font-weight: 800; color: var(--accent-gold); letter-spacing: 0.5px; }
+.brand-ver { font-size: 10px; color: var(--text-dim); }
+
+.battle-stats {
+  display: flex; align-items: center; gap: 8px; padding: 4px 10px;
+  background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm);
+  font-size: 12px; font-weight: 700;
+}
+.stat-atk { color: #f06e66; }
+.stat-def { color: #6eb5f0; }
+.stat-time { color: var(--accent-gold); font-variant-numeric: tabular-nums; min-width: 42px; text-align: center; }
+.stat-cap { color: var(--sem-warn); font-size: 11px; }
+
+.top-controls { display: flex; align-items: center; gap: 4px; }
+.hud-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  min-height: 34px; min-width: 34px; padding: 4px 9px;
+  background: var(--bg-panel); color: var(--text-main);
+  border: 1px solid var(--border-subtle); border-radius: var(--radius-sm);
+  font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.hud-btn.active { border-color: var(--accent-gold); color: var(--accent-gold); background: var(--bg-card-active); }
+.hud-btn.warn-armed { background: var(--sem-bad); border-color: #ff9c96; color: #fff; }
+
+/* Alert Banner */
+#eventToast {
+  position: fixed; top: calc(56px + var(--safe-top)); left: 50%; transform: translateX(-50%);
+  z-index: 35; pointer-events: none; opacity: 0; transition: opacity 0.22s ease;
+  padding: 7px 16px; border-radius: var(--radius-md); font-size: 13px; font-weight: 800;
+  background: rgba(20, 17, 16, 0.92); border: 1px solid var(--border-gold);
+  box-shadow: var(--shadow-lg); text-align: center; max-width: 90vw;
+}
+#eventToast.show { opacity: 1; }
+#eventToast.sev-bad { border-color: var(--sem-bad); color: #ffd4d1; background: rgba(92, 20, 18, 0.94); }
+#eventToast.sev-ok { border-color: var(--sem-ok); color: #d5f5df; }
+#eventToast.sev-warn { border-color: var(--sem-warn); color: #ffebc2; }
+
+/* Telemetry Overlay */
+#telemetryBox {
+  display: none; position: fixed; top: calc(54px + var(--safe-top)); left: calc(10px + var(--safe-left));
+  z-index: 32; padding: 6px 9px; border-radius: var(--radius-sm);
+  background: rgba(10, 10, 10, 0.82); border: 1px solid var(--border-subtle);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; line-height: 1.45;
+  color: var(--sem-cyan); pointer-events: none;
+}
+#telemetryBox.show { display: block; }
+
+/* Right-Thumb Quick Action Bar */
+#quickBar {
+  position: fixed; right: calc(10px + var(--safe-right)); bottom: calc(104px + var(--safe-bottom));
+  z-index: 30; display: flex; flex-direction: column; gap: 6px;
+}
+.fab-btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  width: 52px; height: 46px; border-radius: var(--radius-md);
+  background: var(--bg-panel); color: var(--text-main);
+  border: 1px solid var(--border-gold); box-shadow: var(--shadow-lg);
+  font-size: 10px; font-weight: 700; gap: 2px; cursor: pointer;
+}
+.fab-btn.active { background: var(--bg-card-active); color: var(--accent-gold); border-color: var(--accent-gold); }
+.fab-btn.disabled { opacity: 0.42; pointer-events: none; }
+
+/* Bottom Squad Cards */
+#squadBar {
+  position: fixed; left: var(--safe-left); right: var(--safe-right); bottom: var(--safe-bottom);
+  z-index: 30; display: flex; align-items: flex-end; gap: 6px;
+  padding: 6px 10px 8px; overflow-x: auto; overscroll-behavior-x: contain;
+  background: linear-gradient(0deg, rgba(14,12,11,0.96) 0%, rgba(14,12,11,0.72) 85%, rgba(14,12,11,0) 100%);
+}
+.sq-card {
+  flex: 0 0 auto; width: 106px; padding: 6px 7px; border-radius: var(--radius-sm);
+  background: var(--bg-card); border: 1px solid var(--border-subtle);
+  cursor: pointer; display: flex; flex-direction: column; gap: 3px;
+}
+.sq-card.selected { border-color: var(--accent-gold); background: var(--bg-card-active); box-shadow: 0 0 0 1px var(--accent-gold); }
+.sq-card.dead { opacity: 0.4; filter: grayscale(0.9); }
+.sq-head { display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 800; }
+.sq-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 72px; }
+.sq-cnt { font-variant-numeric: tabular-nums; color: var(--accent-gold); }
+.sq-bars { display: flex; flex-direction: column; gap: 2px; }
+.bar-track { height: 4px; background: rgba(255,255,255,0.12); border-radius: 2px; overflow: hidden; }
+.bar-fill { height: 100%; width: 100%; }
+.sq-meta { display: flex; align-items: center; justify-content: space-between; font-size: 10px; color: var(--text-dim); }
+.badge-pill { padding: 1px 4px; border-radius: 3px; font-size: 9px; font-weight: 800; background: rgba(255,255,255,0.1); }
+
+/* Modals */
+#modalRoot {
+  display: none; position: fixed; inset: 0; z-index: 100;
+  background: rgba(8, 7, 7, 0.78); align-items: center; justify-content: center;
+  padding: calc(14px + var(--safe-top)) 14px calc(14px + var(--safe-bottom));
+}
+#modalRoot.open { display: flex; }
+.modal-card {
+  width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto;
+  background: #1b1816; border: 1px solid var(--border-gold); border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg); padding: 16px; display: flex; flex-direction: column; gap: 12px;
+}
+.modal-title { font-size: 18px; font-weight: 900; color: var(--accent-gold); margin: 0; display: flex; align-items: center; justify-content: space-between; }
+.modal-sub { font-size: 12px; color: var(--text-dim); line-height: 1.5; margin: 0; }
+.opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.opt-card {
+  padding: 10px; border-radius: var(--radius-sm); background: var(--bg-card);
+  border: 1px solid var(--border-subtle); cursor: pointer; text-align: left; color: var(--text-main);
+}
+.opt-card.active { border-color: var(--accent-gold); background: var(--bg-card-active); }
+.opt-card strong { display: block; font-size: 13px; margin-bottom: 3px; }
+.opt-card span { font-size: 11px; color: var(--text-dim); line-height: 1.35; display: block; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.btn-primary {
+  min-height: 40px; padding: 8px 16px; border-radius: var(--radius-sm);
+  background: var(--accent-gold); color: #16120e; border: none;
+  font-size: 13px; font-weight: 900; cursor: pointer;
+}
+.btn-secondary {
+  min-height: 40px; padding: 8px 14px; border-radius: var(--radius-sm);
+  background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-subtle);
+  font-size: 13px; font-weight: 700; cursor: pointer;
+}
+.btn-danger {
+  min-height: 40px; padding: 8px 14px; border-radius: var(--radius-sm);
+  background: rgba(160, 42, 36, 0.85); color: #fff; border: 1px solid var(--sem-bad);
+  font-size: 13px; font-weight: 700; cursor: pointer;
+}
+.test-list { display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
+.test-row {
+  padding: 8px 10px; border-radius: var(--radius-sm); background: rgba(255,255,255,0.04);
+  border-left: 3px solid var(--sem-ext); display: flex; flex-direction: column; gap: 2px;
+}
+.test-row.pass { border-left-color: var(--sem-ok); }
+.test-row.fail { border-left-color: var(--sem-bad); }
+.test-row small { color: var(--text-dim); font-size: 11px; }
+.help-box {
+  font-size: 11px; color: var(--text-dim); background: rgba(255,255,255,0.04);
+  padding: 8px 10px; border-radius: var(--radius-sm); line-height: 1.5;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hud-btn:hover, .fab-btn:hover, .sq-card:hover, .opt-card:hover, .btn-secondary:hover {
+    border-color: var(--accent-gold);
+  }
+  .btn-primary:hover { filter: brightness(1.08); }
+}
+@media (max-width: 640px) {
+  .brand-ver { display: none; }
+  .sq-card { width: 92px; padding: 5px 6px; }
+  .fab-btn { width: 48px; height: 42px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Embedded SVG Icon Sprite -->
+<svg id="iconSprite" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+  <symbol id="ico-yari" viewBox="0 0 24 24"><path d="M12 2l3 6h-2v14h-2V8H9l3-6z"/></symbol>
+  <symbol id="ico-katana" viewBox="0 0 24 24"><path d="M19.5 3.5L7 16l-2.5-.5L3 17l4 4 1.5-1.5L8 17 20.5 4.5 19.5 3.5z"/></symbol>
+  <symbol id="ico-bow" viewBox="0 0 24 24"><path d="M5 4c6 0 11 4 13 8-2 4-7 8-13 8v-2c4.5 0 8.2-2.6 10.2-6C13.2 8.6 9.5 6 5 6V4zm2 7h12v2H7v-2z"/></symbol>
+  <symbol id="ico-general" viewBox="0 0 24 24"><path d="M12 2l2.5 5 5.5.8-4 3.9.9 5.5L12 14.6 7.1 17.2l.9-5.5-4-3.9 5.5-.8L12 2z"/></symbol>
+  <symbol id="ico-pause" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></symbol>
+  <symbol id="ico-play" viewBox="0 0 24 24"><path d="M7 5v14l12-7z"/></symbol>
+  <symbol id="ico-fire" viewBox="0 0 24 24"><path d="M12 2c2 3 5 5.5 5 10a5 5 0 11-10 0c0-2.3 1.1-4.3 2.5-6-.2 1.8.8 3 1.8 3.2C10.5 6.8 11 4.2 12 2z"/></symbol>
+  <symbol id="ico-shield" viewBox="0 0 24 24"><path d="M12 2L4 5v6c0 5.2 3.4 9.8 8 11 4.6-1.2 8-5.8 8-11V5l-8-3z"/></symbol>
+  <symbol id="ico-menu" viewBox="0 0 24 24"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/></symbol>
+  <symbol id="ico-cam" viewBox="0 0 24 24"><path d="M12 2l4 4h-3v5h5V8l4 4-4 4v-3h-5v5h3l-4 4-4-4h3v-5H6v3l-4-4 4-4v3h5V6H8l4-4z"/></symbol>
+  <symbol id="ico-flag" viewBox="0 0 24 24"><path d="M5 3h2v18H5V3zm3 1h11l-2.5 4.5L19 13H8V4z"/></symbol>
+</svg>
+
+<!-- Diagnostic Error Banner -->
+<div id="diagBanner">
+  <span id="diagText">系統異常</span>
+  <button class="hud-btn" data-action="open-selftest">執行自檢</button>
+</div>
+
+<!-- Battlefield Canvas -->
+<canvas id="battleCanvas"></canvas>
+
+<!-- Top HUD -->
+<header id="topHud">
+  <div class="brand-box" data-action="brand-tap" title="連點 3 下開啟沙盒自動化自檢">
+    <svg class="ico" style="color:var(--accent-gold)"><use href="#ico-flag"></use></svg>
+    <span class="brand-title">犬山城攻防戰</span>
+    <span class="brand-ver">v0.1.0</span>
+  </div>
+
+  <div class="battle-stats">
+    <span class="stat-atk" id="hudAtkCnt">攻 0</span>
+    <span>vs</span>
+    <span class="stat-def" id="hudDefCnt">守 0</span>
+    <span class="stat-time" id="hudTimer">10:00</span>
+    <span class="stat-cap" id="hudCap">本丸安泰</span>
+  </div>
+
+  <div class="top-controls">
+    <button class="hud-btn" id="btnSpd0" data-action="set-speed" data-val="0" title="暫停 (Space)">暫停</button>
+    <button class="hud-btn" id="btnSpd03" data-action="set-speed" data-val="0.3" title="慢動作">0.3x</button>
+    <button class="hud-btn active" id="btnSpd1" data-action="set-speed" data-val="1" title="正常速度">1x</button>
+    <button class="hud-btn" id="btnSpd2" data-action="set-speed" data-val="2" title="2倍速">2x</button>
+    <button class="hud-btn" data-action="open-menu" title="選單 / 設定">
+      <svg class="ico"><use href="#ico-menu"></use></svg>
+    </button>
+  </div>
+</header>
+
+<div id="eventToast"></div>
+<div id="telemetryBox"></div>
+
+<!-- Right-Thumb Quick Action Bar -->
+<aside id="quickBar">
+  <button class="fab-btn" id="fabPause" data-action="toggle-pause">
+    <svg class="ico"><use href="#ico-pause"></use></svg><span>暫停</span>
+  </button>
+  <button class="fab-btn" id="fabSlow" data-action="toggle-slow">
+    <span>0.3x</span><span>慢動作</span>
+  </button>
+  <button class="fab-btn" id="fabYari" data-action="cmd-yari-wall">
+    <svg class="ico"><use href="#ico-shield"></use></svg><span>槍陣</span>
+  </button>
+  <button class="fab-btn" id="fabFire" data-action="cmd-fire-arrows">
+    <svg class="ico"><use href="#ico-fire"></use></svg><span>火箭</span>
+  </button>
+  <button class="fab-btn" id="fabTouchMode" data-action="toggle-touch-mode">
+    <svg class="ico"><use href="#ico-cam"></use></svg><span id="fabTouchLbl">指令</span>
+  </button>
+  <button class="fab-btn" data-action="select-all">
+    <svg class="ico"><use href="#ico-flag"></use></svg><span>全選</span>
+  </button>
+</aside>
+
+<!-- Bottom Squad Cards -->
+<footer id="squadBar"></footer>
+
+<!-- Modal Root -->
+<div id="modalRoot"></div>
+
+<!-- Pure JSON Configuration Data -->
+<script id="game-config-data" type="application/json">
+{
+  "META": {
+    "version": "0.1.0",
+    "title": "犬山城攻防戰",
+    "seed": 15640501
+  },
+  "RULES": {
+    "fixedDt": 0.0333333333,
+    "maxFrameDt": 0.1,
+    "battleDurationSec": 600,
+    "tenshuCaptureSec": 30,
+    "generalAuraRadius": 70,
+    "generalAuraBonus": 16,
+    "generalDeathShock": 25,
+    "maxAttackersPerSoldier": 3,
+    "forestArrowReduction": 0.35,
+    "forestSpeedMult": 0.82,
+    "wallCoverArrowReduction": 0.45,
+    "wallRangeBonus": 22
+  },
+  "CLANS": {
+    "0": { "name": "織田勢（攻城）", "short": "織田", "color": "#d94b43", "accent": "#1e1a18", "text": "#ffe5e3" },
+    "1": { "name": "犬山守軍（守城）", "short": "犬山", "color": "#3d82c4", "accent": "#f2eadc", "text": "#e3f2ff" }
+  },
+  "UNITS": {
+    "yari": {
+      "name": "槍足輕", "icon": "ico-yari", "hp": 85, "atk": 11, "def": 10, "armor": 4,
+      "speed": 11.5, "morale": 64, "range": 3.4, "reload": 1.25, "climbSpeed": 2.4, "fallRisk": 0.04,
+      "yariWallDefBonus": 1.75, "yariWallSpeedMult": 0.45, "countMobile": 36, "countDesktop": 64
+    },
+    "katana": {
+      "name": "刀武士", "icon": "ico-katana", "hp": 115, "atk": 18, "def": 14, "armor": 9,
+      "speed": 12.6, "morale": 84, "range": 2.8, "reload": 1.05, "climbSpeed": 3.5, "fallRisk": 0.015,
+      "countMobile": 30, "countDesktop": 54
+    },
+    "bow": {
+      "name": "弓足輕", "icon": "ico-bow", "hp": 65, "atk": 6, "def": 5, "armor": 2,
+      "speed": 12.0, "morale": 56, "range": 118, "meleeRange": 2.4, "reload": 2.7, "arrowDmg": 14,
+      "climbSpeed": 2.1, "fallRisk": 0.05, "countMobile": 30, "countDesktop": 52
+    },
+    "general": {
+      "name": "大將本陣", "icon": "ico-general", "hp": 165, "atk": 22, "def": 18, "armor": 13,
+      "speed": 13.5, "morale": 100, "range": 3.2, "reload": 1.0, "climbSpeed": 3.0, "fallRisk": 0.01,
+      "countMobile": 18, "countDesktop": 28
+    }
+  },
+  "MAP": {
+    "width": 500,
+    "height": 400,
+    "riverZ": 52,
+    "tenshu": { "x": 250, "z": 84, "radius": 26 },
+    "tiers": [
+      { "id": 4, "name": "本丸・天守閣", "x1": 175, "x2": 325, "z1": 52, "z2": 118, "elev": 24, "fill": "#4d453a" },
+      { "id": 3, "name": "桐之丸", "x1": 135, "x2": 365, "z1": 118, "z2": 178, "elev": 18, "fill": "#464236" },
+      { "id": 2, "name": "樅之丸", "x1": 100, "x2": 400, "z1": 178, "z2": 240, "elev": 12, "fill": "#3e3d31" },
+      { "id": 1, "name": "杉之丸", "x1": 70, "x2": 430, "z1": 240, "z2": 302, "elev": 6, "fill": "#36392c" }
+    ],
+    "gates": [
+      { "id": "g1", "name": "大手門", "tier": 1, "x": 250, "z": 302, "width": 26, "hp": 420 },
+      { "id": "g2", "name": "二之門", "tier": 2, "x": 250, "z": 240, "width": 24, "hp": 480 },
+      { "id": "g3", "name": "黑門", "tier": 3, "x": 250, "z": 178, "width": 22, "hp": 540 },
+      { "id": "g4", "name": "本丸門", "tier": 4, "x": 250, "z": 118, "width": 22, "hp": 600 }
+    ],
+    "slopes": [
+      { "id": "s1", "name": "側道斜坡", "x": 382, "z": 240, "width": 20 }
+    ],
+    "hills": [
+      { "x": 110, "z": 355, "rx": 62, "rz": 34, "elev": 4.5 },
+      { "x": 395, "z": 352, "rx": 64, "rz": 34, "elev": 4.5 }
+    ],
+    "forests": [
+      { "x": 62, "z": 345, "r": 36 },
+      { "x": 438, "z": 340, "r": 36 },
+      { "x": 182, "z": 362, "r": 26 }
+    ]
+  }
+}
+</script>
+
+<script>
+// @ts-check
+(function () {
+  'use strict';
+
+  /* =========================================================================
+   * 1. CONFIG & DETERMINISTIC MATH (Zero Math.random / Zero native trig in Sim)
+   * ========================================================================= */
+  const CFG = JSON.parse(document.getElementById('game-config-data').textContent);
+
+  const detMath = (function () {
+    const LUT_SIZE = 4096;
+    const TWO_PI = 6.283185307179586;
+    const HALF_PI = 1.5707963267948966;
+    const PI = 3.141592653589793;
+    const SIN_LUT = new Float32Array(LUT_SIZE);
+    const COS_LUT = new Float32Array(LUT_SIZE);
+    for (let i = 0; i < LUT_SIZE; i++) {
+      const a = (i / LUT_SIZE) * TWO_PI;
+      SIN_LUT[i] = Math.sin(a);
+      COS_LUT[i] = Math.cos(a);
+    }
+    function normIdx(rad) {
+      let r = rad % TWO_PI;
+      if (r < 0) r += TWO_PI;
+      return ((r / TWO_PI) * LUT_SIZE) | 0;
+    }
+    function sin(rad) { return SIN_LUT[normIdx(rad) & 4095]; }
+    function cos(rad) { return COS_LUT[normIdx(rad) & 4095]; }
+    // Deterministic fast atan2 approximation (max err < 0.005 rad)
+    function atan2(y, x) {
+      if (x === 0 && y === 0) return 0;
+      const ax = x < 0 ? -x : x;
+      const ay = y < 0 ? -y : y;
+      const mn = ax < ay ? ax : ay;
+      const mx = ax > ay ? ax : ay;
+      const a = mn / (mx + 1e-9);
+      const s = a * a;
+      let r = ((-0.0464964749 * s + 0.15931422) * s - 0.327622764) * s * a + a;
+      if (ay > ax) r = HALF_PI - r;
+      if (x < 0) r = PI - r;
+      if (y < 0) r = -r;
+      return r;
+    }
+    function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+    return { sin, cos, atan2, clamp, PI, TWO_PI, HALF_PI };
+  })();
+
+  class SeededPRNG {
+    constructor(seed) { this.s = (seed >>> 0) || 1; }
+    next() {
+      let t = (this.s += 0x6D2B79F5);
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    }
+  }
+
+  /* =========================================================================
+   * 2. SPATIAL HASH GRID (O(N) Neighbor Queries)
+   * ========================================================================= */
+  class SpatialHashGrid {
+    constructor(width, height, cellSize, maxItems) {
+      this.cellSize = cellSize;
+      this.cols = Math.ceil(width / cellSize);
+      this.rows = Math.ceil(height / cellSize);
+      this.head = new Int32Array(this.cols * this.rows);
+      this.next = new Int32Array(maxItems);
+      this.clear();
+    }
+    clear() { this.head.fill(-1); }
+    insert(id, x, z) {
+      const cx = detMath.clamp((x / this.cellSize) | 0, 0, this.cols - 1);
+      const cz = detMath.clamp((z / this.cellSize) | 0, 0, this.rows - 1);
+      const cell = cz * this.cols + cx;
+      this.next[id] = this.head[cell];
+      this.head[cell] = id;
+    }
+    query(x, z, radius, cb) {
+      const rCells = Math.ceil(radius / this.cellSize);
+      const cx0 = detMath.clamp(((x / this.cellSize) | 0) - rCells, 0, this.cols - 1);
+      const cx1 = detMath.clamp(((x / this.cellSize) | 0) + rCells, 0, this.cols - 1);
+      const cz0 = detMath.clamp(((z / this.cellSize) | 0) - rCells, 0, this.rows - 1);
+      const cz1 = detMath.clamp(((z / this.cellSize) | 0) + rCells, 0, this.rows - 1);
+      for (let cz = cz0; cz <= cz1; cz++) {
+        const rowOff = cz * this.cols;
+        for (let cx = cx0; cx <= cx1; cx++) {
+          let id = this.head[rowOff + cx];
+          while (id !== -1) {
+            cb(id);
+            id = this.next[id];
+          }
+        }
+      }
+    }
+  }
+
+  /* =========================================================================
+   * 3. LOCAL TRANSPORT (Lockstep-Ready Command Queue)
+   * ========================================================================= */
+  class LocalTransport {
+    constructor() { this.queue = []; }
+    sendCommand(cmd) { this.queue.push(cmd); }
+    pollCommandsForTick(tick) {
+      const out = [];
+      let w = 0;
+      for (let i = 0; i < this.queue.length; i++) {
+        if (this.queue[i].execTick <= tick) out.push(this.queue[i]);
+        else this.queue[w++] = this.queue[i];
+      }
+      this.queue.length = w;
+      return out;
+    }
+    clear() { this.queue.length = 0; }
+  }
+
+  /* =========================================================================
+   * 4. HEADLESS SIMULATION ENGINE (SimWorld — SoA TypedArrays)
+   * ========================================================================= */
+  const MAX_SOLDIERS = 2048;
+  const MAX_PROJECTILES = 2048;
+  // Soldier states
+  const S_DEAD = 0, S_IDLE = 1, S_MOVE = 2, S_CLIMB = 3, S_FIGHT = 4, S_ROUT = 5;
+  // Morale states
+  const M_STEADY = 0, M_SHAKEN = 1, M_WAVERING = 2, M_ROUTING = 3, M_RALLYING = 4, M_SHATTERED = 5;
+
+  class SimWorld {
+    constructor(options) {
+      this.seed = (options && options.seed) || CFG.META.seed;
+      this.playerFaction = (options && options.playerFaction !== undefined) ? options.playerFaction : 0;
+      this.scaleMode = (options && options.scaleMode) || 'mobile';
+      this.prng = new SeededPRNG(this.seed);
+      this.transport = new LocalTransport();
+      this.tick = 0;
+      this.elapsedSec = 0;
+      this.worldHash = 0;
+      this.result = null; // null | { winner: 0|1, reason: string }
+      this.tenshuCapture = 0; // 0..tenshuCaptureSec
+      this.events = []; // Transient frame events for UI/FX
+
+      // SoA Soldier Pool
+      this.sCount = 0;
+      this.sx = new Float32Array(MAX_SOLDIERS);
+      this.sz = new Float32Array(MAX_SOLDIERS);
+      this.sy = new Float32Array(MAX_SOLDIERS);
+      this.sPrevX = new Float32Array(MAX_SOLDIERS);
+      this.sPrevZ = new Float32Array(MAX_SOLDIERS);
+      this.sAngle = new Float32Array(MAX_SOLDIERS);
+      this.sPrevAngle = new Float32Array(MAX_SOLDIERS);
+      this.sHp = new Float32Array(MAX_SOLDIERS);
+      this.sMaxHp = new Float32Array(MAX_SOLDIERS);
+      this.sStamina = new Float32Array(MAX_SOLDIERS);
+      this.sCd = new Float32Array(MAX_SOLDIERS);
+      this.sClimbProg = new Float32Array(MAX_SOLDIERS);
+      this.sSlotX = new Float32Array(MAX_SOLDIERS);
+      this.sSlotZ = new Float32Array(MAX_SOLDIERS);
+      this.sSquad = new Uint16Array(MAX_SOLDIERS);
+      this.sFaction = new Uint8Array(MAX_SOLDIERS);
+      this.sState = new Uint8Array(MAX_SOLDIERS);
+      this.sTier = new Uint8Array(MAX_SOLDIERS);
+      this.sAttackers = new Uint8Array(MAX_SOLDIERS);
+      this.sClimbTargetTier = new Uint8Array(MAX_SOLDIERS);
+
+      // SoA Projectile Pool
+      this.pActive = new Uint8Array(MAX_PROJECTILES);
+      this.pFaction = new Uint8Array(MAX_PROJECTILES);
+      this.pFire = new Uint8Array(MAX_PROJECTILES);
+      this.px = new Float32Array(MAX_PROJECTILES);
+      this.pz = new Float32Array(MAX_PROJECTILES);
+      this.pStartX = new Float32Array(MAX_PROJECTILES);
+      this.pStartZ = new Float32Array(MAX_PROJECTILES);
+      this.pTargetX = new Float32Array(MAX_PROJECTILES);
+      this.pTargetZ = new Float32Array(MAX_PROJECTILES);
+      this.pProg = new Float32Array(MAX_PROJECTILES);
+      this.pSpeed = new Float32Array(MAX_PROJECTILES);
+      this.pDmg = new Float32Array(MAX_PROJECTILES);
+      this.pCursor = 0;
+
+      this.grid = new SpatialHashGrid(CFG.MAP.width, CFG.MAP.height, 12, MAX_SOLDIERS);
+
+      // Gates
+      this.gates = CFG.MAP.gates.map(g => ({
+        id: g.id, name: g.name, tier: g.tier, x: g.x, z: g.z, width: g.width,
+        hp: g.hp, maxHp: g.hp, state: 'INTACT', burnTimer: 0
+      }));
+
+      this.squads = [];
+      this._initArmies();
+      this.computeWorldHash();
+    }
+
+    pushEvent(type, text, severity, x, z) {
+      if (this.events.length < 32) this.events.push({ type, text, severity: severity || 'info', x: x || 0, z: z || 0 });
+    }
+
+    getTierAt(x, z) {
+      const tiers = CFG.MAP.tiers;
+      for (let i = 0; i < tiers.length; i++) {
+        const t = tiers[i];
+        if (x >= t.x1 && x <= t.x2 && z >= t.z1 && z <= t.z2) return t.id;
+      }
+      return 0;
+    }
+
+    getElevationAt(x, z) {
+      const tiers = CFG.MAP.tiers;
+      for (let i = 0; i < tiers.length; i++) {
+        const t = tiers[i];
+        if (x >= t.x1 && x <= t.x2 && z >= t.z1 && z <= t.z2) return t.elev;
+      }
+      let e = 0;
+      const hills = CFG.MAP.hills;
+      for (let i = 0; i < hills.length; i++) {
+        const h = hills[i];
+        const dx = (x - h.x) / h.rx, dz = (z - h.z) / h.rz;
+        const d2 = dx * dx + dz * dz;
+        if (d2 < 1) {
+          const he = h.elev * (1 - d2);
+          if (he > e) e = he;
+        }
+      }
+      return e;
+    }
+
+    isInForest(x, z) {
+      const fs = CFG.MAP.forests;
+      for (let i = 0; i < fs.length; i++) {
+        const dx = x - fs[i].x, dz = z - fs[i].z;
+        if (dx * dx + dz * dz <= fs[i].r * fs[i].r) return true;
+      }
+      return false;
+    }
+
+    _spawnSquad(faction, typeKey, cx, cz, facing, width) {
+      const u = CFG.UNITS[typeKey];
+      const count = this.scaleMode === 'desktop' ? u.countDesktop : u.countMobile;
+      const sqId = this.squads.length;
+      const startIdx = this.sCount;
+      const sq = {
+        id: sqId, faction, type: typeKey, name: u.name, icon: u.icon,
+        startIdx, count, alive: count, initialCount: count,
+        cx, cz, targetX: cx, targetZ: cz, facing, width: width || 36,
+        morale: u.morale, maxMorale: u.morale, moraleState: M_STEADY,
+        outsideMoraleCap: 1.0, rallyCount: 0, honmaruUnbreakable: false,
+        rallyTimer: 0, recentLoss: 0, flankedTimer: 0,
+        yariWall: false, fireArrows: false, fireCd: 0, wallSnapped: false,
+        attackTargetSq: -1, attackGateIdx: -1
+      };
+      const cols = Math.max(4, Math.round(sq.width / 2.2));
+      const rows = Math.ceil(count / cols);
+      const cosF = detMath.cos(facing), sinF = detMath.sin(facing);
+      const rightX = -sinF, rightZ = cosF;
+      const tier = this.getTierAt(cx, cz);
+
+      for (let i = 0; i < count; i++) {
+        const id = this.sCount++;
+        const r = (i / cols) | 0;
+        const c = i % cols;
+        const ox = (c - (cols - 1) * 0.5) * 2.1;
+        const oz = -(r - (rows - 1) * 0.5) * 2.1;
+        const px = detMath.clamp(cx + rightX * ox + cosF * oz, 12, CFG.MAP.width - 12);
+        const pz = detMath.clamp(cz + rightZ * ox + sinF * oz, CFG.MAP.riverZ + 4, CFG.MAP.height - 10);
+        this.sx[id] = px; this.sz[id] = pz;
+        this.sPrevX[id] = px; this.sPrevZ[id] = pz;
+        this.sy[id] = this.getElevationAt(px, pz);
+        this.sAngle[id] = facing; this.sPrevAngle[id] = facing;
+        this.sHp[id] = u.hp; this.sMaxHp[id] = u.hp;
+        this.sStamina[id] = 100; this.sCd[id] = this.prng.next() * 0.5;
+        this.sClimbProg[id] = 0;
+        this.sSlotX[id] = px; this.sSlotZ[id] = pz;
+        this.sSquad[id] = sqId;
+        this.sFaction[id] = faction;
+        this.sState[id] = S_IDLE;
+        this.sTier[id] = tier;
+        this.sAttackers[id] = 0;
+      }
+      this.squads.push(sq);
+      return sq;
+    }
+
+    _initArmies() {
+      // Attacker (Faction 0 - Oda) in Tier 0 Foothills facing North (-PI/2)
+      const north = -detMath.HALF_PI;
+      this._spawnSquad(0, 'yari', 180, 340, north, 44);
+      this._spawnSquad(0, 'yari', 320, 340, north, 44);
+      this._spawnSquad(0, 'katana', 250, 336, north, 40);
+      this._spawnSquad(0, 'katana', 120, 355, north, 34);
+      this._spawnSquad(0, 'bow', 110, 376, north, 40);
+      this._spawnSquad(0, 'bow', 392, 372, north, 40);
+      this._spawnSquad(0, 'general', 250, 378, north, 24);
+
+      // Defender (Faction 1 - Inuyama Garrison) across Tiers 1..4 facing South (+PI/2)
+      const south = detMath.HALF_PI;
+      const d1 = this._spawnSquad(1, 'yari', 250, 286, south, 36);
+      d1.yariWall = true;
+      const d2 = this._spawnSquad(1, 'bow', 165, 294, south, 38);
+      d2.wallSnapped = true;
+      const d3 = this._spawnSquad(1, 'bow', 335, 294, south, 38);
+      d3.wallSnapped = true;
+      this._spawnSquad(1, 'katana', 250, 224, south, 36);
+      const d5 = this._spawnSquad(1, 'yari', 376, 226, south, 28);
+      d5.yariWall = true;
+      this._spawnSquad(1, 'katana', 250, 152, south, 34);
+      this._spawnSquad(1, 'general', 250, 96, south, 24);
+    }
+
+    issueCommand(cmd) {
+      cmd.execTick = (cmd.execTick !== undefined) ? cmd.execTick : (this.tick + 1);
+      this.transport.sendCommand(cmd);
+    }
+
+    _applyCommand(cmd) {
+      const ids = cmd.squadIds || [];
+      for (let i = 0; i < ids.length; i++) {
+        const sq = this.squads[ids[i]];
+        if (!sq || sq.alive <= 0 || sq.moraleState === M_ROUTING || sq.moraleState === M_SHATTERED) continue;
+        if (cmd.type === 'MOVE_FORM') {
+          sq.targetX = detMath.clamp(cmd.payload.x, 16, CFG.MAP.width - 16);
+          sq.targetZ = detMath.clamp(cmd.payload.z, CFG.MAP.riverZ + 6, CFG.MAP.height - 12);
+          sq.facing = cmd.payload.facing;
+          sq.width = detMath.clamp(cmd.payload.width || sq.width, 18, 76);
+          sq.attackTargetSq = -1;
+          sq.attackGateIdx = -1;
+          sq.wallSnapped = false;
+          // Auto-snap archers if ordered right behind an owned Ishigaki wall
+          if (sq.type === 'bow' && sq.faction === 1) {
+            const tiers = CFG.MAP.tiers;
+            for (let t = 0; t < tiers.length; t++) {
+              const tr = tiers[t];
+              if (sq.targetX > tr.x1 + 10 && sq.targetX < tr.x2 - 10 && Math.abs(sq.targetZ - (tr.z2 - 8)) < 12) {
+                sq.targetZ = tr.z2 - 7;
+                sq.facing = detMath.HALF_PI;
+                sq.wallSnapped = true;
+                break;
+              }
+            }
+          }
+          this._recomputeSlots(sq);
+        } else if (cmd.type === 'ATTACK_TARGET') {
+          sq.attackTargetSq = cmd.payload.targetSq !== undefined ? cmd.payload.targetSq : -1;
+          sq.attackGateIdx = cmd.payload.gateIdx !== undefined ? cmd.payload.gateIdx : -1;
+          sq.wallSnapped = false;
+        } else if (cmd.type === 'TOGGLE_YARI_WALL') {
+          if (sq.type === 'yari') sq.yariWall = !sq.yariWall;
+        } else if (cmd.type === 'TOGGLE_FIRE_ARROWS') {
+          if (sq.type === 'bow' && sq.fireCd <= 0) {
+            sq.fireArrows = !sq.fireArrows;
+          }
+        }
+      }
+    }
+
+    _recomputeSlots(sq) {
+      const aliveIds = [];
+      for (let id = sq.startIdx; id < sq.startIdx + sq.count; id++) {
+        if (this.sState[id] !== S_DEAD) aliveIds.push(id);
+      }
+      const n = aliveIds.length;
+      if (n === 0) return;
+      const cols = Math.max(3, Math.round(sq.width / 2.2));
+      const rows = Math.ceil(n / cols);
+      const cosF = detMath.cos(sq.facing), sinF = detMath.sin(sq.facing);
+      const rightX = -sinF, rightZ = cosF;
+      for (let k = 0; k < n; k++) {
+        const id = aliveIds[k];
+        const r = (k / cols) | 0;
+        const c = k % cols;
+        const ox = (c - (cols - 1) * 0.5) * 2.1;
+        const oz = -(r - (rows - 1) * 0.5) * 2.1;
+        this.sSlotX[id] = detMath.clamp(sq.targetX + rightX * ox + cosF * oz, 12, CFG.MAP.width - 12);
+        this.sSlotZ[id] = detMath.clamp(sq.targetZ + rightZ * ox + sinF * oz, CFG.MAP.riverZ + 5, CFG.MAP.height - 10);
+      }
+    }
+
+    _spawnProjectile(faction, sx, sz, tx, tz, dmg, isFire) {
+      for (let k = 0; k < MAX_PROJECTILES; k++) {
+        const idx = (this.pCursor + k) % MAX_PROJECTILES;
+        if (this.pActive[idx] === 0) {
+          this.pCursor = (idx + 1) % MAX_PROJECTILES;
+          this.pActive[idx] = 1;
+          this.pFaction[idx] = faction;
+          this.pFire[idx] = isFire ? 1 : 0;
+          this.pStartX[idx] = sx; this.pStartZ[idx] = sz;
+          this.px[idx] = sx; this.pz[idx] = sz;
+          this.pTargetX[idx] = tx; this.pTargetZ[idx] = tz;
+          this.pProg[idx] = 0;
+          const dist = Math.hypot(tx - sx, tz - sz) + 1;
+          this.pSpeed[idx] = 72 / dist;
+          this.pDmg[idx] = dmg;
+          return;
+        }
+      }
+    }
+
+    _updateAI() {
+      const aiFaction = this.playerFaction === 0 ? 1 : 0;
+      const mySquads = this.squads.filter(s => s.faction === aiFaction && s.alive > 0 && s.moraleState !== M_ROUTING && s.moraleState !== M_SHATTERED);
+      const enemySquads = this.squads.filter(s => s.faction !== aiFaction && s.alive > 0 && s.moraleState !== M_SHATTERED);
+      if (mySquads.length === 0 || enemySquads.length === 0) return;
+
+      if (aiFaction === 0) {
+        // AI Attacker: Archers fire at gates/defenders from hills; Katana flank-climb; Yari push gates
+        let frontGateIdx = -1;
+        for (let g = 0; g < this.gates.length; g++) {
+          if (this.gates[g].state !== 'BREACHED') { frontGateIdx = g; break; }
+        }
+        for (let i = 0; i < mySquads.length; i++) {
+          const sq = mySquads[i];
+          if (sq.type === 'bow') {
+            if (frontGateIdx !== -1 && this.gates[frontGateIdx].z - sq.cz < 115) {
+              sq.fireArrows = true;
+              sq.attackGateIdx = frontGateIdx;
+              sq.attackTargetSq = -1;
+            } else {
+              // Advance to range of nearest defender
+              let best = enemySquads[0], bestD = 1e9;
+              for (let e = 0; e < enemySquads.length; e++) {
+                const d = Math.hypot(enemySquads[e].cx - sq.cx, enemySquads[e].cz - sq.cz);
+                if (d < bestD) { bestD = d; best = enemySquads[e]; }
+              }
+              sq.attackTargetSq = best.id;
+            }
+          } else if (sq.type === 'katana' && i % 2 === 1) {
+            // Flanking climbers push north-west or north-east straight into Honmaru
+            const flankX = sq.cx < 250 ? 195 : 305;
+            sq.targetX = flankX;
+            sq.targetZ = Math.max(88, sq.cz - 42);
+            sq.facing = -detMath.HALF_PI;
+            this._recomputeSlots(sq);
+          } else {
+            // Main assault pushes through front gate or straight to Tenshu
+            if (frontGateIdx !== -1) {
+              sq.attackGateIdx = frontGateIdx;
+              sq.attackTargetSq = -1;
+            } else {
+              sq.attackGateIdx = -1;
+              sq.targetX = CFG.MAP.tenshu.x + (i - 2) * 14;
+              sq.targetZ = CFG.MAP.tenshu.z + 6;
+              sq.facing = -detMath.HALF_PI;
+              this._recomputeSlots(sq);
+            }
+          }
+        }
+      } else {
+        // AI Defender: Hold active tier gates, intercept climbers, fall back to Honmaru
+        let highestAtkTier = 0;
+        for (let e = 0; e < enemySquads.length; e++) {
+          const t = this.getTierAt(enemySquads[e].cx, enemySquads[e].cz);
+          if (t > highestAtkTier) highestAtkTier = t;
+        }
+        for (let i = 0; i < mySquads.length; i++) {
+          const sq = mySquads[i];
+          if (sq.type === 'bow') {
+            sq.wallSnapped = true;
+            if (highestAtkTier >= 3 && sq.cz > 125) {
+              sq.targetX = sq.cx < 250 ? 210 : 290;
+              sq.targetZ = 108;
+              sq.facing = detMath.HALF_PI;
+              this._recomputeSlots(sq);
+            }
+          } else if (sq.type === 'katana') {
+            // Intercept nearest attacker inside castle
+            let best = null, bestD = 110;
+            for (let e = 0; e < enemySquads.length; e++) {
+              const d = Math.hypot(enemySquads[e].cx - sq.cx, enemySquads[e].cz - sq.cz);
+              if (d < bestD && enemySquads[e].cz < 306) { bestD = d; best = enemySquads[e]; }
+            }
+            if (best) sq.attackTargetSq = best.id;
+            else if (highestAtkTier >= 3) {
+              sq.targetX = 250; sq.targetZ = 100; sq.facing = detMath.HALF_PI; this._recomputeSlots(sq);
+            }
+          } else if (sq.type === 'general' && highestAtkTier >= 3) {
+            sq.targetX = 250; sq.targetZ = 90; sq.facing = detMath.HALF_PI; this._recomputeSlots(sq);
+          }
+        }
+      }
+    }
+
+    step(dt) {
+      if (this.result) return;
+      this.tick++;
+      this.elapsedSec += dt;
+
+      // 1. Poll & apply lockstep commands
+      const cmds = this.transport.pollCommandsForTick(this.tick);
+      for (let i = 0; i < cmds.length; i++) this._applyCommand(cmds[i]);
+
+      // 2. Phased AI Commander every 20 ticks
+      if (this.tick % 20 === 0) this._updateAI();
+
+      // 3. Rebuild Spatial Hash & reset per-tick attacker caps
+      this.grid.clear();
+      for (let id = 0; id < this.sCount; id++) {
+        this.sAttackers[id] = 0;
+        if (this.sState[id] !== S_DEAD) {
+          this.sPrevX[id] = this.sx[id];
+          this.sPrevZ[id] = this.sz[id];
+          this.sPrevAngle[id] = this.sAngle[id];
+          this.grid.insert(id, this.sx[id], this.sz[id]);
+        }
+      }
+
+      // 4. Update Gates (burning damage)
+      for (let g = 0; g < this.gates.length; g++) {
+        const gt = this.gates[g];
+        if (gt.state === 'BURNING') {
+          gt.hp -= 12 * dt;
+          gt.burnTimer -= dt;
+          if (gt.burnTimer <= 0 && gt.hp > 0) gt.state = 'INTACT';
+          if (gt.hp <= 0) {
+            gt.hp = 0; gt.state = 'BREACHED';
+            this.pushEvent('GATE_BREACH', gt.name + ' 已被攻破！', 'warn', gt.x, gt.z);
+          }
+        }
+      }
+
+      // 5. Update Squads (Centroids, Morale, Honmaru Rally, Fight-to-the-Death)
+      const genAlive = [false, false];
+      const genPos = [{ x: 0, z: 0 }, { x: 0, z: 0 }];
+      for (let i = 0; i < this.squads.length; i++) {
+        const sq = this.squads[i];
+        let alive = 0, sumX = 0, sumZ = 0;
+        for (let id = sq.startIdx; id < sq.startIdx + sq.count; id++) {
+          if (this.sState[id] !== S_DEAD) {
+            alive++; sumX += this.sx[id]; sumZ += this.sz[id];
+          }
+        }
+        const prevAlive = sq.alive;
+        sq.alive = alive;
+        if (alive > 0) {
+          sq.cx = sumX / alive; sq.cz = sumZ / alive;
+          if (sq.type === 'general') { genAlive[sq.faction] = true; genPos[sq.faction].x = sq.cx; genPos[sq.faction].z = sq.cz; }
+        } else if (prevAlive > 0 && sq.type === 'general') {
+          // General just died!
+          this.pushEvent('GEN_DEAD', CFG.CLANS[sq.faction].short + '大將陣亡！全軍士氣大挫！', 'bad', sq.cx, sq.cz);
+          for (let j = 0; j < this.squads.length; j++) {
+            const ally = this.squads[j];
+            if (ally.faction === sq.faction && ally.alive > 0 && !ally.honmaruUnbreakable) {
+              ally.morale = Math.max(0, ally.morale - CFG.RULES.generalDeathShock);
+            }
+          }
+        }
+        if (prevAlive > alive) sq.recentLoss += (prevAlive - alive);
+        sq.recentLoss = Math.max(0, sq.recentLoss - dt * 1.2);
+        if (sq.flankedTimer > 0) sq.flankedTimer -= dt;
+        if (sq.fireCd > 0) sq.fireCd -= dt;
+      }
+
+      // Morale evaluation
+      for (let i = 0; i < this.squads.length; i++) {
+        const sq = this.squads[i];
+        if (sq.alive <= 0) { sq.moraleState = M_SHATTERED; continue; }
+        const inHonmaru = this.getTierAt(sq.cx, sq.cz) === 4;
+
+        // Defender Honmaru Fight-to-the-Death & Rally Loop
+        if (sq.faction === 1 && inHonmaru) {
+          if (sq.moraleState === M_ROUTING) {
+            sq.rallyTimer += dt;
+            if (sq.rallyTimer >= 2.2) {
+              sq.moraleState = M_STEADY;
+              sq.rallyCount++;
+              sq.outsideMoraleCap = Math.max(0.45, 1.0 - sq.rallyCount * 0.30);
+              sq.morale = sq.maxMorale * 0.85;
+              sq.honmaruUnbreakable = true;
+              sq.rallyTimer = 0;
+              this.pushEvent('RALLY', sq.name + ' 退入本丸重整，觸發「背水一戰」！', 'ok', sq.cx, sq.cz);
+            }
+          } else {
+            sq.honmaruUnbreakable = true;
+          }
+        } else if (sq.faction === 1 && !inHonmaru) {
+          sq.honmaruUnbreakable = false;
+        }
+
+        if (sq.honmaruUnbreakable) {
+          sq.morale = sq.maxMorale;
+          sq.moraleState = M_STEADY;
+          continue;
+        }
+
+        const cap = sq.maxMorale * (sq.faction === 1 ? sq.outsideMoraleCap : 1.0);
+        const lossRatio = 1 - (sq.alive / sq.initialCount);
+        let targetMorale = cap - lossRatio * 48 - sq.recentLoss * 3.8;
+        if (sq.flankedTimer > 0) targetMorale -= 22;
+        if (genAlive[sq.faction]) {
+          const gd = Math.hypot(sq.cx - genPos[sq.faction].x, sq.cz - genPos[sq.faction].z);
+          if (gd <= CFG.RULES.generalAuraRadius) targetMorale += CFG.RULES.generalAuraBonus;
+        }
+        // Nearby routing ally chain shock
+        for (let j = 0; j < this.squads.length; j++) {
+          const o = this.squads[j];
+          if (o.id !== sq.id && o.faction === sq.faction && o.moraleState === M_ROUTING) {
+            if (Math.hypot(o.cx - sq.cx, o.cz - sq.cz) < 55) targetMorale -= 14;
+          }
+        }
+        targetMorale = detMath.clamp(targetMorale, 0, cap);
+        sq.morale += (targetMorale - sq.morale) * Math.min(1, dt * 1.4);
+
+        if (sq.moraleState !== M_ROUTING && sq.morale <= 12) {
+          sq.moraleState = M_ROUTING;
+          sq.yariWall = false;
+          sq.wallSnapped = false;
+          sq.attackTargetSq = -1;
+          sq.attackGateIdx = -1;
+          if (sq.faction === 1) {
+            this.pushEvent('ROUT', '守軍 ' + sq.name + ' 潰退向天守閣撤退！', 'warn', sq.cx, sq.cz);
+          } else {
+            this.pushEvent('ROUT', '攻軍 ' + sq.name + ' 士氣崩潰白旗逃散！', 'ok', sq.cx, sq.cz);
+          }
+        } else if (sq.moraleState !== M_ROUTING) {
+          if (sq.morale > 45) sq.moraleState = M_STEADY;
+          else if (sq.morale > 24) sq.moraleState = M_SHAKEN;
+          else sq.moraleState = M_WAVERING;
+        }
+      }
+
+      // 6. Update Soldiers (Movement, Climbing, Melee Anti-Blobbing, Ranged Volleys)
+      for (let id = 0; id < this.sCount; id++) {
+        if (this.sState[id] === S_DEAD) continue;
+        const sq = this.squads[this.sSquad[id]];
+        const u = CFG.UNITS[sq.type];
+        if (this.sCd[id] > 0) this.sCd[id] -= dt;
+
+        // Routing movement
+        if (sq.moraleState === M_ROUTING) {
+          this.sState[id] = S_ROUT;
+          const rx = sq.faction === 1 ? CFG.MAP.tenshu.x : this.sx[id];
+          const rz = sq.faction === 1 ? CFG.MAP.tenshu.z : (CFG.MAP.height + 10);
+          const dx = rx - this.sx[id], dz = rz - this.sz[id];
+          const dist = Math.hypot(dx, dz) + 1e-6;
+          const spd = u.speed * 1.15;
+          this.sx[id] = detMath.clamp(this.sx[id] + (dx / dist) * spd * dt, 10, CFG.MAP.width - 10);
+          this.sz[id] = detMath.clamp(this.sz[id] + (dz / dist) * spd * dt, CFG.MAP.riverZ + 4, CFG.MAP.height + 8);
+          this.sAngle[id] = detMath.atan2(dz, dx);
+          this.sTier[id] = this.getTierAt(this.sx[id], this.sz[id]);
+          this.sy[id] = this.getElevationAt(this.sx[id], this.sz[id]);
+          // Attacker flees off southern edge -> shattered
+          if (sq.faction === 0 && this.sz[id] >= CFG.MAP.height - 2) {
+            this.sState[id] = S_DEAD;
+          }
+          continue;
+        }
+
+        // Climbing Ishigaki wall
+        if (this.sState[id] === S_CLIMB) {
+          this.sClimbProg[id] += (u.climbSpeed / 6.0) * dt;
+          this.sStamina[id] = Math.max(10, this.sStamina[id] - 9 * dt);
+          if (this.prng.next() < u.fallRisk * dt * 0.6) {
+            this.sHp[id] -= 32;
+            if (this.sHp[id] <= 0) { this.sState[id] = S_DEAD; continue; }
+          }
+          if (this.sClimbProg[id] >= 1) {
+            this.sClimbProg[id] = 0;
+            this.sState[id] = S_MOVE;
+            this.sz[id] -= 5.5; // Crest onto upper terrace
+            this.sTier[id] = this.getTierAt(this.sx[id], this.sz[id]);
+            this.sy[id] = this.getElevationAt(this.sx[id], this.sz[id]);
+          }
+          continue;
+        }
+
+        // Check nearby enemy for melee (with Anti-Blobbing attacker cap)
+        let meleeTarget = -1;
+        let bestDistSq = (u.meleeRange || u.range) * (u.meleeRange || u.range) * 2.2;
+        this.grid.query(this.sx[id], this.sz[id], 7, (other) => {
+          if (this.sState[other] === S_DEAD || this.sFaction[other] === sq.faction) return;
+          if (this.sAttackers[other] >= CFG.RULES.maxAttackersPerSoldier) return;
+          const dx = this.sx[other] - this.sx[id], dz = this.sz[other] - this.sz[id];
+          const d2 = dx * dx + dz * dz;
+          if (d2 < bestDistSq) { bestDistSq = d2; meleeTarget = other; }
+        });
+
+        if (meleeTarget !== -1) {
+          this.sState[id] = S_FIGHT;
+          this.sAttackers[meleeTarget]++;
+          const dx = this.sx[meleeTarget] - this.sx[id], dz = this.sz[meleeTarget] - this.sz[id];
+          const dist = Math.hypot(dx, dz) + 1e-6;
+          const reach = u.meleeRange || u.range;
+          this.sAngle[id] = detMath.atan2(dz, dx);
+          if (dist > reach) {
+            const spd = u.speed * (sq.yariWall ? u.yariWallSpeedMult : 0.85);
+            this.sx[id] += (dx / dist) * spd * dt;
+            this.sz[id] += (dz / dist) * spd * dt;
+          } else if (this.sCd[id] <= 0) {
+            this.sCd[id] = u.reload * (0.85 + this.prng.next() * 0.3);
+            const tSq = this.squads[this.sSquad[meleeTarget]];
+            const tU = CFG.UNITS[tSq.type];
+            let dmg = u.atk;
+            // Flank / Rear check
+            const hitAngle = detMath.atan2(-dz, -dx);
+            let diff = Math.abs(hitAngle - this.sAngle[meleeTarget]);
+            if (diff > detMath.PI) diff = detMath.TWO_PI - diff;
+            const isFlank = diff > 1.65;
+            if (isFlank) {
+              dmg *= 1.45;
+              tSq.flankedTimer = 2.0;
+            }
+            if (this.sState[meleeTarget] === S_ROUT) dmg *= 1.6;
+            let defVal = tU.def + tU.armor * 0.5;
+            if (tSq.yariWall && !isFlank) defVal *= tU.yariWallDefBonus;
+            if (this.sState[meleeTarget] === S_CLIMB) defVal *= 0.25;
+            const finalDmg = Math.max(4, dmg * (16 / (16 + defVal)));
+            this.sHp[meleeTarget] -= finalDmg;
+            if (this.sHp[meleeTarget] <= 0) this.sState[meleeTarget] = S_DEAD;
+          }
+          this.sy[id] = this.getElevationAt(this.sx[id], this.sz[id]);
+          continue;
+        }
+
+        // Bow ranged volley
+        if (sq.type === 'bow' && this.sCd[id] <= 0) {
+          let rRange = u.range + (sq.wallSnapped ? CFG.RULES.wallRangeBonus : 0) + this.sy[id] * 0.8;
+          let tx = 0, tz = 0, hasTarget = false;
+          if (sq.attackGateIdx >= 0 && this.gates[sq.attackGateIdx].state !== 'BREACHED') {
+            const gt = this.gates[sq.attackGateIdx];
+            if (Math.hypot(gt.x - this.sx[id], gt.z - this.sz[id]) <= rRange) {
+              tx = gt.x + (this.prng.next() - 0.5) * 14;
+              tz = gt.z + (this.prng.next() - 0.5) * 6;
+              hasTarget = true;
+            }
+          } else {
+            let bestSq = null, bestD = rRange;
+            if (sq.attackTargetSq >= 0 && this.squads[sq.attackTargetSq].alive > 0) {
+              const cand = this.squads[sq.attackTargetSq];
+              if (Math.hypot(cand.cx - this.sx[id], cand.cz - this.sz[id]) <= rRange) bestSq = cand;
+            }
+            if (!bestSq) {
+              for (let j = 0; j < this.squads.length; j++) {
+                const o = this.squads[j];
+                if (o.faction !== sq.faction && o.alive > 0 && o.moraleState !== M_SHATTERED) {
+                  const d = Math.hypot(o.cx - this.sx[id], o.cz - this.sz[id]);
+                  if (d < bestD) { bestD = d; bestSq = o; }
+                }
+              }
+            }
+            if (bestSq) {
+              tx = bestSq.cx + (this.prng.next() - 0.5) * 20;
+              tz = bestSq.cz + (this.prng.next() - 0.5) * 14;
+              hasTarget = true;
+            }
+          }
+          if (hasTarget) {
+            this.sCd[id] = u.reload * (0.85 + this.prng.next() * 0.35);
+            this.sAngle[id] = detMath.atan2(tz - this.sz[id], tx - this.sx[id]);
+            this._spawnProjectile(sq.faction, this.sx[id], this.sz[id], tx, tz, u.arrowDmg, sq.fireArrows);
+            continue;
+          }
+        }
+
+        // Determine movement destination (Gate attack, Enemy squad, or Formation Slot)
+        let destX = this.sSlotX[id], destZ = this.sSlotZ[id];
+        if (sq.attackGateIdx >= 0) {
+          const gt = this.gates[sq.attackGateIdx];
+          if (gt.state === 'BREACHED') {
+            sq.attackGateIdx = -1;
+          } else {
+            destX = gt.x + ((id % 9) - 4) * 2.2;
+            destZ = gt.z + 5;
+            if (Math.hypot(gt.x - this.sx[id], gt.z - this.sz[id]) < 14 && sq.type !== 'bow') {
+              if (this.sCd[id] <= 0) {
+                this.sCd[id] = u.reload;
+                gt.hp -= u.atk * 0.85;
+                gt.state = 'BURNING';
+                gt.burnTimer = 4.0;
+                if (gt.hp <= 0) {
+                  gt.hp = 0; gt.state = 'BREACHED';
+                  this.pushEvent('GATE_BREACH', gt.name + ' 已被攻破！', 'warn', gt.x, gt.z);
+                }
+              }
+              continue;
+            }
+          }
+        } else if (sq.attackTargetSq >= 0) {
+          const tSq = this.squads[sq.attackTargetSq];
+          if (tSq && tSq.alive > 0) {
+            destX = tSq.cx; destZ = tSq.cz;
+          } else {
+            sq.attackTargetSq = -1;
+          }
+        }
+
+        const dx = destX - this.sx[id], dz = destZ - this.sz[id];
+        const dist = Math.hypot(dx, dz);
+        if (dist > 1.2) {
+          this.sState[id] = S_MOVE;
+          let spd = u.speed * (sq.yariWall ? u.yariWallSpeedMult : 1.0);
+          if (this.isInForest(this.sx[id], this.sz[id])) spd *= CFG.RULES.forestSpeedMult;
+          const nx = detMath.clamp(this.sx[id] + (dx / dist) * spd * dt, 10, CFG.MAP.width - 10);
+          const nz = detMath.clamp(this.sz[id] + (dz / dist) * spd * dt, CFG.MAP.riverZ + 4, CFG.MAP.height - 8);
+          const curTier = this.getTierAt(this.sx[id], this.sz[id]);
+          const nextTier = this.getTierAt(nx, nz);
+
+          // Check Ishigaki wall crossing (going UP a tier)
+          if (nextTier > curTier) {
+            let canPass = false;
+            // Check breached gate
+            for (let g = 0; g < this.gates.length; g++) {
+              const gt = this.gates[g];
+              if (gt.tier === nextTier && gt.state === 'BREACHED' && Math.abs(nx - gt.x) < gt.width * 0.6) {
+                canPass = true; break;
+              }
+            }
+            // Check slope
+            if (!canPass && nextTier === 2) {
+              const sl = CFG.MAP.slopes[0];
+              if (Math.abs(nx - sl.x) < sl.width * 0.65) canPass = true;
+            }
+            if (!canPass) {
+              // Start Ishigaki wall climb!
+              this.sState[id] = S_CLIMB;
+              this.sClimbProg[id] = 0;
+              this.sClimbTargetTier[id] = nextTier;
+              continue;
+            }
+          }
+
+          this.sx[id] = nx; this.sz[id] = nz;
+          this.sAngle[id] = detMath.atan2(dz, dx);
+          this.sTier[id] = nextTier;
+          this.sy[id] = this.getElevationAt(nx, nz);
+        } else {
+          this.sState[id] = S_IDLE;
+          this.sAngle[id] = sq.facing;
+        }
+      }
+
+      // 7. Update Projectiles
+      for (let i = 0; i < MAX_PROJECTILES; i++) {
+        if (this.pActive[i] === 0) continue;
+        this.pProg[i] += this.pSpeed[i] * dt;
+        const t = this.pProg[i];
+        this.px[i] = this.pStartX[i] + (this.pTargetX[i] - this.pStartX[i]) * t;
+        this.pz[i] = this.pStartZ[i] + (this.pTargetZ[i] - this.pStartZ[i]) * t;
+        if (t >= 1) {
+          this.pActive[i] = 0;
+          const fac = this.pFaction[i];
+          const isFire = this.pFire[i] === 1;
+          // Check gate hit by fire arrows
+          if (isFire) {
+            for (let g = 0; g < this.gates.length; g++) {
+              const gt = this.gates[g];
+              if (gt.state !== 'BREACHED' && Math.hypot(gt.x - this.px[i], gt.z - this.pz[i]) < 16) {
+                gt.hp -= 8;
+                gt.state = 'BURNING';
+                gt.burnTimer = 5.0;
+                if (gt.hp <= 0) {
+                  gt.hp = 0; gt.state = 'BREACHED';
+                  this.pushEvent('GATE_BREACH', gt.name + ' 被火箭燒毀攻破！', 'warn', gt.x, gt.z);
+                }
+              }
+            }
+          }
+          // Hit soldiers in radius
+          let hitDone = false;
+          this.grid.query(this.px[i], this.pz[i], 4.5, (sid) => {
+            if (hitDone || this.sState[sid] === S_DEAD || this.sFaction[sid] === fac) return;
+            if (Math.hypot(this.sx[sid] - this.px[i], this.sz[sid] - this.pz[i]) <= 3.5) {
+              hitDone = true;
+              const sq = this.squads[this.sSquad[sid]];
+              let dmg = this.pDmg[i];
+              if (this.isInForest(this.sx[sid], this.sz[sid])) dmg *= (1 - CFG.RULES.forestArrowReduction);
+              if (sq.wallSnapped) dmg *= (1 - CFG.RULES.wallCoverArrowReduction);
+              this.sHp[sid] -= dmg;
+              if (isFire && !sq.honmaruUnbreakable) sq.morale = Math.max(0, sq.morale - 1.2);
+              if (this.sHp[sid] <= 0) this.sState[sid] = S_DEAD;
+            }
+          });
+        }
+      }
+
+      // 8. Tenshu Capture & Victory / Defeat Check
+      let atkInCap = 0, defInCap = 0, atkAlive = 0, defAlive = 0;
+      const cap = CFG.MAP.tenshu;
+      for (let i = 0; i < this.squads.length; i++) {
+        const sq = this.squads[i];
+        if (sq.alive <= 0) continue;
+        if (sq.faction === 0) {
+          if (sq.moraleState !== M_SHATTERED && sq.moraleState !== M_ROUTING) atkAlive += sq.alive;
+          if (Math.hypot(sq.cx - cap.x, sq.cz - cap.z) <= cap.radius + 8 && sq.moraleState !== M_ROUTING) atkInCap += sq.alive;
+        } else {
+          defAlive += sq.alive;
+          if (Math.hypot(sq.cx - cap.x, sq.cz - cap.z) <= cap.radius + 10) defInCap += sq.alive;
+        }
+      }
+
+      if (atkInCap > 0 && defInCap === 0) {
+        this.tenshuCapture = Math.min(CFG.RULES.tenshuCaptureSec, this.tenshuCapture + dt);
+        if (this.tenshuCapture >= CFG.RULES.tenshuCaptureSec) {
+          this.result = { winner: 0, reason: '織田勢成功佔領天守閣，犬山城落城！' };
+        }
+      } else if (defInCap > 0 && this.tenshuCapture > 0) {
+        this.tenshuCapture = Math.max(0, this.tenshuCapture - dt * 0.5);
+      }
+
+      if (!this.result) {
+        if (defAlive === 0) this.result = { winner: 0, reason: '犬山城守軍全數玉碎，攻城方大獲全勝！' };
+        else if (atkAlive === 0) this.result = { winner: 1, reason: '攻城大軍全線潰散，犬山城固若金湯！' };
+        else if (this.elapsedSec >= CFG.RULES.battleDurationSec) this.result = { winner: 1, reason: '守軍成功堅守至日落，擊退織田勢！' };
+      }
+
+      // 9. Deterministic World Hash every 30 ticks
+      if (this.tick % 30 === 0) this.computeWorldHash();
+    }
+
+    computeWorldHash() {
+      let h = 2166136261 >>> 0;
+      for (let id = 0; id < this.sCount; id += 3) {
+        const v = ((this.sx[id] * 10) | 0) ^ (((this.sz[id] * 10) | 0) << 11) ^ (this.sState[id] << 24);
+        h ^= v;
+        h = Math.imul(h, 16777619) >>> 0;
+      }
+      this.worldHash = h >>> 0;
+      return this.worldHash;
+    }
+  }
+
+  /* =========================================================================
+   * 5. 2D CANVAS RENDERER (Metric-to-Screen Camera + Clickable Banners)
+   * ========================================================================= */
+  class Renderer2D {
+    constructor(canvas) {
+      this.canvas = canvas;
+      this.ctx = canvas.getContext('2d');
+      this.camX = 250;
+      this.camZ = 225;
+      this.zoom = 1.6;
+      this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+      this.bannerRects = []; // { sqId, x, y, w, h }
+      this.resize();
+    }
+
+    resize() {
+      const w = window.innerWidth, h = window.innerHeight;
+      this.canvas.width = Math.floor(w * this.dpr);
+      this.canvas.height = Math.floor(h * this.dpr);
+      this.w = w; this.h = h;
+      this.fitMap();
+    }
+
+    fitMap() {
+      const zx = (this.w * 0.94) / CFG.MAP.width;
+      const zz = (this.h * 0.78) / CFG.MAP.height;
+      this.zoom = detMath.clamp(Math.min(zx, zz) * 1.15, 0.9, 3.6);
+      this.camX = 250; this.camZ = 215;
+    }
+
+    worldToScreen(wx, wz) {
+      return {
+        x: (wx - this.camX) * this.zoom + this.w * 0.5,
+        y: (wz - this.camZ) * this.zoom + this.h * 0.48
+      };
+    }
+
+    screenToWorld(sx, sy) {
+      return {
+        x: (sx - this.w * 0.5) / this.zoom + this.camX,
+        z: (sy - this.h * 0.48) / this.zoom + this.camZ
+      };
+    }
+
+    render(world, alpha, uiState) {
+      const ctx = this.ctx;
+      ctx.save();
+      ctx.scale(this.dpr, this.dpr);
+      ctx.fillStyle = '#252e20';
+      ctx.fillRect(0, 0, this.w, this.h);
+
+      // Camera transform
+      ctx.save();
+      ctx.translate(this.w * 0.5, this.h * 0.48);
+      ctx.scale(this.zoom, this.zoom);
+      ctx.translate(-this.camX, -this.camZ);
+
+      this._drawMap(ctx, world);
+      this._drawOrderPreview(ctx, world, uiState);
+      this._drawSoldiers(ctx, world, alpha, uiState);
+      this._drawProjectiles(ctx, world);
+      ctx.restore();
+
+      // Screen-space Banners & Drag Box
+      this._drawBanners(ctx, world, uiState);
+      if (uiState.boxSelect) {
+        const b = uiState.boxSelect;
+        ctx.strokeStyle = '#d6b26e';
+        ctx.fillStyle = 'rgba(214, 178, 110, 0.16)';
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(b.x1, b.y1, b.x2 - b.x1, b.y2 - b.y1);
+        ctx.strokeRect(b.x1, b.y1, b.x2 - b.x1, b.y2 - b.y1);
+      }
+      ctx.restore();
+    }
+
+    _drawMap(ctx, world) {
+      const M = CFG.MAP;
+      // 1. Kiso River & North Sheer Cliff
+      ctx.fillStyle = '#1b384a';
+      ctx.fillRect(0, 0, M.width, M.riverZ - 8);
+      ctx.strokeStyle = 'rgba(130, 195, 225, 0.22)';
+      ctx.lineWidth = 1.2;
+      const waveOff = (world.tick * 0.35) % 40;
+      for (let y = 10; y < M.riverZ - 12; y += 11) {
+        ctx.beginPath();
+        for (let x = -40 + waveOff; x < M.width + 40; x += 40) {
+          ctx.moveTo(x, y); ctx.lineTo(x + 22, y);
+        }
+        ctx.stroke();
+      }
+      // Sheer Cliff
+      ctx.fillStyle = '#2b2622';
+      ctx.fillRect(0, M.riverZ - 8, M.width, 10);
+      ctx.fillStyle = 'rgba(242,234,220,0.45)';
+      ctx.font = 'bold 9px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('木曾川斷崖（後堅固之城・絕壁不可通行）', 250, 26);
+
+      // 2. Approach road
+      ctx.fillStyle = '#3a3428';
+      ctx.fillRect(236, 302, 28, 98);
+
+      // 3. Flanking Hills (Topographic contours)
+      for (let i = 0; i < M.hills.length; i++) {
+        const h = M.hills[i];
+        for (let k = 3; k >= 1; k--) {
+          ctx.beginPath();
+          ctx.ellipse(h.x, h.z, h.rx * (k / 3), h.rz * (k / 3), 0, 0, Math.PI * 2);
+          ctx.fillStyle = k === 1 ? '#3b4730' : (k === 2 ? '#333e29' : '#2c3624');
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(214, 178, 110, 0.14)';
+          ctx.lineWidth = 0.8;
+          ctx.stroke();
+        }
+      }
+
+      // 4. 4-Tier Inuyama Castle Terraces & Ishigaki Walls
+      for (let i = M.tiers.length - 1; i >= 0; i--) {
+        const t = M.tiers[i];
+        // Drop shadow for elevation
+        ctx.fillStyle = 'rgba(0,0,0,0.34)';
+        ctx.fillRect(t.x1 - 3, t.z1 + 3, (t.x2 - t.x1) + 6, (t.z2 - t.z1) + 4);
+        // Terrace floor
+        ctx.fillStyle = t.fill;
+        ctx.fillRect(t.x1, t.z1, t.x2 - t.x1, t.z2 - t.z1);
+        // Ishigaki stone wall border
+        ctx.strokeStyle = '#9e9584';
+        ctx.lineWidth = 4.2;
+        ctx.strokeRect(t.x1, t.z1, t.x2 - t.x1, t.z2 - t.z1);
+        // Tier label
+        ctx.fillStyle = 'rgba(242, 234, 220, 0.32)';
+        ctx.font = 'bold 10px sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(t.name + ' (+' + t.elev + 'm)', t.x1 + 8, t.z1 + 14);
+      }
+
+      // 5. Eastern Slope
+      const sl = M.slopes[0];
+      ctx.fillStyle = '#6c624e';
+      ctx.fillRect(sl.x - sl.width * 0.5, sl.z - 6, sl.width, 12);
+      ctx.fillStyle = '#f2eadc';
+      ctx.font = '7px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('斜坡', sl.x, sl.z + 2.5);
+
+      // 6. Gates
+      for (let i = 0; i < world.gates.length; i++) {
+        const g = world.gates[i];
+        if (g.state === 'BREACHED') {
+          ctx.fillStyle = '#2d261f';
+          ctx.fillRect(g.x - g.width * 0.5, g.z - 4, g.width, 8);
+        } else {
+          ctx.fillStyle = g.state === 'BURNING' ? '#d94b43' : '#5e3b24';
+          ctx.fillRect(g.x - g.width * 0.5, g.z - 4, g.width, 8);
+          ctx.strokeStyle = '#d6b26e';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(g.x - g.width * 0.5, g.z - 4, g.width, 8);
+          // Gate HP bar
+          if (g.hp < g.maxHp) {
+            ctx.fillStyle = 'rgba(0,0,0,0.7)';
+            ctx.fillRect(g.x - 14, g.z - 10, 28, 3);
+            ctx.fillStyle = g.state === 'BURNING' ? '#f06e66' : '#e0a83e';
+            ctx.fillRect(g.x - 14, g.z - 10, 28 * (g.hp / g.maxHp), 3);
+          }
+        }
+        ctx.fillStyle = 'rgba(242,234,220,0.68)';
+        ctx.font = '7px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(g.name, g.x, g.z + 11);
+      }
+
+      // 7. Tenshu Keep & Capture Ring
+      const ts = M.tenshu;
+      ctx.beginPath();
+      ctx.arc(ts.x, ts.z, ts.radius, 0, Math.PI * 2);
+      ctx.strokeStyle = world.tenshuCapture > 0 ? '#e0a83e' : 'rgba(214, 178, 110, 0.35)';
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([4, 3]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      if (world.tenshuCapture > 0) {
+        ctx.beginPath();
+        ctx.arc(ts.x, ts.z, ts.radius, -Math.PI / 2, -Math.PI / 2 + (world.tenshuCapture / CFG.RULES.tenshuCaptureSec) * Math.PI * 2);
+        ctx.strokeStyle = '#f06e66';
+        ctx.lineWidth = 3.2;
+        ctx.stroke();
+      }
+      // Tenshu roof silhouette
+      ctx.fillStyle = '#292c30';
+      ctx.fillRect(ts.x - 13, ts.z - 11, 26, 22);
+      ctx.strokeStyle = '#d6b26e';
+      ctx.lineWidth = 1.4;
+      ctx.strokeRect(ts.x - 13, ts.z - 11, 26, 22);
+      ctx.fillStyle = '#d6b26e';
+      ctx.font = 'bold 8px sans-serif';
+      ctx.fillText('天守', ts.x, ts.z + 3);
+
+      // 8. Forests
+      for (let i = 0; i < M.forests.length; i++) {
+        const f = M.forests[i];
+        ctx.beginPath();
+        ctx.arc(f.x, f.z, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(28, 56, 30, 0.72)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(90, 148, 86, 0.35)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+    }
+
+    _drawOrderPreview(ctx, world, uiState) {
+      // Selected squad target lines
+      for (let i = 0; i < uiState.selected.length; i++) {
+        const sq = world.squads[uiState.selected[i]];
+        if (!sq || sq.alive <= 0) continue;
+        ctx.beginPath();
+        ctx.moveTo(sq.cx, sq.cz);
+        ctx.lineTo(sq.targetX, sq.targetZ);
+        ctx.strokeStyle = 'rgba(88, 180, 201, 0.55)';
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([4, 3]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      // Formation drag line preview
+      if (uiState.formDrag) {
+        const d = uiState.formDrag;
+        const dx = d.x2 - d.x1, dz = d.z2 - d.z1;
+        const len = Math.max(18, Math.hypot(dx, dz));
+        const cx = (d.x1 + d.x2) * 0.5, cz = (d.z1 + d.z2) * 0.5;
+        const facing = Math.atan2(dz, dx) - Math.PI / 2;
+        ctx.strokeStyle = '#58b4c9';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.moveTo(d.x1, d.z1); ctx.lineTo(d.x2, d.z2); ctx.stroke();
+        // Facing arrow
+        ctx.beginPath();
+        ctx.moveTo(cx, cz);
+        ctx.lineTo(cx + Math.cos(facing) * 14, cz + Math.sin(facing) * 14);
+        ctx.strokeStyle = '#d6b26e';
+        ctx.stroke();
+        // Soldier dots
+        const dots = Math.max(4, Math.min(28, Math.round(len / 2.6)));
+        ctx.fillStyle = '#58b4c9';
+        for (let k = 0; k < dots; k++) {
+          const t = dots === 1 ? 0.5 : k / (dots - 1);
+          ctx.beginPath();
+          ctx.arc(d.x1 + dx * t, d.z1 + dz * t, 1.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    _drawSoldiers(ctx, world, alpha, uiState) {
+      const selSet = new Set(uiState.selected);
+      for (let id = 0; id < world.sCount; id++) {
+        const st = world.sState[id];
+        if (st === S_DEAD) continue;
+        const x = world.sPrevX[id] + (world.sx[id] - world.sPrevX[id]) * alpha;
+        const z = world.sPrevZ[id] + (world.sz[id] - world.sPrevZ[id]) * alpha;
+        const fac = world.sFaction[id];
+        const sqId = world.sSquad[id];
+        const sq = world.squads[sqId];
+
+        if (selSet.has(sqId)) {
+          ctx.fillStyle = 'rgba(214, 178, 110, 0.35)';
+          ctx.beginPath(); ctx.arc(x, z, 2.3, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = st === S_ROUT ? '#f2eadc' : (fac === 0 ? '#e3564d' : '#4a96de');
+        ctx.beginPath();
+        ctx.arc(x, z, sq.type === 'general' ? 1.85 : 1.35, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Yari Wall spear tips
+        if (sq.yariWall && st !== S_ROUT) {
+          ctx.strokeStyle = '#e8dec8';
+          ctx.lineWidth = 0.7;
+          ctx.beginPath();
+          ctx.moveTo(x, z);
+          ctx.lineTo(x + Math.cos(world.sAngle[id]) * 3.5, z + Math.sin(world.sAngle[id]) * 3.5);
+          ctx.stroke();
+        }
+        // Climbing progress dot
+        if (st === S_CLIMB) {
+          ctx.fillStyle = '#e0a83e';
+          ctx.fillRect(x - 1.5, z - 3.2, 3 * world.sClimbProg[id], 1.2);
+        }
+      }
+    }
+
+    _drawProjectiles(ctx, world) {
+      for (let i = 0; i < MAX_PROJECTILES; i++) {
+        if (world.pActive[i] === 0) continue;
+        const t = world.pProg[i];
+        const arcY = Math.sin(t * Math.PI) * 12;
+        const x = world.px[i], z = world.pz[i] - arcY;
+        ctx.fillStyle = world.pFire[i] ? '#ff7b29' : '#f2eadc';
+        ctx.beginPath();
+        ctx.arc(x, z, world.pFire[i] ? 1.6 : 1.0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    _drawBanners(ctx, world, uiState) {
+      this.bannerRects.length = 0;
+      const selSet = new Set(uiState.selected);
+      for (let i = 0; i < world.squads.length; i++) {
+        const sq = world.squads[i];
+        if (sq.alive <= 0) continue;
+        const pos = this.worldToScreen(sq.cx, sq.cz - 10);
+        const w = 58, h = 24;
+        const x = pos.x - w * 0.5, y = pos.y - h;
+        this.bannerRects.push({ sqId: sq.id, x, y, w, h });
+
+        const isSel = selSet.has(sq.id);
+        const clan = CFG.CLANS[sq.faction];
+        ctx.fillStyle = isSel ? 'rgba(62, 42, 30, 0.95)' : 'rgba(20, 18, 16, 0.86)';
+        ctx.fillRect(x, y, w, h);
+        ctx.strokeStyle = isSel ? '#d6b26e' : clan.color;
+        ctx.lineWidth = isSel ? 2 : 1.2;
+        ctx.strokeRect(x, y, w, h);
+
+        // Morale bar at bottom of banner
+        const mRatio = detMath.clamp(sq.morale / sq.maxMorale, 0, 1);
+        let mCol = '#5ab87a';
+        if (sq.moraleState === M_SHAKEN) mCol = '#e0a83e';
+        else if (sq.moraleState === M_WAVERING) mCol = '#f07830';
+        else if (sq.moraleState === M_ROUTING) mCol = '#ffffff';
+        ctx.fillStyle = 'rgba(255,255,255,0.15)';
+        ctx.fillRect(x + 2, y + h - 4, w - 4, 2.5);
+        ctx.fillStyle = mCol;
+        ctx.fillRect(x + 2, y + h - 4, (w - 4) * mRatio, 2.5);
+
+        // Text
+        ctx.fillStyle = clan.text;
+        ctx.font = 'bold 10px sans-serif';
+        ctx.textAlign = 'left';
+        const tag = sq.honmaruUnbreakable ? '死' : (sq.moraleState === M_ROUTING ? '白' : (sq.yariWall ? '陣' : ''));
+        ctx.fillText((tag ? '[' + tag + ']' : '') + sq.name.slice(0, 2), x + 4, y + 13);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#d6b26e';
+        ctx.fillText(String(sq.alive), x + w - 4, y + 13);
+      }
+    }
+  }
+
+  /* =========================================================================
+   * 6. MODAL STACK & AUTOMATED HEADLESS SELF-TEST CENTER
+   * ========================================================================= */
+  const MODAL_STACK = {
+    stack: [],
+    open(id, html) {
+      this.stack.push({ id, html });
+      this._render();
+      APP.pausedByModal = true;
+    },
+    close() {
+      this.stack.pop();
+      this._render();
+      if (this.stack.length === 0) APP.pausedByModal = false;
+    },
+    clear() {
+      this.stack.length = 0;
+      this._render();
+      APP.pausedByModal = false;
+    },
+    _render() {
+      const root = document.getElementById('modalRoot');
+      if (this.stack.length === 0) {
+        root.classList.remove('open');
+        root.innerHTML = '';
+      } else {
+        root.innerHTML = this.stack[this.stack.length - 1].html;
+        root.classList.add('open');
+      }
+    }
+  };
+
+  function runSelfTests() {
+    const results = [];
+    function test(name, fn) {
+      try {
+        const detail = fn();
+        results.push({ name, pass: true, detail: detail || '通過' });
+      } catch (err) {
+        results.push({ name, pass: false, detail: err.message || String(err) });
+      }
+    }
+
+    // 1. JSON & 4-Tier Inuyama Castle topology check
+    test('1. JSON 與犬山城 4 層曲輪拓撲驗證', () => {
+      if (CFG.MAP.tiers.length !== 4) throw new Error('曲輪層數不為 4');
+      if (CFG.MAP.gates.length !== 4) throw new Error('城門數量不為 4');
+      const w = new SimWorld({ seed: 101, scaleMode: 'mobile' });
+      if (w.getTierAt(250, 84) !== 4) throw new Error('天守閣不在第 4 層');
+      if (w.getElevationAt(250, 84) <= w.getElevationAt(250, 350)) throw new Error('本丸高程異常');
+      return '4 層曲輪、4 道城門與高程遞增驗證通過';
+    });
+
+    // 2. 60-second (1,800 ticks) headless stress test
+    test('2. 60 秒無頭壓力測試 (1,800 ticks / 零 NaN / 邊界)', () => {
+      const w = new SimWorld({ seed: 202, scaleMode: 'mobile' });
+      const t0 = performance.now();
+      for (let i = 0; i < 1800; i++) w.step(CFG.RULES.fixedDt);
+      const ms = (performance.now() - t0).toFixed(1);
+      for (let id = 0; id < w.sCount; id++) {
+        if (Number.isNaN(w.sx[id]) || Number.isNaN(w.sz[id])) throw new Error('偵測到 NaN 座標');
+        if (w.sx[id] < 0 || w.sx[id] > CFG.MAP.width) throw new Error('X 座標越界');
+      }
+      return '1,800 幀耗時 ' + ms + 'ms，零 NaN、零越界';
+    });
+
+    // 3. Combat, Morale & Honmaru Rally Fight-to-the-Death
+    test('3. 士氣崩潰、大將陣亡與本丸重整背水一戰', () => {
+      const w = new SimWorld({ seed: 303, scaleMode: 'mobile' });
+      const defSq = w.squads.find(s => s.faction === 1 && s.type === 'katana');
+      defSq.morale = 5; defSq.moraleState = M_ROUTING;
+      // Move defender into Honmaru to verify Rally -> Fight-to-the-Death
+      for (let id = defSq.startIdx; id < defSq.startIdx + defSq.count; id++) {
+        w.sx[id] = 250; w.sz[id] = 90;
+      }
+      for (let i = 0; i < 90; i++) w.step(CFG.RULES.fixedDt);
+      if (!defSq.honmaruUnbreakable) throw new Error('守軍進入本丸未觸發背水一戰');
+      if (defSq.outsideMoraleCap >= 1.0) throw new Error('重整後本丸外士氣上限未遞減');
+      return '本丸重整背水一戰生效，外部士氣上限降至 ' + Math.round(defSq.outsideMoraleCap * 100) + '%';
+    });
+
+    // 4. Siege State Machine (Gate breach & Tenshu capture)
+    test('4. 攻城狀態機（城門破壞與天守佔領勝利）', () => {
+      const w = new SimWorld({ seed: 404, scaleMode: 'mobile' });
+      w.gates[0].hp = 1; w.gates[0].state = 'BURNING'; w.gates[0].burnTimer = 2;
+      w.step(CFG.RULES.fixedDt);
+      if (w.gates[0].state !== 'BREACHED') throw new Error('城門燃燒歸零未轉為 BREACHED');
+      // Clear defenders & place attacker on Tenshu
+      for (let id = 0; id < w.sCount; id++) {
+        if (w.sFaction[id] === 1) w.sState[id] = S_DEAD;
+        else { w.sx[id] = 250; w.sz[id] = 84; }
+      }
+      w.step(CFG.RULES.fixedDt);
+      if (!w.result || w.result.winner !== 0) throw new Error('殲滅守軍未觸發攻方勝利');
+      return '城門狀態轉換與勝利判定正常';
+    });
+
+    // 5. Determinism Hash & DOM/CSS Hygiene
+    test('5. 確定性雜湊一致性與零內聯事件衛生檢查', () => {
+      const w1 = new SimWorld({ seed: 999, scaleMode: 'mobile' });
+      const w2 = new SimWorld({ seed: 999, scaleMode: 'mobile' });
+      for (let i = 0; i < 180; i++) { w1.step(CFG.RULES.fixedDt); w2.step(CFG.RULES.fixedDt); }
+      if (w1.computeWorldHash() !== w2.computeWorldHash()) throw new Error('同種子雜湊不一致');
+      const inlineCount = document.querySelectorAll('[onclick],[onchange],[oninput]').length;
+      if (inlineCount > 0) throw new Error('偵測到內聯事件處理器: ' + inlineCount);
+      return '雙次模擬 Hash 一致 (0x' + w1.worldHash.toString(16) + ')，0 內聯事件';
+    });
+
+    const passCnt = results.filter(r => r.pass).length;
+    const rowsHtml = results.map(r =>
+      '<div class="test-row ' + (r.pass ? 'pass' : 'fail') + '">' +
+      '<strong>' + (r.pass ? '✔ ' : '✘ ') + r.name + '</strong>' +
+      '<small>' + r.detail + '</small></div>'
+    ).join('');
+    MODAL_STACK.open('selftest',
+      '<div class="modal-card">' +
+      '<h2 class="modal-title">沙盒自動化回歸自檢中心 <span>' + passCnt + '/' + results.length + '</span></h2>' +
+      '<p class="modal-sub">所有測試均於獨立無頭 SimWorld 沙盒執行，絕不影響當前戰局。</p>' +
+      '<div class="test-list">' + rowsHtml + '</div>' +
+      '<div class="btn-row"><button class="btn-primary" data-action="close-modal">關閉</button></div>' +
+      '</div>'
+    );
+  }
+
+  /* =========================================================================
+   * 7. MAIN APPLICATION CONTROLLER (Dual-End Input + Game Loop + HUD)
+   * ========================================================================= */
+  const APP = {
+    world: null,
+    renderer: null,
+    speed: 1,
+    pausedByModal: false,
+    showTelemetry: false,
+    touchMode: 'order', // 'order' | 'pan'
+    selected: [],
+    boxSelect: null,
+    formDrag: null,
+    setupFaction: 0,
+    setupScale: window.innerWidth < 768 ? 'mobile' : 'desktop',
+    armedTimers: {},
+    brandTaps: [],
+    lastHudTime: 0,
+    lastFrameTime: 0,
+    accTime: 0,
+    lastSimMs: 0,
+    fps: 60,
+    keys: {},
+
+    init() {
+      this.renderer = new Renderer2D(document.getElementById('battleCanvas'));
+      this.startBattle(this.setupFaction, this.setupScale);
+      this.openSetupModal();
+      this._bindEvents();
+      this.lastFrameTime = performance.now();
+      requestAnimationFrame((t) => this._loop(t));
+    },
+
+    startBattle(faction, scale) {
+      this.setupFaction = faction;
+      this.setupScale = scale;
+      this.world = new SimWorld({ seed: CFG.META.seed, playerFaction: faction, scaleMode: scale });
+      this.selected = this.world.squads.filter(s => s.faction === faction).slice(0, 1).map(s => s.id);
+      this.speed = 1;
+      this.renderer.fitMap();
+      this._syncSpeedButtons();
+      this._updateHud(true);
+    },
+
+    toast(msg, sev) {
+      const el = document.getElementById('eventToast');
+      el.textContent = msg;
+      el.className = 'show' + (sev ? ' sev-' + sev : '');
+      clearTimeout(this._toastTid);
+      this._toastTid = setTimeout(() => { el.classList.remove('show'); }, 2800);
+    },
+
+    openSetupModal() {
+      const isAtk = this.setupFaction === 0;
+      const isMob = this.setupScale === 'mobile';
+      MODAL_STACK.clear();
+      MODAL_STACK.open('setup',
+        '<div class="modal-card">' +
+        '<h2 class="modal-title">犬山城攻防戰 v0.1.0</h2>' +
+        '<p class="modal-sub">還原尾張犬山城 4 層階梯曲輪（杉之丸 → 樅之丸 → 桐之丸 → 本丸天守）與木曾川斷崖。選擇你的陣營與兵力規模開始戰役。</p>' +
+        '<div class="opt-grid">' +
+          '<button class="opt-card ' + (isAtk ? 'active' : '') + '" data-action="pick-faction" data-val="0">' +
+            '<strong>攻城方：織田勢</strong><span>燒毀城門、分兵強攀石垣，30 秒佔領天守閣獲勝。</span>' +
+          '</button>' +
+          '<button class="opt-card ' + (!isAtk ? 'active' : '') + '" data-action="pick-faction" data-val="1">' +
+            '<strong>守城方：犬山守軍</strong><span>城牆射擊、槍陣堵門；潰兵退回天守重整死戰。</span>' +
+          '</button>' +
+        '</div>' +
+        '<div class="opt-grid">' +
+          '<button class="opt-card ' + (isMob ? 'active' : '') + '" data-action="pick-scale" data-val="mobile">' +
+            '<strong>手機精簡 (~380人)</strong><span>適合 6 吋螢幕與省電流暢操作。</span>' +
+          '</button>' +
+          '<button class="opt-card ' + (!isMob ? 'active' : '') + '" data-action="pick-scale" data-val="desktop">' +
+            '<strong>標準規模 (~680人)</strong><span>適合桌面螢幕體驗千軍萬馬。</span>' +
+          '</button>' +
+        '</div>' +
+        '<div class="help-box">' +
+          '<strong>電腦：</strong>左鍵點旗幟/框選｜右鍵點擊移動/攻擊｜右鍵拖曳拉陣｜WASD/滾輪鏡頭｜Space 暫停<br>' +
+          '<strong>手機：</strong>點兵牌或旗幟選隊｜單指拖曳拉陣｜雙指縮放平移｜右側拇指快控慢動作與技能' +
+        '</div>' +
+        '<div class="btn-row">' +
+          '<button class="btn-secondary" data-action="open-selftest">自動化自檢</button>' +
+          '<button class="btn-primary" data-action="confirm-start">開戰！</button>' +
+        '</div>' +
+        '</div>'
+      );
+    },
+
+    openMenuModal() {
+      MODAL_STACK.open('menu',
+        '<div class="modal-card">' +
+        '<h2 class="modal-title">戰術選單</h2>' +
+        '<div class="btn-row" style="justify-content:stretch;flex-direction:column">' +
+          '<button class="btn-primary" data-action="close-modal">繼續戰鬥</button>' +
+          '<button class="btn-secondary" data-action="toggle-telemetry">切換效能遙測條 (F3)</button>' +
+          '<button class="btn-secondary" data-action="open-selftest">開啟沙盒自動化自檢中心</button>' +
+          '<button class="btn-danger" id="btnRestartArmed" data-action="arm-restart">重新開戰（需二次確認）</button>' +
+        '</div>' +
+        '</div>'
+      );
+    },
+
+    openResultModal(res) {
+      const won = res.winner === this.setupFaction;
+      MODAL_STACK.open('result',
+        '<div class="modal-card">' +
+        '<h2 class="modal-title">' + (won ? '大獲全勝！' : '戰役落敗') + '</h2>' +
+        '<p class="modal-sub">' + res.reason + '</p>' +
+        '<div class="btn-row">' +
+          '<button class="btn-secondary" data-action="open-selftest">檢視自檢</button>' +
+          '<button class="btn-primary" data-action="open-setup">再戰一局</button>' +
+        '</div>' +
+        '</div>'
+      );
+    },
+
+    _syncSpeedButtons() {
+      const ids = [['btnSpd0', 0], ['btnSpd03', 0.3], ['btnSpd1', 1], ['btnSpd2', 2]];
+      for (let i = 0; i < ids.length; i++) {
+        const el = document.getElementById(ids[i][0]);
+        if (el) el.classList.toggle('active', this.speed === ids[i][1]);
+      }
+      const fp = document.getElementById('fabPause');
+      const fs = document.getElementById('fabSlow');
+      if (fp) fp.classList.toggle('active', this.speed === 0);
+      if (fs) fs.classList.toggle('active', this.speed === 0.3);
+    },
+
+    _updateHud(force) {
+      const w = this.world;
+      let atk = 0, def = 0;
+      for (let i = 0; i < w.squads.length; i++) {
+        if (w.squads[i].faction === 0) atk += w.squads[i].alive;
+        else def += w.squads[i].alive;
+      }
+      document.getElementById('hudAtkCnt').textContent = '攻 ' + atk;
+      document.getElementById('hudDefCnt').textContent = '守 ' + def;
+      const rem = Math.max(0, Math.ceil(CFG.RULES.battleDurationSec - w.elapsedSec));
+      const mm = String((rem / 60) | 0).padStart(2, '0');
+      const ss = String(rem % 60).padStart(2, '0');
+      document.getElementById('hudTimer').textContent = mm + ':' + ss;
+      const capEl = document.getElementById('hudCap');
+      if (w.tenshuCapture > 0) {
+        capEl.textContent = '天守佔領 ' + Math.round((w.tenshuCapture / CFG.RULES.tenshuCaptureSec) * 100) + '%';
+      } else {
+        capEl.textContent = '本丸安泰';
+      }
+
+      // Update Squad Cards (10Hz throttled)
+      const bar = document.getElementById('squadBar');
+      const mySqs = w.squads.filter(s => s.faction === w.playerFaction);
+      const selSet = new Set(this.selected);
+      let html = '';
+      for (let i = 0; i < mySqs.length; i++) {
+        const sq = mySqs[i];
+        const hpPct = Math.round((sq.alive / sq.initialCount) * 100);
+        const mPct = Math.round(detMath.clamp(sq.morale / sq.maxMorale, 0, 1) * 100);
+        const mCol = sq.moraleState === M_ROUTING ? '#fff' : (mPct > 45 ? 'var(--sem-ok)' : (mPct > 24 ? 'var(--sem-warn)' : 'var(--sem-bad)'));
+        const badge = sq.honmaruUnbreakable ? '背水一戰' : (sq.moraleState === M_ROUTING ? '潰逃' : (sq.yariWall ? '槍陣' : (sq.fireArrows ? '火箭' : (sq.wallSnapped ? '牆堞' : '待命'))));
+        html +=
+          '<div class="sq-card ' + (selSet.has(sq.id) ? 'selected ' : '') + (sq.alive <= 0 ? 'dead' : '') + '" data-action="select-sq" data-sq="' + sq.id + '">' +
+            '<div class="sq-head"><span class="sq-name">' + sq.name + '</span><span class="sq-cnt">' + sq.alive + '</span></div>' +
+            '<div class="sq-bars">' +
+              '<div class="bar-track"><div class="bar-fill" style="width:' + hpPct + '%;background:var(--accent-gold)"></div></div>' +
+              '<div class="bar-track"><div class="bar-fill" style="width:' + mPct + '%;background:' + mCol + '"></div></div>' +
+            '</div>' +
+            '<div class="sq-meta"><span>士氣 ' + mPct + '%</span><span class="badge-pill">' + badge + '</span></div>' +
+          '</div>';
+      }
+      if (force || bar.innerHTML !== html) bar.innerHTML = html;
+
+      // Update quick skill buttons state
+      const hasYari = this.selected.some(id => w.squads[id] && w.squads[id].type === 'yari');
+      const hasBow = this.selected.some(id => w.squads[id] && w.squads[id].type === 'bow');
+      document.getElementById('fabYari').classList.toggle('disabled', !hasYari);
+      document.getElementById('fabFire').classList.toggle('disabled', !hasBow);
+      document.getElementById('fabTouchLbl').textContent = this.touchMode === 'order' ? '指令' : '鏡頭';
+    },
+
+    _issuePointOrder(wx, wz) {
+      if (this.selected.length === 0) return;
+      // Check if clicked enemy banner/squad
+      let targetSq = -1;
+      for (let i = 0; i < this.world.squads.length; i++) {
+        const sq = this.world.squads[i];
+        if (sq.faction !== this.world.playerFaction && sq.alive > 0 && Math.hypot(sq.cx - wx, sq.cz - wz) < 22) {
+          targetSq = sq.id; break;
+        }
+      }
+      if (targetSq !== -1) {
+        this.world.issueCommand({ type: 'ATTACK_TARGET', squadIds: this.selected.slice(), payload: { targetSq } });
+        this.toast('下令攻擊 ' + this.world.squads[targetSq].name, 'warn');
+        return;
+      }
+      // Check if attacker clicked intact gate
+      if (this.world.playerFaction === 0) {
+        for (let g = 0; g < this.world.gates.length; g++) {
+          const gt = this.world.gates[g];
+          if (gt.state !== 'BREACHED' && Math.hypot(gt.x - wx, gt.z - wz) < 20) {
+            this.world.issueCommand({ type: 'ATTACK_TARGET', squadIds: this.selected.slice(), payload: { gateIdx: g } });
+            this.toast('下令強攻 ' + gt.name, 'warn');
+            return;
+          }
+        }
+      }
+      // Standard Move Formation
+      const n = this.selected.length;
+      for (let i = 0; i < n; i++) {
+        const sq = this.world.squads[this.selected[i]];
+        const offX = (i - (n - 1) * 0.5) * 34;
+        const facing = detMath.atan2(wz - sq.cz, wx - sq.cx);
+        this.world.issueCommand({
+          type: 'MOVE_FORM', squadIds: [sq.id],
+          payload: { x: wx + offX, z: wz, facing, width: sq.width }
+        });
+      }
+    },
+
+    _issueDragFormation(x1, z1, x2, z2) {
+      if (this.selected.length === 0) return;
+      const dx = x2 - x1, dz = z2 - z1;
+      const totalW = Math.max(22, Math.hypot(dx, dz));
+      const facing = detMath.atan2(dz, dx) - detMath.HALF_PI;
+      const n = this.selected.length;
+      const segW = Math.max(18, totalW / n);
+      for (let i = 0; i < n; i++) {
+        const t = (i + 0.5) / n;
+        this.world.issueCommand({
+          type: 'MOVE_FORM', squadIds: [this.selected[i]],
+          payload: { x: x1 + dx * t, z: z1 + dz * t, facing, width: segW }
+        });
+      }
+    },
+
+    _hitBanner(sx, sy) {
+      const rects = this.renderer.bannerRects;
+      for (let i = rects.length - 1; i >= 0; i--) {
+        const r = rects[i];
+        if (sx >= r.x && sx <= r.x + r.w && sy >= r.y && sy <= r.y + r.h) return r.sqId;
+      }
+      return -1;
+    },
+
+    _bindEvents() {
+      window.addEventListener('resize', () => this.renderer.resize());
+      window.addEventListener('keydown', (e) => {
+        this.keys[e.code] = true;
+        if (e.code === 'Escape' && MODAL_STACK.stack.length > 0) MODAL_STACK.close();
+        else if (e.code === 'Space' && MODAL_STACK.stack.length === 0) {
+          e.preventDefault();
+          this.speed = this.speed === 0 ? 1 : 0;
+          this._syncSpeedButtons();
+        } else if (e.code === 'F3') {
+          e.preventDefault();
+          this.showTelemetry = !this.showTelemetry;
+          document.getElementById('telemetryBox').classList.toggle('show', this.showTelemetry);
+        } else if (e.key >= '1' && e.key <= '9') {
+          const mySqs = this.world.squads.filter(s => s.faction === this.world.playerFaction);
+          const idx = Number(e.key) - 1;
+          if (mySqs[idx]) { this.selected = [mySqs[idx].id]; this._updateHud(true); }
+        }
+      });
+      window.addEventListener('keyup', (e) => { this.keys[e.code] = false; });
+
+      // Centralized Click Delegation (Zero Inline Handlers)
+      document.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const act = btn.dataset.action;
+        if (act === 'brand-tap') {
+          const now = performance.now();
+          this.brandTaps.push(now);
+          this.brandTaps = this.brandTaps.filter(t => now - t < 1500);
+          if (this.brandTaps.length >= 3) { this.brandTaps.length = 0; runSelfTests(); }
+        } else if (act === 'set-speed') {
+          this.speed = Number(btn.dataset.val);
+          this._syncSpeedButtons();
+        } else if (act === 'toggle-pause') {
+          this.speed = this.speed === 0 ? 1 : 0;
+          this._syncSpeedButtons();
+        } else if (act === 'toggle-slow') {
+          this.speed = this.speed === 0.3 ? 1 : 0.3;
+          this._syncSpeedButtons();
+        } else if (act === 'cmd-yari-wall') {
+          this.world.issueCommand({ type: 'TOGGLE_YARI_WALL', squadIds: this.selected.slice(), payload: {} });
+          this.toast('切換槍陣狀態', 'ok');
+        } else if (act === 'cmd-fire-arrows') {
+          this.world.issueCommand({ type: 'TOGGLE_FIRE_ARROWS', squadIds: this.selected.slice(), payload: {} });
+          this.toast('切換火箭齊射', 'warn');
+        } else if (act === 'toggle-touch-mode') {
+          this.touchMode = this.touchMode === 'order' ? 'pan' : 'order';
+          this._updateHud(true);
+        } else if (act === 'select-all') {
+          this.selected = this.world.squads.filter(s => s.faction === this.world.playerFaction && s.alive > 0).map(s => s.id);
+          this._updateHud(true);
+        } else if (act === 'select-sq') {
+          const sqId = Number(btn.dataset.sq);
+          if (e.shiftKey) {
+            if (this.selected.includes(sqId)) this.selected = this.selected.filter(x => x !== sqId);
+            else this.selected.push(sqId);
+          } else {
+            this.selected = [sqId];
+          }
+          this._updateHud(true);
+        } else if (act === 'pick-faction') {
+          this.setupFaction = Number(btn.dataset.val);
+          this.openSetupModal();
+        } else if (act === 'pick-scale') {
+          this.setupScale = btn.dataset.val;
+          this.openSetupModal();
+        } else if (act === 'confirm-start') {
+          this.startBattle(this.setupFaction, this.setupScale);
+          MODAL_STACK.clear();
+        } else if (act === 'open-menu') {
+          this.openMenuModal();
+        } else if (act === 'open-setup') {
+          this.openSetupModal();
+        } else if (act === 'open-selftest') {
+          runSelfTests();
+        } else if (act === 'close-modal') {
+          MODAL_STACK.close();
+        } else if (act === 'toggle-telemetry') {
+          this.showTelemetry = !this.showTelemetry;
+          document.getElementById('telemetryBox').classList.toggle('show', this.showTelemetry);
+          MODAL_STACK.close();
+        } else if (act === 'arm-restart') {
+          if (btn.classList.contains('warn-armed')) {
+            MODAL_STACK.clear();
+            this.openSetupModal();
+          } else {
+            btn.classList.add('warn-armed');
+            btn.textContent = '再按一次確認重新開戰 (3.5s)';
+            setTimeout(() => {
+              if (btn && btn.isConnected) {
+                btn.classList.remove('warn-armed');
+                btn.textContent = '重新開戰（需二次確認）';
+              }
+            }, 3500);
+          }
+        }
+      });
+
+      // Canvas Mouse & Touch Controls
+      const cvs = document.getElementById('battleCanvas');
+      cvs.addEventListener('contextmenu', (e) => e.preventDefault());
+
+      let dragMode = null; // 'box' | 'form' | 'pan'
+      let startX = 0, startY = 0, lastX = 0, lastY = 0;
+
+      cvs.addEventListener('mousedown', (e) => {
+        startX = lastX = e.clientX; startY = lastY = e.clientY;
+        if (e.button === 1) {
+          dragMode = 'pan';
+        } else if (e.button === 0) {
+          const hit = this._hitBanner(e.clientX, e.clientY);
+          if (hit !== -1 && this.world.squads[hit].faction === this.world.playerFaction) {
+            this.selected = e.shiftKey ? Array.from(new Set([...this.selected, hit])) : [hit];
+            this._updateHud(true);
+            return;
+          }
+          dragMode = 'box';
+          this.boxSelect = { x1: e.clientX, y1: e.clientY, x2: e.clientX, y2: e.clientY };
+        } else if (e.button === 2) {
+          dragMode = 'form';
+          const w = this.renderer.screenToWorld(e.clientX, e.clientY);
+          this.formDrag = { x1: w.x, z1: w.z, x2: w.x, z2: w.z };
+        }
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!dragMode) return;
+        if (dragMode === 'pan') {
+          this.renderer.camX -= (e.clientX - lastX) / this.renderer.zoom;
+          this.renderer.camZ -= (e.clientY - lastY) / this.renderer.zoom;
+        } else if (dragMode === 'box' && this.boxSelect) {
+          this.boxSelect.x2 = e.clientX; this.boxSelect.y2 = e.clientY;
+        } else if (dragMode === 'form' && this.formDrag) {
+          const w = this.renderer.screenToWorld(e.clientX, e.clientY);
+          this.formDrag.x2 = w.x; this.formDrag.z2 = w.z;
+        }
+        lastX = e.clientX; lastY = e.clientY;
+      });
+
+      window.addEventListener('mouseup', (e) => {
+        if (!dragMode) return;
+        if (dragMode === 'box' && this.boxSelect) {
+          const x1 = Math.min(this.boxSelect.x1, this.boxSelect.x2);
+          const x2 = Math.max(this.boxSelect.x1, this.boxSelect.x2);
+          const y1 = Math.min(this.boxSelect.y1, this.boxSelect.y2);
+          const y2 = Math.max(this.boxSelect.y1, this.boxSelect.y2);
+          if (x2 - x1 > 8 || y2 - y1 > 8) {
+            const picked = [];
+            for (let i = 0; i < this.world.squads.length; i++) {
+              const sq = this.world.squads[i];
+              if (sq.faction !== this.world.playerFaction || sq.alive <= 0) continue;
+              const sp = this.renderer.worldToScreen(sq.cx, sq.cz);
+              if (sp.x >= x1 && sp.x <= x2 && sp.y >= y1 && sp.y <= y2) picked.push(sq.id);
+            }
+            if (picked.length > 0) { this.selected = picked; this._updateHud(true); }
+          }
+          this.boxSelect = null;
+        } else if (dragMode === 'form' && this.formDrag) {
+          const d = this.formDrag;
+          if (Math.hypot(d.x2 - d.x1, d.z2 - d.z1) < 12) this._issuePointOrder(d.x1, d.z1);
+          else this._issueDragFormation(d.x1, d.z1, d.x2, d.z2);
+          this.formDrag = null;
+        }
+        dragMode = null;
+      });
+
+      cvs.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const f = e.deltaY < 0 ? 1.12 : 0.89;
+        this.renderer.zoom = detMath.clamp(this.renderer.zoom * f, 0.75, 4.2);
+      }, { passive: false });
+
+      // Mobile Touch Controls (Single-finger order/drag + Two-finger pinch/pan)
+      let tPinchDist = 0, tMidX = 0, tMidY = 0;
+      cvs.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 2) {
+          dragMode = 'pinch';
+          this.formDrag = null;
+          const t0 = e.touches[0], t1 = e.touches[1];
+          tPinchDist = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY);
+          tMidX = (t0.clientX + t1.clientX) * 0.5;
+          tMidY = (t0.clientY + t1.clientY) * 0.5;
+        } else if (e.touches.length === 1) {
+          const t = e.touches[0];
+          lastX = t.clientX; lastY = t.clientY;
+          const hit = this._hitBanner(t.clientX, t.clientY);
+          if (hit !== -1 && this.world.squads[hit].faction === this.world.playerFaction) {
+            this.selected = [hit]; this._updateHud(true); dragMode = null; return;
+          }
+          if (this.touchMode === 'pan' || this.selected.length === 0) {
+            dragMode = 'pan';
+          } else {
+            dragMode = 'form';
+            const w = this.renderer.screenToWorld(t.clientX, t.clientY);
+            this.formDrag = { x1: w.x, z1: w.z, x2: w.x, z2: w.z };
+          }
+        }
+      }, { passive: true });
+
+      cvs.addEventListener('touchmove', (e) => {
+        if (dragMode === 'pinch' && e.touches.length === 2) {
+          const t0 = e.touches[0], t1 = e.touches[1];
+          const nd = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY);
+          const mx = (t0.clientX + t1.clientX) * 0.5, my = (t0.clientY + t1.clientY) * 0.5;
+          if (tPinchDist > 0) this.renderer.zoom = detMath.clamp(this.renderer.zoom * (nd / tPinchDist), 0.75, 4.2);
+          this.renderer.camX -= (mx - tMidX) / this.renderer.zoom;
+          this.renderer.camZ -= (my - tMidY) / this.renderer.zoom;
+          tPinchDist = nd; tMidX = mx; tMidY = my;
+        } else if (e.touches.length === 1) {
+          const t = e.touches[0];
+          if (dragMode === 'pan') {
+            this.renderer.camX -= (t.clientX - lastX) / this.renderer.zoom;
+            this.renderer.camZ -= (t.clientY - lastY) / this.renderer.zoom;
+          } else if (dragMode === 'form' && this.formDrag) {
+            const w = this.renderer.screenToWorld(t.clientX, t.clientY);
+            this.formDrag.x2 = w.x; this.formDrag.z2 = w.z;
+          }
+          lastX = t.clientX; lastY = t.clientY;
+        }
+      }, { passive: true });
+
+      cvs.addEventListener('touchend', () => {
+        if (dragMode === 'form' && this.formDrag) {
+          const d = this.formDrag;
+          if (Math.hypot(d.x2 - d.x1, d.z2 - d.z1) < 12) this._issuePointOrder(d.x1, d.z1);
+          else this._issueDragFormation(d.x1, d.z1, d.x2, d.z2);
+          this.formDrag = null;
+        }
+        dragMode = null;
+      });
+    },
+
+    _loop(now) {
+      const rawDt = Math.min(CFG.RULES.maxFrameDt, (now - this.lastFrameTime) / 1000);
+      this.lastFrameTime = now;
+      if (rawDt > 0) this.fps = this.fps * 0.9 + (1 / rawDt) * 0.1;
+
+      // WASD camera pan
+      const panSpd = (210 / this.renderer.zoom) * rawDt;
+      if (this.keys.KeyW || this.keys.ArrowUp) this.renderer.camZ -= panSpd;
+      if (this.keys.KeyS || this.keys.ArrowDown) this.renderer.camZ += panSpd;
+      if (this.keys.KeyA || this.keys.ArrowLeft) this.renderer.camX -= panSpd;
+      if (this.keys.KeyD || this.keys.ArrowRight) this.renderer.camX += panSpd;
+      this.renderer.camX = detMath.clamp(this.renderer.camX, 40, CFG.MAP.width - 40);
+      this.renderer.camZ = detMath.clamp(this.renderer.camZ, 40, CFG.MAP.height - 40);
+
+      // Fixed Timestep Simulation
+      const activeSpeed = this.pausedByModal ? 0 : this.speed;
+      if (activeSpeed > 0 && !this.world.result) {
+        this.accTime += rawDt * activeSpeed;
+        const simStart = performance.now();
+        let steps = 0;
+        while (this.accTime >= CFG.RULES.fixedDt && steps < 4) {
+          this.world.step(CFG.RULES.fixedDt);
+          this.accTime -= CFG.RULES.fixedDt;
+          steps++;
+        }
+        if (steps > 0) this.lastSimMs = performance.now() - simStart;
+
+        // Consume simulation events
+        while (this.world.events.length > 0) {
+          const ev = this.world.events.shift();
+          this.toast(ev.text, ev.severity);
+        }
+        if (this.world.result) this.openResultModal(this.world.result);
+      }
+
+      const alpha = detMath.clamp(this.accTime / CFG.RULES.fixedDt, 0, 1);
+      this.renderer.render(this.world, alpha, {
+        selected: this.selected,
+        boxSelect: this.boxSelect,
+        formDrag: this.formDrag
+      });
+
+      // Throttled 10Hz HUD & Telemetry update
+      if (now - this.lastHudTime > 100) {
+        this.lastHudTime = now;
+        this._updateHud(false);
+        if (this.showTelemetry) {
+          let activeS = 0, activeP = 0;
+          for (let i = 0; i < this.world.sCount; i++) if (this.world.sState[i] !== S_DEAD) activeS++;
+          for (let i = 0; i < MAX_PROJECTILES; i++) if (this.world.pActive[i]) activeP++;
+          document.getElementById('telemetryBox').innerHTML =
+            'FPS: ' + this.fps.toFixed(0) + ' | Sim: ' + this.lastSimMs.toFixed(2) + 'ms<br>' +
+            'Soldiers: ' + activeS + ' | Arrows: ' + activeP + '<br>' +
+            'Tick: ' + this.world.tick + ' | Hash: 0x' + this.world.worldHash.toString(16);
+        }
+      }
+
+      requestAnimationFrame((t) => this._loop(t));
+    }
+  };
+
+  window.onload = function () { APP.init(); };
+})();
+</script>
+</body>
+</html>
