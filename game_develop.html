@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#121514">
-  <title>犬山城攻防戰 v0.4.9 — 鎖編增隊與戰國「備」軍團指揮版</title>
+  <title>犬山城攻防戰 v0.4.10 — 城門漏斗零卡牆與精簡整數隊編版</title>
   <script>
     (function () {
       var errs = [];
@@ -39,7 +39,7 @@
     })();
   </script>
   <style>
-/* style.css — 犬山城攻防戰 v0.4.9 直覺雙端操控與動態情境 HUD 樣式表 */
+/* style.css — 犬山城攻防戰 v0.4.10 直覺雙端操控與動態情境 HUD 樣式表 */
 :root {
   --bg-ink: #121514;
   --panel-bg: rgba(18, 20, 22, 0.92);
@@ -704,13 +704,13 @@ body {
   <header class="top-bar">
     <div class="brand-pill">
       <span>犬山城攻防戰</span>
-      <span class="ver-tag">v0.4.9</span>
+      <span class="ver-tag">v0.4.10</span>
     </div>
 
     <div class="status-group">
-      <!-- 連點 3 下「攻 vs 守」即啟動 13 大沙盒自檢中心 -->
+      <!-- 連點 3 下「攻 vs 守」即啟動 14 大沙盒自檢中心 -->
       <button id="strengthTapArea" class="strength-tap-btn" data-action="strength-tap" title="連點 3 下開啟沙盒自檢中心">
-        <div class="ratio-text" id="troopCounts">攻 1180 vs 守 960</div>
+        <div class="ratio-text" id="troopCounts">攻 860 vs 守 760</div>
         <div class="ratio-bar"><div class="ratio-atk" id="ratioAtk"></div></div>
       </button>
       <span class="meta-pill" id="battleTimer">15:00</span>
@@ -727,7 +727,7 @@ body {
   </header>
 
   <div class="sub-strip">
-    <div id="battleTicker" class="ticker-text" data-level="info">v0.4.9：鎖死標準單隊人數(70–180人)＋增隊擴編（五千36隊／萬人70隊）＋「備」軍團大旗與2D梯隊指揮</div>
+    <div id="battleTicker" class="ticker-text" data-level="info">v0.4.10：徹底根治攻守卡城門邊（連續單兵門洞漏斗＋禁流場斜切牆角）・精簡整數隊編（槍140/弓120/刀100/鐵90/將50）</div>
     <button id="updatePill" class="update-pill" data-action="apply-update" hidden>發現新版｜點此更新</button>
   </div>
 
@@ -771,14 +771,14 @@ body {
   <!-- 開局規模與陣營選擇彈窗 -->
   <div id="startModal" class="modal-backdrop">
     <div class="modal-box">
-      <h2>犬山城攻防戰 v0.4.9 — 鎖編增隊與戰國「備」軍團指揮版</h2>
+      <h2>犬山城攻防戰 v0.4.10 — 城門漏斗零卡牆與精簡整數隊編版</h2>
       <p class="modal-sub">
-        徹底廢除超模巨無霸單隊！所有規模嚴格鎖死標準戰國中隊人數（槍180／刀140／弓150／鐵炮120／大將70），改以增加隊伍數呈現五千（36隊）與萬人（70隊・雙大將齊全）史詩攻城；導入戰國「備（軍團）」分組兵牌、拉遠自動聚合軍團大旗、拉近單隊微操與 2D 梯隊展開。
+        徹底修復流場斜切牆角導致攻守雙方在黑門／矢來門旁卡牆的根因：改採離牆 18m 連續單兵門洞漏斗引導＋擴大門洞放行安全裕度；並將各兵種單隊人數精簡 20–29% 至整數編制（槍140／弓120／刀100／鐵炮90／大將50），過門暢通無阻！
       </p>
       <div class="scale-row">
-        <button class="scale-btn active" data-action="pick-scale" data-scale="2000">千人戰 (~2,120)<br><small>15隊・標準隊編</small></button>
-        <button class="scale-btn" data-action="pick-scale" data-scale="5000">五千合戰 (~5,310)<br><small>36隊・6備指揮</small></button>
-        <button class="scale-btn" data-action="pick-scale" data-scale="10000">萬人史詩 (10,480)<br><small>70隊・全同屏軍團</small></button>
+        <button class="scale-btn active" data-action="pick-scale" data-scale="2000">千六戰 (1,620)<br><small>15隊・精簡整數編</small></button>
+        <button class="scale-btn" data-action="pick-scale" data-scale="5000">四千合戰 (4,060)<br><small>36隊・6備指揮</small></button>
+        <button class="scale-btn" data-action="pick-scale" data-scale="10000">八千史詩 (8,020)<br><small>70隊・全同屏軍團</small></button>
       </div>
       <div class="faction-grid">
         <button class="faction-btn atk" data-action="start-attacker">
@@ -793,7 +793,7 @@ body {
       <ul class="guide-list">
         <li><strong>一令即放直覺操作：</strong>點兵牌或部隊本體選隊 → <strong>點第一下地面即移動並自動取消選取</strong>（下一秒單指直接移鏡）；點另一支友軍則切隊；再點一次自己可反悔取消。</li>
         <li><strong>智慧兵種行為樹 (BT)：</strong>點選弓兵／鐵炮再點敵軍，會自動推進至射程邊緣停步開火、遇近敵自動拉打（右下可切「拔刀」才肉搏）。</li>
-        <li><strong>沙盒自檢中心：</strong>頂部「攻 vs 守」連點 3 下隨時執行 13 大回歸驗證（含水堀繞橋、拉陣防騎牆、城門防誤開與白刃實戰殺傷）。</li>
+        <li><strong>沙盒自檢中心：</strong>頂部「攻 vs 守」連點 3 下隨時執行 14 大回歸驗證（含水堀繞橋、拉陣防騎牆、城門防誤開與白刃實戰殺傷）。</li>
       </ul>
     </div>
   </div>
@@ -801,8 +801,8 @@ body {
   <!-- 戰局選單彈窗 -->
   <div id="menuModal" class="modal-backdrop" hidden>
     <div class="modal-box">
-      <h2>戰局選單（v0.4.9）</h2>
-      <div id="menuUpdateStatus" class="update-status">GitHub 版本檢測就緒（本地 v0.4.9）</div>
+      <h2>戰局選單（v0.4.10）</h2>
+      <div id="menuUpdateStatus" class="update-status">GitHub 版本檢測就緒（本地 v0.4.10）</div>
       <div id="menuCorpseStatus" class="update-status">即時幀率 60 FPS｜精細屍骸 0｜屍堆障礙格 0</div>
       <div class="menu-btns">
         <button class="menu-btn primary" data-action="close-modal" data-modal="menuModal">返回戰場</button>
@@ -811,7 +811,7 @@ body {
         <button class="menu-btn" data-action="restart-battle">重新開始本局（需二次確認）</button>
         <button class="menu-btn" data-action="switch-faction">切換攻守陣營（需二次確認）</button>
         <button class="menu-btn" data-action="check-github">檢查 GitHub 最新版本</button>
-        <button class="menu-btn" data-action="open-selftest">執行 13 大沙盒回歸自檢中心</button>
+        <button class="menu-btn" data-action="open-selftest">執行 14 大沙盒回歸自檢中心</button>
       </div>
       <div class="gh-links">
         <a href="https://github.com/KPOUadmchecker/Game-develop/upload/main" target="_blank" rel="noopener">一鍵上載新版</a>
@@ -821,7 +821,7 @@ body {
     </div>
   </div>
 
-  <!-- 13大沙盒自檢中心彈窗 -->
+  <!-- 14大沙盒自檢中心彈窗 -->
   <div id="selfTestModal" class="modal-backdrop" hidden>
     <div class="modal-box">
       <h2>沙盒自動化回歸自檢中心</h2>
@@ -1715,13 +1715,15 @@ body {
 
         const nTier = FF_TIER[nIdx];
         if (nTier !== curTier) {
+          // v0.4.10 嚴禁斜向切過城門角柱（消除流場在門旁斜指撞牆的無限振盪卡牆！）
+          if (d >= 4) continue;
           const nx = (nc + 0.5) * FF_CELL;
           const nz = (nr + 0.5) * FF_CELL;
           const mx = (curX + nx) * 0.5;
           const mz = (curZ + nz) * 0.5;
-          if (!isInsidePassablePortal(mx, mz, curTier, nTier, faction, gates) &&
-              !isInsidePassablePortal(nx, nz, curTier, nTier, faction, gates) &&
-              !isInsidePassablePortal(curX, curZ, curTier, nTier, faction, gates)) {
+          if (!isInsidePortalCore(mx, mz, curTier, nTier, faction, gates) ||
+              !isInsidePortalCore(curX, curZ, curTier, nTier, faction, gates) ||
+              !isInsidePortalCore(nx, nz, curTier, nTier, faction, gates)) {
             continue;
           }
         }
@@ -1763,10 +1765,14 @@ body {
           const nd = dist[nIdx];
           if (nd < bestD) {
             if (FF_TIER[nIdx] !== myTier) {
-              const mx = myX + FF_DX[d] * FF_CELL * 0.5;
-              const mz = myZ + FF_DZ[d] * FF_CELL * 0.5;
-              if (!isInsidePassablePortal(mx, mz, myTier, FF_TIER[nIdx], faction, gates) &&
-                  !isInsidePassablePortal(myX, myZ, myTier, FF_TIER[nIdx], faction, gates)) {
+              if (d >= 4) continue;
+              const nx = (nc + 0.5) * FF_CELL;
+              const nz = (nr + 0.5) * FF_CELL;
+              const mx = (myX + nx) * 0.5;
+              const mz = (myZ + nz) * 0.5;
+              if (!isInsidePortalCore(mx, mz, myTier, FF_TIER[nIdx], faction, gates) ||
+                  !isInsidePortalCore(myX, myZ, myTier, FF_TIER[nIdx], faction, gates) ||
+                  !isInsidePortalCore(nx, nz, myTier, FF_TIER[nIdx], faction, gates)) {
                 continue;
               }
             }
@@ -1985,27 +1991,43 @@ body {
       if (fl) return { x: fl.x, z: fl.z, viaGate: null };
       return { x: goalX, z: goalZ, viaGate: null };
     }
-    // 跨層優先採用流場繞過城牆、長屋與屍堆，若到達封閉門則退回門洞導引
-    const crossFl = getFlowSteer(sx, sz, goalX, goalZ, faction, gates, corpseGrid);
-    if (crossFl) {
-      return { x: crossFl.x, z: crossFl.z, viaGate: null };
-    }
+    // v0.4.10 精確連續單兵門洞漏斗（徹底取代粗格流場過門，攻守雙方絕不再卡門柱與石垣邊！）
     const nextTier = goalTier > myTier ? myTier + 1 : myTier - 1;
     const { passable, blocked } = findConnectingPortal(myTier, nextTier, sx, sz, goalX, goalZ, faction, gates, corpseGrid);
     const portal = passable || blocked;
     if (!portal) return { x: goalX, z: goalZ, viaGate: null };
 
-    const halfW = portal.width * 0.34;
+    const throatHalf = portal.width * 0.28; // 內縮至門寬 28%（比硬牆放行寬度 46% 小 5m+，永不擦撞門柱！）
     const enteringNorth = goalTier > myTier;
 
-    // 若尚未對齊門洞橫向範圍，先導向門前漏斗口
-    if (Math.abs(sx - portal.x) > halfW) {
-      const funnelZ = enteringNorth ? (portal.z + 13) : (portal.z - 13);
-      return { x: portal.x, z: funnelZ, viaGate: portal };
+    // (A) 尚未對準門洞中心通道：先以 18m 離牆安全集結點 (portal.x, stageZ) 橫移匯流，避免貼著石垣硬蹭！
+    if (Math.abs(sx - portal.x) > throatHalf) {
+      const stageZ = enteringNorth ? (portal.z + 18) : (portal.z - 18);
+      // 若與門前集結點之間夾著殿舍長屋，以同層流場繞過建築後再進漏斗
+      if (segmentHitsObstacle(sx, sz, portal.x, stageZ)) {
+        const flDetour = getFlowSteer(sx, sz, portal.x, stageZ, faction, gates, corpseGrid);
+        if (flDetour) return { x: flDetour.x, z: flDetour.z, viaGate: portal };
+      }
+      return { x: portal.x, z: stageZ, viaGate: portal };
     }
-    // 已在門洞橫向範圍內：直線穿過門洞至對側
-    const exitZ = enteringNorth ? (portal.z - 14) : (portal.z + 14);
-    return { x: portal.x + Math.max(-halfW * 0.6, Math.min(halfW * 0.6, (sx - portal.x) * 0.6)), z: exitZ, viaGate: portal };
+    // (B) 已對準門洞中心通道：筆直穿過門洞至對側 18m 安全區！
+    const exitZ = enteringNorth ? (portal.z - 18) : (portal.z + 18);
+    const exitX = portal.x + Math.max(-throatHalf * 0.55, Math.min(throatHalf * 0.55, (sx - portal.x) * 0.55));
+    return { x: exitX, z: exitZ, viaGate: portal };
+  }
+
+  function isInsidePortalCore(x, z, tierA, tierB, faction, gates) {
+    const low = Math.min(tierA, tierB);
+    const high = Math.max(tierA, tierB);
+    for (let i = 0; i < gates.length; i++) {
+      const g = gates[i];
+      if (g.tierFrom === low && g.tierTo === high && isGatePassableFor(g, faction)) {
+        if (Math.abs(x - g.x) <= g.width * 0.34 && Math.abs(z - g.z) <= 14) {
+          return true;
+        }
+      }
+    }
+    return false;
   }
 
   function isInsidePassablePortal(x, z, tierA, tierB, faction, gates) {
@@ -2014,7 +2036,7 @@ body {
     for (let i = 0; i < gates.length; i++) {
       const g = gates[i];
       if (g.tierFrom === low && g.tierTo === high && isGatePassableFor(g, faction)) {
-        if (Math.abs(x - g.x) <= g.width * 0.42 && Math.abs(z - g.z) <= 15) {
+        if (Math.abs(x - g.x) <= g.width * 0.46 && Math.abs(z - g.z) <= 16) {
           return true;
         }
       }
@@ -3497,11 +3519,11 @@ body {
     general: 4
   };
 
-  // 三檔兵力規模：鎖死單隊標準編制 (70–180人/隊)，改以增加「中隊與備(軍團)」數目表現五千／萬人大會戰！
+  // 三檔兵力規模：v0.4.10 精簡單隊整數編制 (50–140人/隊，縮減20–29%)，過門流暢零壅塞！
   const SCALE_PRESETS = {
-    '2000':  { label: '千人合戰 (15隊 / ~2,120人・手機推薦)', mult: 1.0 },
-    '5000':  { label: '五千大會戰 (36隊 / ~5,310人)',         mult: 2.5 },
-    '10000': { label: '萬人史詩戰 (70隊 / ~10,480人)',        mult: 5.0 }
+    '2000':  { label: '千六合戰 (15隊 / 1,620人・手機推薦)', mult: 1.0 },
+    '5000':  { label: '四千大會戰 (36隊 / 4,060人)',         mult: 2.5 },
+    '10000': { label: '八千史詩戰 (70隊 / 8,020人)',         mult: 5.0 }
   };
 
   // 確定性三角查表（跨瀏覽器零誤差，預留 PvP 鎖步同步）
@@ -3544,7 +3566,7 @@ body {
       typeIdx: 0,
       name: '槍足輕',
       short: '槍足',
-      baseCount: 180,
+      baseCount: 140,
       hp: 118,
       meleeAtk: 10,
       meleeDef: 14,
@@ -3566,7 +3588,7 @@ body {
       typeIdx: 1,
       name: '刀武士',
       short: '刀武',
-      baseCount: 140,
+      baseCount: 100,
       hp: 162,
       meleeAtk: 21,
       meleeDef: 17,
@@ -3588,7 +3610,7 @@ body {
       typeIdx: 2,
       name: '弓足輕',
       short: '弓足',
-      baseCount: 150,
+      baseCount: 120,
       hp: 86,
       meleeAtk: 5,
       meleeDef: 6,
@@ -3618,7 +3640,7 @@ body {
       typeIdx: 3,
       name: '鐵炮足輕',
       short: '鐵炮',
-      baseCount: 120,
+      baseCount: 90,
       hp: 90,
       meleeAtk: 5,
       meleeDef: 6,
@@ -3648,7 +3670,7 @@ body {
       typeIdx: 4,
       name: '大將本陣',
       short: '大將',
-      baseCount: 70,
+      baseCount: 50,
       hp: 210,
       meleeAtk: 24,
       meleeDef: 21,
@@ -3884,7 +3906,7 @@ body {
     _spawnSquad(faction, typeId, cx, cz, facing, widthMeters, opts) {
       const def = UNIT_DEFS[typeId];
       const o = opts || {};
-      // v0.4.9 鎖死單隊標準編制人數（槍180 / 刀140 / 弓150 / 鐵炮120 / 大將70），徹底杜絕超模巨無霸方塊！
+      // v0.4.10 精簡鎖死單隊整數編制（槍140 / 弓120 / 刀100 / 鐵炮90 / 大將50），過城門更流暢不塞車！
       const count = def.baseCount;
       if (this.soldierCount + count > MAX_SOLDIERS) return null;
 
@@ -4918,7 +4940,7 @@ body {
                 const dx = Math.abs(this.sX[idx] - g.x);
                 const dz = Math.abs(this.sZ[idx] - g.z);
                 if (this.sFaction[idx] === 1) {
-                  if (dx < g.width * 0.56 && dz < 18) {
+                  if (dx < g.width * 0.62 && dz < 22) {
                     const st = this.sState[idx];
                     if (st === ST_MOVE || st === ST_ROUT) {
                       const curT = MAP.getTierAt(this.sX[idx], this.sZ[idx]);
@@ -9050,7 +9072,7 @@ body {
 (function (global) {
   'use strict';
 
-  const APP_VERSION = '0.4.9';
+  const APP_VERSION = '0.4.10';
   const GITHUB_REPO = 'KPOUadmchecker/Game-develop';
   const GITHUB_RAW_VERSION = `https://raw.githubusercontent.com/${GITHUB_REPO}/main/version.json`;
   const GITHUB_RAW_HTML = `https://raw.githubusercontent.com/${GITHUB_REPO}/main/game_develop.html`;
@@ -9276,10 +9298,10 @@ body {
       return `非對稱山城｜${MAP.WALLS.length}石垣牆段 / 6高台 / 8箭櫓 / 三面斷崖與空堀全連通`;
     });
 
-    // 2. 萬人規模壓測
-    check('2. 萬人規模壓測', '70支標準中隊 (10,480人) 完整生成＋無頭推進零 NaN', () => {
+    // 2. 八千規模壓測
+    check('2. 八千規模壓測', '70支精簡標準中隊 (8,020人) 完整生成＋無頭推進零 NaN', () => {
       const w = new SIM.SimWorld({ seed: 100001, scale: '10000', playerFaction: 'attacker' });
-      assert(w.soldierCount >= 10000 && w.soldierCount <= SIM.MAX_SOLDIERS, `萬人總數異常: ${w.soldierCount}`);
+      assert(w.soldierCount === 8020 && w.soldierCount <= SIM.MAX_SOLDIERS, `八千總數異常: ${w.soldierCount}`);
       assert(w.squads.length === 70, `萬人隊伍數異常: ${w.squads.length}`);
       w.enqueueCommand({ type: 'ASSAULT_GATE', squadIds: [0, 1], gateId: 'otemon' });
       for (let t = 0; t < 150; t++) w.step();
@@ -9385,7 +9407,7 @@ body {
 
       const inlineH = document.querySelectorAll('[onclick],[onchange],[oninput]');
       assert(inlineH.length === 0, `發現 ${inlineH.length} 個內聯事件`);
-      assert(compareSemver('0.4.10', '0.4.9') === 1, '版號比對異常');
+      assert(compareSemver('0.4.11', '0.4.10') === 1, '版號比對異常');
       return `Hash=${a.computeWorldHash()}｜點地下令即解選/切隊/改走城門全過｜0 內聯事件`;
     });
 
@@ -9671,24 +9693,26 @@ body {
       return `流場引導 OK｜敵在門外嚴防連開門 OK｜0.55x拉遠鎖敵必中｜反應AI即時攔截攀牆 OK`;
     });
 
-    // 13. v0.4.9 方案1：鎖死單隊人數＋增隊「備」軍團指揮＋雙大將齊全＋2D梯隊展開驗收
-    check('13. 鎖編增隊與備指揮', '三檔單隊上限<=180人、萬人70隊含雙大將全安全出生、備分組與2D梯隊不溢界', () => {
+    // 13. v0.4.10 精簡鎖編（減20–29%至整數）＋增隊「備」軍團指揮＋雙大將齊全＋2D梯隊驗收
+    check('13. 精簡鎖編與備指揮', '單隊鎖死 50/90/100/120/140 整數、1620/4060/8020 完整編制與2D梯隊展開', () => {
+      const w2 = new SIM.SimWorld({ seed: 13002, scale: '2000', playerFaction: 'attacker' });
       const w5 = new SIM.SimWorld({ seed: 13005, scale: '5000', playerFaction: 'attacker' });
       const w10 = new SIM.SimWorld({ seed: 13010, scale: '10000', playerFaction: 'attacker' });
-      assert(w5.squads.length === 36 && w5.soldierCount === 5310, `五千編制異常: ${w5.squads.length}隊/${w5.soldierCount}人`);
-      assert(w10.squads.length === 70 && w10.soldierCount === 10480, `萬人編制異常: ${w10.squads.length}隊/${w10.soldierCount}人`);
+      assert(w2.squads.length === 15 && w2.soldierCount === 1620, `千六編制異常: ${w2.squads.length}隊/${w2.soldierCount}人`);
+      assert(w5.squads.length === 36 && w5.soldierCount === 4060, `四千編制異常: ${w5.squads.length}隊/${w5.soldierCount}人`);
+      assert(w10.squads.length === 70 && w10.soldierCount === 8020, `八千編制異常: ${w10.squads.length}隊/${w10.soldierCount}人`);
 
-      // 嚴格驗證所有中隊皆鎖死標準編制 (<=180人) 且絕無任何中隊出生於水堀／斷崖／建築內！
+      // 嚴格驗證所有中隊皆鎖死精簡整數編制 (<=140人) 且絕無任何中隊出生於禁區！
       let maxSqSize = 0;
       for (let i = 0; i < w10.squads.length; i++) {
         const sq = w10.squads[i];
         if (sq.count > maxSqSize) maxSqSize = sq.count;
-        assert(sq.count <= 180, `${sq.name} 超出單隊鎖編上限: ${sq.count}`);
+        assert(sq.count <= 140 && sq.count % 10 === 0, `${sq.name} 編制異常: ${sq.count}`);
         assert(!MAP.isInMoat(sq.cx, sq.cz) && !MAP.isInRiverOrCliff(sq.cx, sq.cz), `${sq.name} 出生於禁區`);
       }
       const atkGen = w10.squads.find(s => s.faction === 'attacker' && s.typeId === 'general');
       const defGen = w10.squads.find(s => s.faction === 'defender' && s.typeId === 'general');
-      assert(atkGen && defGen && atkGen.count === 70 && defGen.count === 70, '萬人規模雙大將未齊全生成');
+      assert(atkGen && defGen && atkGen.count === 50 && defGen.count === 50, '八千規模雙大將未齊全生成');
 
       // 驗證「備」分組與 2D 梯隊展開寬度不超寬
       const atkSonaes = w10.getSonaeList('attacker');
@@ -9704,7 +9728,35 @@ body {
         assert(maxLat <= 65, `6隊梯隊展開過寬: ${maxLat.toFixed(1)}m`);
       }
 
-      return `單隊鎖死 <=${maxSqSize}人｜五千36隊/萬人70隊雙大將齊全｜${atkSonaes.length}備指揮＋2D梯隊OK`;
+      return `整數鎖編(50–${maxSqSize}人)｜1620/4060/8020 雙大將齊全｜${atkSonaes.length}備指揮＋2D梯隊OK`;
+    });
+
+    // 14. v0.4.10 城門邊防卡死專項回歸（重現截圖中黑門東側守軍潰退與矢來門西側攻軍突破，必 100% 順暢過門！）
+    check('14. 城門漏斗零卡牆', '黑門東側貼牆守軍與矢來門兩側攻軍必順暢匯入漏斗過門，絕不再斜撞門柱', () => {
+      const w = new SIM.SimWorld({ seed: 14014, scale: '2000', playerFaction: 'defender' });
+      const yarai = w.gates.find(g => g.id === 'yaraimon');
+      yarai.state = 'BREACHED'; yarai.openAnim = 1;
+
+      // (a) 黑門東側貼牆守軍 (435, 352) 撤往本丸 (454, 192)：漏斗必先向西拉向黑門南側集結點 (412, 366)，絕不可斜撞東牆！
+      const stDef = NAV.getSoldierSteerTarget(435, 352, 454, 192, 'defender', w.gates, w.corpseGrid);
+      assert(stDef.x < 420 && stDef.z >= 362, `黑門東側守軍未向門前漏斗匯流: (${stDef.x.toFixed(1)}, ${stDef.z.toFixed(1)})`);
+
+      // (b) 矢來門西側貼牆攻軍 (452, 464) 進攻 Tier 2 (486, 405)：漏斗必向東拉向 (486, 474)，絕不卡西側石垣！
+      const stAtk = NAV.getSoldierSteerTarget(452, 464, 486, 405, 'attacker', w.gates, w.corpseGrid);
+      assert(stAtk.x > 480 && stAtk.z >= 470, `矢來門西側攻軍未向門前漏斗匯流: (${stAtk.x.toFixed(1)}, ${stAtk.z.toFixed(1)})`);
+
+      // (c) 實跑 240 幀驗證：貼在黑門東側 (434, 352) 的守軍實際推進必順利穿越黑門進入 Tier 3！
+      let x = 434, z = 352;
+      for (let t = 0; t < 240; t++) {
+        const st = NAV.getSoldierSteerTarget(x, z, 412, 310, 'defender', w.gates, w.corpseGrid);
+        const dx = st.x - x, dz = st.z - z;
+        const d = Math.hypot(dx, dz) || 1;
+        const spd = Math.min(8.8, d * 3.0);
+        const res = NAV.enforceHardWalls(x, z, x + (dx / d) * spd * SIM.FIXED_DT, z + (dz / d) * spd * SIM.FIXED_DT, 'defender', w.gates, false);
+        x = res.x; z = res.z;
+      }
+      assert(MAP.getTierAt(x, z) === 3, `黑門東側守軍 8 秒後仍未過門: (${x.toFixed(1)}, ${z.toFixed(1)}) T${MAP.getTierAt(x, z)}`);
+      return `黑門漏斗 (${Math.round(stDef.x)},${Math.round(stDef.z)})｜矢來門漏斗 (${Math.round(stAtk.x)},${Math.round(stAtk.z)})｜8秒實跑過門至 T3 OK`;
     });
 
     return results;
@@ -9788,8 +9840,8 @@ body {
       this._syncStatCard();
       this._showTicker(
         faction === 'attacker'
-          ? `織田軍開戰（${this.sim.squads.filter(s=>s.faction==='attacker').length}隊・${this.sim.squads.filter(s=>s.faction==='attacker').reduce((a,s)=>a+s.alive,0)}人）！v0.4.9：鎖死標準隊編＋備(軍團)指揮，拉遠看大旗、拉近可單隊微操`
-          : `犬山城守戰（${this.sim.squads.filter(s=>s.faction==='defender').length}隊・${this.sim.squads.filter(s=>s.faction==='defender').reduce((a,s)=>a+s.alive,0)}人）！v0.4.9：各高台與箭櫓鎖死標準中隊編制，隨時可切換軍團備／單隊微操`,
+          ? `織田軍開戰（${this.sim.squads.filter(s=>s.faction==='attacker').length}隊・${this.sim.squads.filter(s=>s.faction==='attacker').reduce((a,s)=>a+s.alive,0)}人）！v0.4.10：城門漏斗零卡牆・精簡整數隊編(50–140人)＋「備」軍團大旗指揮`
+          : `犬山城守戰（${this.sim.squads.filter(s=>s.faction==='defender').length}隊・${this.sim.squads.filter(s=>s.faction==='defender').reduce((a,s)=>a+s.alive,0)}人）！v0.4.10：城門漏斗順暢撤防零卡牆・各中隊縮編至整數(50–140人)不塞車`,
         'ok'
       );
     }
