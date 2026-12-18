@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#0c1015">
-  <title>魔戒：聖盔谷之戰 v1.0.1 — WebGL2 PBR 光影・自主電影英雄與騎兵衝鋒版</title>
+  <title>魔戒：聖盔谷之戰 v1.1.0 — 電影級美術光照・真實立體地圖與高對比剪影重鑄版</title>
   <script>
     (function () {
       var errs = [];
@@ -736,6 +736,97 @@ body {
 .hero-chip.dead { opacity: 0.4; filter: grayscale(0.8); }
 .mon-dot.hero { background: var(--gold); border: 1px solid #fff5cc; }
 
+/* ==================== 《魔戒：聖盔谷之戰》v1.1.0 手機端極簡視野大減肥樣式 ==================== */
+.top-bar {
+  flex-wrap: nowrap;
+  gap: 5px;
+  padding: max(4px, env(safe-area-inset-top)) 8px 4px;
+  min-height: 36px;
+}
+.brand-pill {
+  padding: 3px 6px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.status-group {
+  flex-wrap: nowrap;
+  min-width: 0;
+  gap: 5px;
+}
+.strength-tap-btn {
+  padding: 2px 7px;
+  min-width: 96px;
+  gap: 2px;
+}
+.ratio-text { font-size: 10.5px; white-space: nowrap; }
+.meta-pill { font-size: 10px; padding: 2px 6px; white-space: nowrap; }
+.hud-btn { padding: 4px 6px; font-size: 10.5px; }
+
+.sub-strip {
+  padding: 2px 8px;
+  min-height: 20px;
+  font-size: 10.5px;
+}
+
+/* 英雄觀戰條改為浮動半透明單行，不再佔用實體版面高度！ */
+.hero-strip {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  right: 6px;
+  background: transparent;
+  border-bottom: none;
+  padding: 0;
+  gap: 4px;
+  pointer-events: none;
+  z-index: 17;
+}
+.hero-chip {
+  pointer-events: auto;
+  background: rgba(16, 18, 22, 0.72);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border: 1px solid rgba(235, 198, 92, 0.45);
+  padding: 2px 7px;
+  font-size: 10px;
+}
+.top-left-tools {
+  top: 32px;
+  left: 6px;
+  gap: 4px;
+}
+.mini-tool-btn {
+  padding: 4px 7px;
+  font-size: 10.5px;
+  background: rgba(14, 18, 24, 0.78);
+}
+.map-toggle-btn {
+  top: 32px;
+  right: 6px;
+  padding: 4px 8px;
+  font-size: 10.5px;
+}
+.minimap-box {
+  top: 32px;
+  right: 6px;
+}
+.unit-dock {
+  padding: 4px 8px max(6px, env(safe-area-inset-bottom));
+  gap: 5px;
+}
+.unit-card {
+  flex: 0 0 94px;
+  padding: 4px 6px;
+}
+.uc-top { font-size: 10.5px; margin-bottom: 2px; }
+.uc-sub { font-size: 9px; }
+
+@media (max-width: 720px) {
+  .brand-pill { display: none; }
+  .minimap-box { top: 62px; width: 132px; height: 112px; }
+  #honmaruStatus { display: none; }
+}
+
   </style>
 </head>
 <body>
@@ -744,24 +835,24 @@ body {
     <button id="errTestBtn" class="err-test-btn" type="button">開啟自檢</button>
   </div>
 
+  <!-- 極簡單行頂部戰況欄（手機端不再換行吃掉戰場視野！） -->
   <header class="top-bar">
     <div class="brand-pill">
-      <span>聖盔谷之戰</span>
-      <span class="ver-tag">v1.0.1</span>
+      <span>聖盔谷</span>
+      <span class="ver-tag">v1.1.0</span>
     </div>
 
     <div class="status-group">
       <button id="strengthTapArea" class="strength-tap-btn" data-action="strength-tap" title="連點 3 下開啟 16 項沙盒自檢中心">
-        <div class="ratio-text" id="troopCounts">守 625 vs 艾辛格 6,000</div>
+        <div class="ratio-text" id="troopCounts">守 625 vs 攻 6,000</div>
         <div class="ratio-bar"><div class="ratio-atk" id="ratioAtk"></div></div>
       </button>
-      <span class="meta-pill" id="battleTimer">🌧 黎明 10:00</span>
-      <span class="meta-pill" id="honmaruStatus">閃耀洞穴安泰</span>
+      <span class="meta-pill" id="battleTimer">🌧10:00</span>
+      <span class="meta-pill" id="honmaruStatus">洞穴安泰</span>
     </div>
 
     <div class="speed-group">
-      <button class="hud-btn" data-action="set-speed" data-speed="0">暫停</button>
-      <button class="hud-btn" data-action="set-speed" data-speed="0.5">0.5x</button>
+      <button class="hud-btn" data-action="set-speed" data-speed="0">⏸</button>
       <button class="hud-btn active" data-action="set-speed" data-speed="1">1x</button>
       <button class="hud-btn" data-action="set-speed" data-speed="2">2x</button>
       <button class="hud-btn" data-action="toggle-menu">選單</button>
@@ -769,26 +860,26 @@ body {
   </header>
 
   <div class="sub-strip">
-    <div id="battleTicker" class="ticker-text" data-level="info">第三紀元 3019 年・聖盔谷之戰：黑夜暴雨將至，死守閃耀洞穴直至第五日黎明白袍甘道夫率洛汗鐵騎降臨！</div>
+    <div id="battleTicker" class="ticker-text" data-level="info">聖盔谷 v1.1.0：電影級手繪光影・高對比兵種剪影・低頻史詩氛圍音景與極簡手機視野</div>
     <button id="updatePill" class="update-pill" data-action="apply-update" hidden>發現新版｜點此更新</button>
   </div>
-
-  <!-- 不可控自主電影英雄觀戰條（點擊跟拍觀戰，顯示血量與勒苟拉斯 vs 金靂即時殺敵榜！） -->
-  <div id="heroStrip" class="hero-strip" aria-label="電影自主英雄觀戰列"></div>
 
   <main id="canvasWrap" class="canvas-wrap">
     <canvas id="glCanvas" class="battle-layer"></canvas>
     <canvas id="hudCanvas" class="battle-layer"></canvas>
 
+    <!-- 半透明懸浮電影英雄觀戰條（透出後方戰場，點擊即鏡頭追隨觀戰！） -->
+    <div id="heroStrip" class="hero-strip" aria-label="電影自主英雄觀戰列"></div>
+
+    <!-- 左上極簡懸浮按鈕列（僅保留 4 顆精簡鈕） -->
     <div class="top-left-tools">
-      <button id="btnHorn" class="mini-tool-btn horn" data-action="general-horn">📯 聖盔號角</button>
-      <button id="btnBgm" class="mini-tool-btn active" data-action="toggle-bgm">🎵 BGM:開</button>
-      <button id="btnSfx" class="mini-tool-btn active" data-action="toggle-sfx">🔊 音效</button>
-      <button id="btnMultiLock" class="mini-tool-btn" data-action="toggle-multi">連操/多選</button>
-      <button class="mini-tool-btn" data-action="select-all">全選軍隊</button>
+      <button id="btnHorn" class="mini-tool-btn horn" data-action="general-horn">📯 號角</button>
+      <button id="btnMultiLock" class="mini-tool-btn" data-action="toggle-multi">連操</button>
+      <button class="mini-tool-btn" data-action="select-all">全選</button>
+      <button id="btnSfx" class="mini-tool-btn active" data-action="toggle-sfx">🔊</button>
     </div>
 
-    <button class="map-toggle-btn" data-action="toggle-minimap">小地圖</button>
+    <button class="map-toggle-btn" data-action="toggle-minimap">地圖</button>
     <div id="minimapBox" class="minimap-box">
       <canvas id="minimapCanvas" width="216" height="182"></canvas>
     </div>
@@ -811,9 +902,9 @@ body {
   <!-- 開局規模與陣營選擇彈窗 -->
   <div id="startModal" class="modal-backdrop">
     <div class="modal-box">
-      <h2>《魔戒：聖盔谷之戰》v1.0.1</h2>
+      <h2>《魔戒：聖盔谷之戰》v1.1.0 — 美術光影與地圖重鑄版</h2>
       <p class="modal-sub">
-        基於 WebGL2 PBR 切線法線動態光影與零依賴交響 BGM 重構：體驗黑夜傾盆暴雨、火把狂戰士炸毀溪谷牆、自主電影英雄並肩死戰，撐至第五日黎明迎來白袍甘道夫與洛汗重騎海俯衝橫掃強獸人！
+        第一刀全面翻新：Filmic 色調映射消除火把白球過曝、手繪高山頁岩與立體暖窗城堡取代磁磚網格、精靈登牆堞口作戰、高對比中土兵種剪影與淡化屍骸、電影級深沉低頻氛圍音景（砍除 8-bit 雜音），並將手機頂部 UI 大幅減肥！
       </p>
       <div class="scale-row">
         <button class="scale-btn active" data-action="pick-scale" data-scale="standard">電影標準戰役<br><small>6,000 大軍・10分破曉</small></button>
@@ -823,17 +914,17 @@ body {
       <div class="faction-grid">
         <button class="faction-btn def" data-action="start-defender">
           <strong>扮演守城方・洛汗與精靈聯軍（推薦）</strong>
-          <span>指揮正規長槍、西谷民兵、皇家衛隊與羅斯洛立安精靈死守閃耀洞穴；亞拉岡、勒苟拉斯、金靂、希優頓與哈爾達由自主英雄 AI 參戰！</span>
+          <span>精靈已直接登上溪谷牆堞口！指揮正規軍、民兵與精靈死守閃耀洞穴，撐至第五日黎明迎來白袍甘道夫與洛汗鐵騎！</span>
         </button>
         <button class="faction-btn atk" data-action="start-attacker">
           <strong>扮演攻城方・薩魯曼艾辛格大軍</strong>
-          <span>率領強獸人主力、半獸人與登蘭德蠻人分路架梯、長堤衝車破門並引爆溪谷牆排水道，於黎明前攻陷閃耀洞穴！</span>
+          <span>率領黑鐵白掌強獸人、赤褐登蘭德蠻人、裝甲衝車與火把狂戰士攻破聖盔谷！</span>
         </button>
       </div>
       <ul class="guide-list">
-        <li><strong>自主電影英雄（不可控）：</strong>亞拉岡、勒苟拉斯、金靂、希優頓、哈爾達及黎明降臨的甘道夫、伊歐墨皆具自主避險與劇情 AI，點擊上方英雄欄可隨時跟拍觀戰。</li>
-        <li><strong>關鍵危機攔截：</strong>火把狂戰士衝向排水道時，立即點選精靈弓手集火狙殺（擊殺可爭取 50 秒防禦時間）；撐到黎明即可見證重騎衝散強獸人方陣！</li>
-        <li><strong>16 項沙盒自檢：</strong>連點頂部「守 vs 艾辛格」兵力條 3 下，隨時驗證炸牆流場、重騎衝鋒、自主英雄與 200 幀壓測。</li>
+        <li><strong>視覺高辨識度：</strong>精靈（亮金甲＋酒紅披風）、洛汗（翠綠金邊圓盾）、強獸人（黑鐵＋純白掌印）、登蘭德人（暖赤褐毛皮）；陣亡屍骸自動壓暗半透明，活人戰線一眼分明。</li>
+        <li><strong>動態真破牆：</strong>排水道遭炸毀後牆體真正斷裂成焦黑碎石缺口，伴隨震屏與衝擊波。</li>
+        <li><strong>16 項沙盒自檢：</strong>連點頂部兵力條 3 下或於選單內隨時執行回歸驗證。</li>
       </ul>
     </div>
   </div>
@@ -841,12 +932,12 @@ body {
   <!-- 戰局選單彈窗 -->
   <div id="menuModal" class="modal-backdrop" hidden>
     <div class="modal-box">
-      <h2>戰局選單（聖盔谷 v1.0.1）</h2>
-      <div id="menuUpdateStatus" class="update-status">GitHub 版本檢測就緒（本地 v1.0.1）</div>
+      <h2>戰局選單（聖盔谷 v1.1.0）</h2>
+      <div id="menuUpdateStatus" class="update-status">GitHub 版本檢測就緒（本地 v1.1.0）</div>
       <div id="menuCorpseStatus" class="update-status">幀率 60 FPS｜屍骸 0｜波次 #1｜日夜 0%</div>
       <div class="menu-btns">
         <button class="menu-btn primary" data-action="close-modal" data-modal="menuModal">返回聖盔谷戰場</button>
-        <button class="menu-btn" data-action="toggle-bgm">切換電影交響 BGM 開／關</button>
+        <button id="btnBgm" class="menu-btn" data-action="toggle-bgm">🎵配樂:開</button>
         <button class="menu-btn" data-action="toggle-sfx">切換戰場與暴雨音效 開／關</button>
         <button class="menu-btn" data-action="toggle-blood">血腥效果：開</button>
         <button class="menu-btn" data-action="restart-battle">重新開始本局（需二次確認）</button>
@@ -857,7 +948,7 @@ body {
       <div class="gh-links">
         <a href="https://github.com/KPOUadmchecker/Game-develop/upload/main" target="_blank" rel="noopener">一鍵上載頁</a>
         <a href="https://github.com/KPOUadmchecker/Game-develop/actions" target="_blank" rel="noopener">部署進度 Actions</a>
-        <a href="https://kpouadmchecker.github.io/Game-develop/game_develop.html?v=1.0.1" target="_blank" rel="noopener">最新遊戲版本</a>
+        <a href="https://kpouadmchecker.github.io/Game-develop/game_develop.html?v=1.1.0" target="_blank" rel="noopener">最新遊戲版本</a>
       </div>
     </div>
   </div>
@@ -892,14 +983,11 @@ body {
   <script>
 // @ts-check
 /**
- * Module 1: map_helmsdeep.js — 《魔戒：聖盔谷之戰》900m×760m 非對稱峽谷要塞拓撲與 PBR 法線/高度場引擎 (v1.0.0)
- * 忠實融合托爾金原著小說與《雙城奇謀》電影建築細節：
- *  - Tier 0 (0m)：聖盔谷外谷地（暴雨泥濘谷地、溪谷溪流、南側強獸人/半獸人/登蘭德人波次刷新線）
- *  - Tier 1 (+10m)：弧形溪谷牆 (Deeping Wall) 與溪谷外庭（中段暗渠排水道可遭火把狂戰士爆破成 48m 永久大缺口）
- *  - 長堤與雙塔主城門 (Causeway & Main Gate)：由東南谷地弧形爬升至號角堡主門，承受溪谷牆與號角堡雙重交叉側射
- *  - Tier 2 (+16m)：號角堡外庭環牆 (Hornburg Outer Ring)，含雙側射擊高台、防衛塔樓與撤退聯門
- *  - Tier 3 (+24m)：號角堡內城、國王大廳、高聳聖盔大錘號角塔與後方「閃耀洞穴避難口」
- *  - 東側黎明陡坡 (East Dawn Slope)：夜戰期間封閉，第五日破曉解鎖為白袍甘道夫與洛汗重騎俯衝通道
+ * Module 1: map_helmsdeep.js — 《魔戒：聖盔谷之戰》v1.1.0 電影比例重鑄拓撲與 PBR 高度/法線場引擎
+ *  - 大幅拉寬溪谷牆 (Deeping Wall) 與號角堡 (Hornburg) 空間比例，消除主門與內聯門擠成一團的壓迫感
+ *  - 溪谷牆中段 (266, 463) 獨立標定為動態可炸毀排水道牆段 (isCulvert)，爆破後牆體真正斷裂成碎石缺口
+ *  - 西/東兩段溪谷牆支援精靈弓手直接登牆駐守堞口 (MAN_WALL)，告別生硬方塊高台罰站
+ *  - 東側黎明陡坡於黑夜鎖定，第五日破曉解鎖為甘道夫與洛汗鐵騎俯衝通道
  */
 (function (global) {
   'use strict';
@@ -908,7 +996,7 @@ body {
   const WORLD_H = 760;
 
   function getNorthCliffZ(x) {
-    return 108 + Math.sin((x - 140) * 0.0075) * 16 + Math.cos(x * 0.019) * 5;
+    return 104 + Math.sin((x - 130) * 0.0072) * 14 + Math.cos(x * 0.018) * 5;
   }
 
   const TIERS = [
@@ -921,126 +1009,123 @@ body {
     },
     {
       id: 1,
-      name: '溪谷牆・外谷防線',
+      name: '溪谷外庭',
       elevation: 10,
       poly: [
-        [108, 126], [622, 118], [678, 198], [662, 332],
-        [636, 434], [588, 468], [526, 474], [466, 488],
-        [392, 480], [308, 470], [244, 464], [172, 452],
-        [108, 438], [98, 304]
+        [82, 118], [668, 114], [702, 194], [696, 336],
+        [670, 444], [636, 472], [574, 472], [528, 482],
+        [468, 484], [378, 474], [298, 466], [234, 460],
+        [156, 448], [82, 434], [76, 290]
       ],
-      labelPos: [262, 412],
-      extraLabel: { text: '溪谷牆 (Deeping Wall +10m)', pos: [276, 488] },
-      rallyPoint: [292, 396]
+      labelPos: [256, 376],
+      rallyPoint: [266, 392]
     },
     {
       id: 2,
       name: '號角堡外庭',
       elevation: 16,
       poly: [
-        [374, 128], [612, 122], [656, 196], [646, 308],
-        [612, 396], [568, 424], [486, 424], [420, 404],
-        [388, 326], [372, 232]
+        [444, 120], [664, 118], [694, 198], [686, 326],
+        [652, 412], [618, 426], [558, 426], [512, 414],
+        [456, 414], [434, 342], [434, 228]
       ],
-      labelPos: [516, 354],
-      extraLabel: { text: '號角堡外庭 (+16m)', pos: [524, 386] },
-      rallyPoint: [506, 350]
+      labelPos: [576, 356],
+      rallyPoint: [574, 354]
     },
     {
       id: 3,
-      name: '號角堡內城・國王大廳',
+      name: '號角堡內城',
       elevation: 24,
       poly: [
-        [404, 134], [592, 130], [614, 192], [598, 272],
-        [548, 296], [446, 296], [404, 266], [392, 194]
+        [488, 124], [654, 122], [670, 194], [656, 276],
+        [618, 294], [534, 294], [492, 274], [480, 198]
       ],
-      labelPos: [496, 246],
-      extraLabel: { text: '閃耀洞穴避難口 (死守點)', pos: [496, 166] },
-      rallyPoint: [496, 224]
+      labelPos: [576, 248],
+      rallyPoint: [576, 214]
     }
   ];
 
   const GATES_DEF = [
-    { id: 'culvert_breach', name: '溪谷牆排水道缺口', type: 'breach', tierFrom: 0, tierTo: 1, x: 276, z: 467, width: 48, maxHp: 999999, initialClosed: true },
-    { id: 'causeway_entry', name: '長堤石橋斜道',     type: 'slope',  tierFrom: 0, tierTo: 1, x: 562, z: 470, width: 34, maxHp: 999999 },
-    { id: 'main_gate',      name: '號角堡主城門',     type: 'gate',   tierFrom: 1, tierTo: 2, x: 542, z: 424, width: 34, maxHp: 3200 },
-    { id: 'coomb_gate',     name: '溪谷內聯階門',     type: 'gate',   tierFrom: 1, tierTo: 2, x: 454, z: 414, width: 32, maxHp: 1850 },
-    { id: 'citadel_gate',   name: '內城大廳銅門',     type: 'gate',   tierFrom: 2, tierTo: 3, x: 496, z: 296, width: 32, maxHp: 2600 }
+    { id: 'culvert_breach', name: '排水道缺口', type: 'breach', tierFrom: 0, tierTo: 1, x: 266, z: 463, width: 52, maxHp: 999999, initialClosed: true },
+    { id: 'causeway_entry', name: '長堤入口',   type: 'slope',  tierFrom: 0, tierTo: 1, x: 606, z: 472, width: 32, maxHp: 999999 },
+    { id: 'main_gate',      name: '主城門',     type: 'gate',   tierFrom: 1, tierTo: 2, x: 588, z: 426, width: 34, maxHp: 3400 },
+    { id: 'coomb_gate',     name: '溪谷聯門',   type: 'gate',   tierFrom: 1, tierTo: 2, x: 478, z: 414, width: 32, maxHp: 2100 },
+    { id: 'citadel_gate',   name: '內城銅門',   type: 'gate',   tierFrom: 2, tierTo: 3, x: 576, z: 294, width: 32, maxHp: 2800 }
   ];
 
-  const CULVERT = { x: 276, z: 467, streamEntryX: 276, streamEntryZ: 484, blastRadius: 42, wallId: null, breached: false };
+  const CULVERT = { x: 266, z: 463, streamEntryX: 266, streamEntryZ: 482, blastRadius: 44, wallId: null, breached: false };
 
   const CAUSEWAY = {
-    path: [[660, 574], [634, 532], [600, 496], [566, 462], [542, 424]],
-    width: 28,
-    poly: [[644, 582], [676, 566], [648, 522], [612, 484], [578, 450], [556, 414], [528, 428], [554, 468], [588, 504], [622, 540]]
+    path: [[704, 588], [676, 542], [642, 498], [608, 462], [588, 426]],
+    width: 26,
+    poly: [[686, 596], [718, 580], [688, 532], [654, 488], [622, 452], [602, 418], [574, 430], [594, 470], [628, 508], [662, 552]]
   };
 
-  const STREAM_PATH = [[336, 136], [312, 230], [292, 338], [280, 422], [276, 467], [270, 540], [254, 636], [238, 760]];
+  const STREAM_PATH = [[314, 128], [298, 224], [282, 332], [272, 416], [266, 463], [258, 542], [242, 640], [224, 760]];
 
+  // 融入城牆石造結構之射擊露台（無生硬浮空方塊）
   const RAMPS = [
-    { id: 'ramp_wall_w', name: '溪谷西段弓手高台', tier: 1, gateId: 'culvert_breach', x: 184, z: 432, w: 54, h: 22, elevBonus: 4.5, facing: Math.PI * 0.48, rampSide: 'north' },
-    { id: 'ramp_wall_e', name: '溪谷東段精靈高台', tier: 1, gateId: 'culvert_breach', x: 368, z: 454, w: 56, h: 22, elevBonus: 4.5, facing: Math.PI * 0.52, rampSide: 'north' },
-    { id: 'ramp_gate_w', name: '長堤西側壓制胸牆', tier: 2, gateId: 'main_gate',      x: 492, z: 400, w: 42, h: 22, elevBonus: 4.5, facing: Math.PI * 0.36, rampSide: 'north' },
-    { id: 'ramp_gate_e', name: '主門東側箭台',     tier: 2, gateId: 'main_gate',      x: 594, z: 378, w: 38, h: 24, elevBonus: 4.5, facing: Math.PI * 0.65, rampSide: 'north' },
-    { id: 'ramp_cit_s',  name: '內城雙翼俯射台',   tier: 3, gateId: 'citadel_gate',   x: 546, z: 274, w: 44, h: 22, elevBonus: 4.5, facing: Math.PI * 0.52, rampSide: 'north' }
+    { id: 'ramp_gate_w', name: '長堤西胸牆台', tier: 2, gateId: 'main_gate',    x: 538, z: 396, w: 40, h: 20, elevBonus: 4.5, facing: Math.PI * 0.34, rampSide: 'north' },
+    { id: 'ramp_gate_e', name: '主門東箭台',   tier: 2, gateId: 'main_gate',    x: 634, z: 382, w: 36, h: 22, elevBonus: 4.5, facing: Math.PI * 0.65, rampSide: 'north' },
+    { id: 'ramp_cit_s',  name: '內城俯射露台', tier: 3, gateId: 'citadel_gate', x: 618, z: 268, w: 42, h: 20, elevBonus: 4.5, facing: Math.PI * 0.52, rampSide: 'north' }
   ];
 
   const TOWERS_DEF = [
-    { id: 'tw_culvert_bastion', name: '溪谷牆轉角堡塔', tier: 1, x: 454, z: 472, radius: 18, elevBonus: 8.5, maxHp: 1800, facing: Math.PI * 0.55 },
-    { id: 'tw_gate_left',       name: '主門西箭塔',     tier: 2, x: 516, z: 416, radius: 17, elevBonus: 9.0, maxHp: 1900, facing: Math.PI * 0.40 },
-    { id: 'tw_gate_right',      name: '主門東箭塔',     tier: 2, x: 572, z: 406, radius: 17, elevBonus: 9.0, maxHp: 1900, facing: Math.PI * 0.60 },
-    { id: 'tw_ring_east',       name: '外庭東崖望樓',   tier: 2, x: 632, z: 316, radius: 16, elevBonus: 8.0, maxHp: 1600, facing: Math.PI * 0.65 },
-    { id: 'tw_horn_tower',      name: '聖盔大錘號角塔', tier: 3, x: 416, z: 214, radius: 22, elevBonus: 16.0, maxHp: 999999, facing: Math.PI * 0.45, isHornTower: true },
-    { id: 'tw_cit_east',        name: '內城東哨塔',     tier: 3, x: 584, z: 256, radius: 16, elevBonus: 8.5, maxHp: 1800, facing: Math.PI * 0.55 }
+    { id: 'tw_culvert_bastion', name: '溪谷轉角塔', tier: 1, x: 462, z: 478, radius: 17, elevBonus: 8.5, maxHp: 1900, facing: Math.PI * 0.55 },
+    { id: 'tw_gate_left',       name: '主門西塔',   tier: 2, x: 562, z: 424, radius: 16, elevBonus: 9.0, maxHp: 2000, facing: Math.PI * 0.40 },
+    { id: 'tw_gate_right',      name: '主門東塔',   tier: 2, x: 616, z: 420, radius: 16, elevBonus: 9.0, maxHp: 2000, facing: Math.PI * 0.60 },
+    { id: 'tw_ring_east',       name: '外庭東望樓', tier: 2, x: 676, z: 320, radius: 15, elevBonus: 8.0, maxHp: 1700, facing: Math.PI * 0.65 },
+    { id: 'tw_horn_tower',      name: '聖盔號角塔', tier: 3, x: 496, z: 206, radius: 22, elevBonus: 18.0, maxHp: 999999, facing: Math.PI * 0.45, isHornTower: true },
+    { id: 'tw_cit_east',        name: '內城東塔',   tier: 3, x: 646, z: 260, radius: 15, elevBonus: 8.5, maxHp: 1900, facing: Math.PI * 0.55 }
   ];
 
-  const GLITTERING_CAVES = { x: 496, z: 158, w: 66, h: 36, height: 22, captureX: 496, captureZ: 206, captureRadius: 34, captureDuration: 30 };
+  const GLITTERING_CAVES = { x: 576, z: 156, w: 72, h: 34, height: 22, captureX: 576, captureZ: 212, captureRadius: 34, captureDuration: 30 };
 
   const BUILDINGS = [
-    { id: 'b_armory_w',   name: '溪谷石砌軍械庫', x: 164, z: 326, w: 46, h: 20, height: 7.5, style: 'stone_hall', tier: 1 },
-    { id: 'b_stables_w',  name: '溪谷戰馬廄',     x: 242, z: 266, w: 52, h: 22, height: 7.0, style: 'timber_hall', tier: 1 },
-    { id: 'b_outer_bar',  name: '號角堡兵營',     x: 576, z: 328, w: 42, h: 18, height: 8.0, style: 'stone_hall', tier: 2 },
-    { id: 'b_great_hall', name: '希優頓國王大廳', x: 496, z: 160, w: 68, h: 32, height: 14.0, style: 'great_hall', tier: 3 }
+    { id: 'b_armory_w',   name: '溪谷石造軍械庫', x: 148, z: 312, w: 50, h: 22, height: 8.0, style: 'stone_hall',  tier: 1 },
+    { id: 'b_stables_w',  name: '溪谷戰馬長廄',   x: 212, z: 242, w: 56, h: 22, height: 7.5, style: 'timber_hall', tier: 1 },
+    { id: 'b_outer_bar',  name: '號角堡兵營',     x: 644, z: 336, w: 40, h: 18, height: 8.5, style: 'stone_hall',  tier: 2 },
+    { id: 'b_great_hall', name: '希優頓國王大廳', x: 576, z: 156, w: 74, h: 32, height: 15.0, style: 'great_hall', tier: 3 }
   ];
 
   const CLIFFS = [
-    { id: 'cliff_west',       name: '白山西側峭壁', unlockable: false, poly: [[0, 92], [110, 108], [102, 290], [108, 442], [86, 560], [64, 680], [0, 700]] },
-    { id: 'cliff_east_upper', name: '白山東側高岩', unlockable: false, poly: [[650, 92], [900, 84], [900, 290], [742, 296], [686, 214]] },
-    { id: 'east_dawn_slope',  name: '東側黎明陡坡', unlockable: true,  poly: [[746, 296], [900, 290], [900, 626], [776, 614], [734, 496], [716, 376]] }
+    { id: 'cliff_west',       name: '白山西側峭壁', unlockable: false, poly: [[0, 88], [86, 102], [78, 286], [84, 438], [68, 560], [52, 686], [0, 704]] },
+    { id: 'cliff_east_upper', name: '白山東側高岩', unlockable: false, poly: [[676, 86], [900, 80], [900, 266], [748, 274], [706, 198]] },
+    { id: 'east_dawn_slope',  name: '東側黎明陡坡', unlockable: true,  poly: [[748, 274], [900, 266], [900, 628], [784, 616], [742, 496], [728, 366]] }
   ];
 
-  const DAWN_CHARGE_ZONE = { spawnMinX: 762, spawnMaxX: 874, spawnMinZ: 344, spawnMaxZ: 564, chargeTargetX: 370, chargeTargetZ: 560, facing: Math.PI * 0.92 };
+  const DAWN_CHARGE_ZONE = { spawnMinX: 766, spawnMaxX: 874, spawnMinZ: 334, spawnMaxZ: 560, chargeTargetX: 370, chargeTargetZ: 565, facing: Math.PI * 0.92 };
 
   const ROADS = [
-    [[660, 740], [660, 574], [634, 532], [600, 496], [566, 462], [542, 424], [516, 360], [496, 296], [496, 206]],
-    [[276, 434], [358, 426], [454, 414], [498, 362]],
-    [[276, 742], [276, 590], [276, 488]]
+    [[704, 740], [704, 588], [676, 542], [642, 498], [608, 462], [588, 426], [576, 356], [576, 294], [576, 212]],
+    [[266, 430], [362, 424], [478, 414], [548, 366]],
+    [[266, 742], [266, 590], [266, 488]]
   ];
 
   const HILLS = [
-    { x: 146, z: 622, rx: 64, rz: 46, elevation: 4.5, name: '西麓亂石崗' },
-    { x: 462, z: 626, rx: 78, rz: 36, elevation: 3.5, name: '強獸人指揮岩台' },
-    { x: 786, z: 668, rx: 86, rz: 54, elevation: 6.0, name: '東坡山麓' }
+    { x: 142, z: 626, rx: 66, rz: 46, elevation: 4.5, name: '西麓亂石崗' },
+    { x: 454, z: 632, rx: 80, rz: 36, elevation: 3.5, name: '艾辛格高岩' },
+    { x: 794, z: 672, rx: 86, rz: 54, elevation: 6.0, name: '東坡山麓' }
   ];
 
   const FORESTS = [
-    { x: 84,  z: 626, r: 34, mapleRatio: 0.0 },
-    { x: 836, z: 678, r: 38, mapleRatio: 0.0 }
+    { x: 74,  z: 634, r: 32, mapleRatio: 0.0 },
+    { x: 842, z: 684, r: 34, mapleRatio: 0.0 }
   ];
 
+  // 克制且具電影火光層次的火把光源（不再過曝成白色探照燈！）
   const TORCHES = [
-    { x: 148, z: 448, r: 62, intensity: 1.05 },
-    { x: 218, z: 460, r: 62, intensity: 1.05 },
-    { x: 336, z: 474, r: 62, intensity: 1.05 },
-    { x: 416, z: 482, r: 66, intensity: 1.10 },
-    { x: 454, z: 472, r: 72, intensity: 1.20 },
-    { x: 516, z: 416, r: 76, intensity: 1.25 },
-    { x: 572, z: 406, r: 76, intensity: 1.25 },
-    { x: 600, z: 496, r: 58, intensity: 0.95 },
-    { x: 496, z: 296, r: 72, intensity: 1.20 },
-    { x: 416, z: 214, r: 88, intensity: 1.38 },
-    { x: 496, z: 186, r: 82, intensity: 1.25 }
+    { x: 132, z: 440, r: 52, intensity: 0.72 },
+    { x: 204, z: 454, r: 52, intensity: 0.72 },
+    { x: 338, z: 468, r: 54, intensity: 0.75 },
+    { x: 422, z: 478, r: 54, intensity: 0.75 },
+    { x: 462, z: 478, r: 60, intensity: 0.82 },
+    { x: 562, z: 424, r: 62, intensity: 0.85 },
+    { x: 616, z: 420, r: 62, intensity: 0.85 },
+    { x: 642, z: 498, r: 48, intensity: 0.65 },
+    { x: 576, z: 294, r: 58, intensity: 0.82 },
+    { x: 496, z: 206, r: 74, intensity: 0.96 },
+    { x: 576, z: 184, r: 64, intensity: 0.84 }
   ];
 
   const dynamicState = { culvertBreached: false, eastSlopeUnlocked: false, topologyVersion: 1 };
@@ -1084,8 +1169,8 @@ body {
 
   function getHeightAt(x, z) {
     if (z < getNorthCliffZ(x) - 4) return 38;
-    if (x > 710 && z >= 260 && z <= 640) return Math.max(0, Math.min(1, (x - 710) / 185)) * 32;
-    if (x < 108 && z > 100 && z < 690) return Math.max(12, (112 - x) * 0.34);
+    if (x > 720 && z >= 250 && z <= 640) return Math.max(0, Math.min(1, (x - 720) / 175)) * 34;
+    if (x < 86 && z > 96 && z < 695) return Math.max(12, (90 - x) * 0.40);
     const tier = getTierAt(x, z);
     if (tier > 0) {
       let base = TIERS[tier].elevation;
@@ -1093,7 +1178,7 @@ body {
       if (ramp) base += ramp.elevBonus;
       return base;
     }
-    if (isOnCauseway(x, z)) return Math.max(0, Math.min(1, (574 - z) / (574 - 424))) * 15.5;
+    if (isOnCauseway(x, z)) return Math.max(0, Math.min(1, (588 - z) / (588 - 426))) * 15.5;
     let h = 0;
     for (let i = 0; i < HILLS.length; i++) {
       const hill = HILLS[i], dx = (x - hill.x) / hill.rx, dz = (z - hill.z) / hill.rz, d2 = dx * dx + dz * dz;
@@ -1144,7 +1229,7 @@ body {
         let nx = dz / len, nz = -dx / len;
         const midX = (p1[0] + p2[0]) * 0.5, midZ = (p1[1] + p2[1]) * 0.5;
         if (pointInPoly(midX + nx * 3, midZ + nz * 3, poly)) { nx = -nx; nz = -nz; }
-        const isNorthCliff = (nz < -0.58 && midZ < 155) || (nx < -0.75 && midX < 120);
+        const isNorthCliff = (nz < -0.58 && midZ < 148) || (nx < -0.75 && midX < 100);
 
         const cuts = [];
         for (let g = 0; g < GATES_DEF.length; g++) {
@@ -1173,17 +1258,22 @@ body {
           const segLen = Math.hypot(x2 - x1, z2 - z1);
           if (segLen < 12) continue;
           const ux = (x2 - x1) / segLen, uz = (z2 - z1) / segLen, facingAngle = Math.atan2(nz, nx);
-          const margin = 5.0, usable = Math.max(2, segLen - margin * 2), count = Math.max(2, Math.floor(usable / 3.0) + 1);
+          const margin = 4.5, usable = Math.max(2, segLen - margin * 2), count = Math.max(2, Math.floor(usable / 2.8) + 1);
           const slots = [];
           for (let k = 0; k < count; k++) {
             const along = margin + (count === 1 ? 0.5 : k / (count - 1)) * usable;
-            slots.push({ x: x1 + ux * along - nx * 5.2, z: z1 + uz * along - nz * 5.2, angle: facingAngle });
+            slots.push({ x: x1 + ux * along - nx * 4.8, z: z1 + uz * along - nz * 4.8, angle: facingAngle });
           }
           const segMidX = (x1 + x2) * 0.5, segMidZ = (z1 + z2) * 0.5;
-          const isDeepingWall = (t === 1 && nz > 0.55 && segMidZ > 432 && segMidX < 474);
-          const isCulvert = isDeepingWall && Math.abs(segMidX - CULVERT.x) < 34;
+          const isDeepingWall = (t === 1 && nz > 0.55 && segMidZ > 425 && segMidX < 474);
+          const isCulvert = isDeepingWall && Math.abs(segMidX - CULVERT.x) < 28;
           const climbable = !isNorthCliff && segLen >= 22 && (isDeepingWall || (t === 2 && nz > 0.22));
-          const wObj = { id: 'wall_' + (++wallIdx), tier: t, tierBelow: t - 1, x1, z1, x2, z2, len: segLen, nx, nz, facingAngle, isNorthCliff, isDeepingWall, isCulvert, breached: false, climbable, slots };
+          let wallTag = null;
+          if (isDeepingWall && !isCulvert) {
+            if (segMidX > 150 && segMidX < 236) wallTag = 'dw_west';
+            else if (segMidX > 296 && segMidX < 385) wallTag = 'dw_east';
+          }
+          const wObj = { id: 'wall_' + (++wallIdx), tier: t, tierBelow: t - 1, x1, z1, x2, z2, len: segLen, nx, nz, facingAngle, isNorthCliff, isDeepingWall, isCulvert, wallTag, breached: false, climbable, slots };
           if (isCulvert) CULVERT.wallId = wObj.id;
           walls.push(wObj);
         }
@@ -1246,21 +1336,25 @@ body {
       const wz = (py + 0.5) * sz, row = py * w;
       for (let px = 0; px < w; px++) {
         const wx = (px + 0.5) * sx;
-        heightF[row + px] = getHeightAt(wx, wz) + valueNoise(wx * 0.08, wz * 0.08) * 1.7 + valueNoise(wx * 0.25, wz * 0.25) * 0.6;
+        const macro = getHeightAt(wx, wz);
+        // 強化山壁與谷地自然岩層起伏法線，減少人工平面感
+        const n1 = valueNoise(wx * 0.055, wz * 0.055) * 2.2;
+        const n2 = valueNoise(wx * 0.19, wz * 0.19) * 0.85;
+        heightF[row + px] = macro + n1 + n2;
       }
     }
     const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
     const ctx = canvas.getContext('2d'), img = ctx.createImageData(w, h), data = img.data;
-    const strength = 0.92;
+    const strength = 0.86;
     for (let py = 0; py < h; py++) {
       const y0 = Math.max(0, py - 1), y1 = Math.min(h - 1, py + 1);
       for (let px = 0; px < w; px++) {
         const x0 = Math.max(0, px - 1), x1 = Math.min(w - 1, px + 1);
         const hL = heightF[py * w + x0], hR = heightF[py * w + x1], hU = heightF[y0 * w + px], hD = heightF[y1 * w + px], hC = heightF[py * w + px];
-        let nx = (hL - hR) * strength, ny = (hU - hD) * strength, nz = 1.9;
+        let nx = (hL - hR) * strength, ny = (hU - hD) * strength, nz = 2.0;
         const inv = 1 / (Math.hypot(nx, ny, nz) || 1);
         nx *= inv; ny *= inv; nz *= inv;
-        const ao = Math.max(0.42, Math.min(1.0, 1.0 - Math.max(0, (hL + hR + hU + hD) * 0.25 - hC) * 0.16));
+        const ao = Math.max(0.38, Math.min(1.0, 1.0 - Math.max(0, (hL + hR + hU + hD) * 0.25 - hC) * 0.20));
         const off = (py * w + px) * 4;
         data[off] = Math.round((nx * 0.5 + 0.5) * 255); data[off + 1] = Math.round((ny * 0.5 + 0.5) * 255);
         data[off + 2] = Math.round((nz * 0.5 + 0.5) * 255); data[off + 3] = Math.round(ao * 255);
@@ -1274,7 +1368,7 @@ body {
     WORLD_W, WORLD_H, TIERS, GATES_DEF, CULVERT, CAUSEWAY, STREAM_PATH,
     RAMPS, YAGURAS_DEF: TOWERS_DEF, TOWERS_DEF, TENSHU: GLITTERING_CAVES, GLITTERING_CAVES,
     BUILDINGS, MOATS: [], DRY_MOATS: [], EARTHWORKS: [], CLIFFS, DAWN_CHARGE_ZONE, ROADS, TORCHES,
-    BRIDGE: { x: 640, z: 540, w: 28, h: 36 }, BRIDGE_APPROACH: { x: 658, z: 586 },
+    BRIDGE: { x: 642, z: 516, w: 28, h: 36 }, BRIDGE_APPROACH: { x: 690, z: 586 },
     HILLS, FORESTS, WALLS, TREES, dynamicState,
     getNorthCliffZ, pointInPoly, getTierAt, getHeightAt, getRampAt, isInCliff, isInRiverOrCliff,
     isInMoat, getDryMoatAt, isInDryMoat, isOnCauseway, isInForest, closestPointOnSegment, segmentIntersectsBox,
@@ -1462,59 +1556,77 @@ body {
   <script>
 // @ts-check
 /**
- * Module 2B: audio_bgm.js — 零依賴 Web Audio 電影感動態交響 BGM 與暴雨攻城音景引擎 (v1.0.0)
+ * Module 2B: audio_bgm.js — 《魔戒：聖盔谷之戰》v1.1.0 電影級深沉氛圍配樂與暴雨音景引擎
+ * 徹底廢除刺耳 8-bit 方波／鋸齒波合成器旋律與「叮叮叮」鬼畜鐵砧聲！
+ * 改採：
+ *  - 深沉緩慢呼吸的低音弦樂長音層 (Dark Orchestral Cello/Contrabass Drone Pad，350–620Hz 溫暖低通)
+ *  - 遠距低頻沉悶戰鼓心跳 (Muffled War Drum Pulse，僅在交戰期極柔和地建立壓迫感)
+ *  - 粉紅濾波真實暴雨雨幕 (Pink-Filtered Rain) ＋ 同步閃電低頻滾雷
+ *  - 雄渾深谷迴盪聖盔大錘號角、厚重黑火藥爆破、沉重衝車撞門與萬馬奔騰衝鋒
  */
 (function (global) {
   'use strict';
 
   function midiToHz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
 
+  // 4 個電影階段的極低頻、不煩躁大氣和弦進行（每 5.5–7 秒才柔和漸變一次，零刺耳高頻！）
   const SCORES = {
     calm_storm: {
-      tempoMs: 720,
-      bass:  [38, 0, 0, 0, 38, 0, 36, 0, 34, 0, 0, 0, 33, 0, 36, 0],
-      lead:  [62, 0, 65, 64, 62, 0, 60, 0, 58, 0, 60, 62, 57, 0, 0, 0],
-      brass: [0,  0, 0,  0,  50, 0, 0,  0,  0,  0, 0,  0,  45, 0, 0, 0],
-      anvil: [0,  0, 0,  0,  0,  0, 0,  0,  0,  0, 0,  0,  0,  0, 0, 0],
-      drum:  [1,  0, 0,  0,  0,  0, 0,  0,  1,  0, 0,  0,  0,  0, 0, 0],
-      leadWave: 'sawtooth', filterHz: 880
+      cycleSec: 7.0,
+      chords: [ [38, 45, 50], [36, 43, 50], [34, 41, 48], [33, 40, 45] ], // D2-A2-D3 深沉黑夜風雨
+      cutoffHz: 340,
+      padGain: 0.11,
+      drumInterval: 0 // 暴雨前夕無鼓點，純享雨聲與低鳴
     },
     siege_combat: {
-      tempoMs: 360,
-      bass:  [38, 38, 0, 41, 40, 38, 38, 0, 36, 38, 34, 34, 0, 36, 38, 33],
-      lead:  [62, 65, 69, 67, 65, 64, 62, 0, 60, 64, 67, 65, 64, 62, 61, 57],
-      brass: [50, 0,  0,  53, 52, 50, 0,  0, 48, 0,  46, 0,  0,  48, 50, 45],
-      anvil: [1,  0,  1,  0,  0,  1,  0,  1, 0,  0,  1,  0,  1,  0,  1,  0],
-      drum:  [2,  0,  1,  1,  2,  0,  1,  0, 2,  0,  1,  1,  2,  1,  1,  1],
-      leadWave: 'sawtooth', filterHz: 1450
+      cycleSec: 5.8,
+      chords: [ [38, 45, 53], [38, 44, 52], [36, 43, 50], [33, 40, 49] ], // 陰沉史詩拉鋸小調和聲
+      cutoffHz: 440,
+      padGain: 0.12,
+      drumInterval: 1.45 // 沉穩遙遠的軍鼓脈動（絕不急促吵鬧）
     },
     desperate_breach: {
-      tempoMs: 520,
-      bass:  [38, 0, 37, 0, 36, 0, 35, 0, 34, 0, 33, 0, 31, 0, 33, 0],
-      lead:  [69, 0, 68, 67, 65, 0, 64, 0, 62, 65, 64, 62, 61, 0, 62, 0],
-      brass: [50, 0, 0,  49, 48, 0, 0,  47, 46, 0, 0,  45, 43, 0, 45, 0],
-      anvil: [1,  0, 0,  0,  1,  0, 0,  0,  1,  0, 0,  0,  1,  0, 1,  0],
-      drum:  [2,  0, 1,  0,  2,  0, 1,  0,  2,  0, 1,  0,  2,  1, 2,  0],
-      leadWave: 'sawtooth', filterHz: 1120
+      cycleSec: 6.2,
+      chords: [ [38, 41, 50], [37, 41, 49], [34, 41, 46], [33, 40, 45] ], // 悲壯低徊弦樂
+      cutoffHz: 390,
+      padGain: 0.13,
+      drumInterval: 1.85
     },
     dawn_charge: {
-      tempoMs: 310,
-      bass:  [38, 38, 45, 45, 43, 43, 45, 45, 47, 47, 45, 45, 43, 42, 40, 45],
-      lead:  [62, 64, 66, 69, 71, 69, 66, 64, 62, 66, 69, 74, 73, 71, 69, 66],
-      brass: [50, 0,  57, 0,  55, 0,  57, 59, 62, 0,  61, 0,  59, 57, 54, 57],
-      anvil: [0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0],
-      drum:  [2,  1,  1,  2,  1,  1,  2,  1,  2,  1,  1,  2,  1,  1,  2,  2],
-      leadWave: 'triangle', filterHz: 2100
+      cycleSec: 4.8,
+      chords: [ [38, 45, 54, 62], [43, 50, 55, 62], [45, 52, 57, 66], [38, 45, 54, 62] ], // 光明溫暖的 D 大調破曉凱旋銅管長音！
+      cutoffHz: 680,
+      padGain: 0.14,
+      drumInterval: 0.85
     }
   };
 
   class HelmsDeepAudio {
     constructor() {
-      this.ctx = null; this.enabled = true; this.sfxEnabled = true; this.bgmEnabled = true;
-      this.bgmVolume = 0.38; this.sfxVolume = 0.78;
-      this.masterGain = null; this.bgmBus = null; this.sfxBus = null; this.reverbNode = null; this.noiseBuf = null;
-      this.rainSource = null; this.rainGain = null; this.rainLevel = 0.85;
-      this.mood = 'calm_storm'; this.stepIdx = 0; this.nextStepTime = 0; this.seqTimer = null; this.lastPlay = {};
+      this.ctx = null;
+      this.enabled = true;
+      this.sfxEnabled = true;
+      this.bgmEnabled = true;
+      this.bgmVolume = 0.52;
+      this.sfxVolume = 0.82;
+
+      this.masterGain = null;
+      this.bgmBus = null;
+      this.sfxBus = null;
+      this.reverbNode = null;
+      this.whiteNoiseBuf = null;
+      this.pinkNoiseBuf = null;
+
+      this.rainSource = null;
+      this.rainGain = null;
+      this.rainLevel = 0.85;
+
+      this.mood = 'calm_storm';
+      this.chordIdx = 0;
+      this.nextChordTime = 0;
+      this.nextDrumTime = 0;
+      this.seqTimer = null;
+      this.lastPlay = {};
     }
 
     unlock() {
@@ -1522,109 +1634,212 @@ body {
         try {
           const AC = global.AudioContext || global.webkitAudioContext;
           this.ctx = new AC();
-          const comp = this.ctx.createDynamicsCompressor();
-          comp.threshold.value = -14; comp.knee.value = 18; comp.ratio.value = 6; comp.connect(this.ctx.destination);
-          this.masterGain = this.ctx.createGain(); this.masterGain.gain.value = 0.92; this.masterGain.connect(comp);
-          this.bgmBus = this.ctx.createGain(); this.bgmBus.gain.value = this.bgmEnabled ? this.bgmVolume : 0; this.bgmBus.connect(this.masterGain);
-          this.sfxBus = this.ctx.createGain(); this.sfxBus.gain.value = this.sfxEnabled ? this.sfxVolume : 0; this.sfxBus.connect(this.masterGain);
-          const sr = this.ctx.sampleRate;
-          const nBuf = this.ctx.createBuffer(1, sr * 2, sr);
-          const nd = nBuf.getChannelData(0);
-          for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
-          this.noiseBuf = nBuf;
 
-          const irLen = Math.floor(sr * 2.6), irBuf = this.ctx.createBuffer(2, irLen, sr);
+          const comp = this.ctx.createDynamicsCompressor();
+          comp.threshold.value = -16; comp.knee.value = 20; comp.ratio.value = 5;
+          comp.connect(this.ctx.destination);
+
+          this.masterGain = this.ctx.createGain();
+          this.masterGain.gain.value = 0.90;
+          this.masterGain.connect(comp);
+
+          this.bgmBus = this.ctx.createGain();
+          this.bgmBus.gain.value = this.bgmEnabled ? this.bgmVolume : 0;
+          this.bgmBus.connect(this.masterGain);
+
+          this.sfxBus = this.ctx.createGain();
+          this.sfxBus.gain.value = this.sfxEnabled ? this.sfxVolume : 0;
+          this.sfxBus.connect(this.masterGain);
+
+          const sr = this.ctx.sampleRate;
+          // 1. 白噪音緩衝（供金鐵與短擬音用）
+          const wBuf = this.ctx.createBuffer(1, sr * 2, sr);
+          const wd = wBuf.getChannelData(0);
+          for (let i = 0; i < wd.length; i++) wd[i] = Math.random() * 2 - 1;
+          this.whiteNoiseBuf = wBuf;
+
+          // 2. 溫暖粉紅噪音緩衝 (Paul Kellet 濾波算法) — 讓暴雨聽起來像真實自然落雨而非嘶嘶收音機雜訊！
+          const pBuf = this.ctx.createBuffer(1, sr * 3, sr);
+          const pd = pBuf.getChannelData(0);
+          let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+          for (let i = 0; i < pd.length; i++) {
+            const w = Math.random() * 2 - 1;
+            b0 = 0.99886 * b0 + w * 0.0555179;
+            b1 = 0.99332 * b1 + w * 0.0750759;
+            b2 = 0.96900 * b2 + w * 0.1538520;
+            b3 = 0.86650 * b3 + w * 0.3104856;
+            b4 = 0.55000 * b4 + w * 0.5329522;
+            b5 = -0.7616 * b5 - w * 0.0168980;
+            pd[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.11;
+            b6 = w * 0.115926;
+          }
+          this.pinkNoiseBuf = pBuf;
+
+          // 3. 深谷溫暖迴聲殘響 (2.8s 低通自然衰減)
+          const irLen = Math.floor(sr * 2.8);
+          const irBuf = this.ctx.createBuffer(2, irLen, sr);
           for (let ch = 0; ch < 2; ch++) {
             const d = irBuf.getChannelData(ch);
-            for (let i = 0; i < irLen; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / irLen, 2.6) * 0.44;
+            let lp = 0;
+            for (let i = 0; i < irLen; i++) {
+              const decay = Math.pow(1 - i / irLen, 2.8);
+              lp = lp * 0.72 + (Math.random() * 2 - 1) * 0.28;
+              d[i] = lp * decay * 0.42;
+            }
           }
-          this.reverbNode = this.ctx.createConvolver(); this.reverbNode.buffer = irBuf;
-          const revGain = this.ctx.createGain(); revGain.gain.value = 0.34;
-          this.reverbNode.connect(revGain); revGain.connect(this.masterGain);
-          this._startRainBed(); this._startSequencer();
+          this.reverbNode = this.ctx.createConvolver();
+          this.reverbNode.buffer = irBuf;
+          const revGain = this.ctx.createGain();
+          revGain.gain.value = 0.38;
+          this.reverbNode.connect(revGain);
+          revGain.connect(this.masterGain);
+
+          this._startRainBed();
+          this._startAtmosphereLoop();
         } catch (_) {}
       }
       if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
     }
 
     _startRainBed() {
-      if (!this.ctx || !this.noiseBuf || this.rainSource) return;
-      const src = this.ctx.createBufferSource(); src.buffer = this.noiseBuf; src.loop = true;
-      const filt = this.ctx.createBiquadFilter(); filt.type = 'bandpass'; filt.frequency.value = 1180; filt.Q.value = 0.65;
-      const g = this.ctx.createGain(); g.gain.value = this.sfxEnabled ? (0.048 * this.rainLevel) : 0;
-      src.connect(filt); filt.connect(g); g.connect(this.sfxBus); src.start();
+      if (!this.ctx || !this.pinkNoiseBuf || this.rainSource) return;
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.pinkNoiseBuf;
+      src.loop = true;
+      const filt = this.ctx.createBiquadFilter();
+      filt.type = 'lowpass';
+      filt.frequency.value = 1850;
+      const g = this.ctx.createGain();
+      g.gain.value = this.sfxEnabled ? (0.12 * this.rainLevel) : 0;
+      src.connect(filt); filt.connect(g); g.connect(this.sfxBus);
+      src.start();
       this.rainSource = src; this.rainGain = g;
     }
 
     setRainIntensity(level) {
       this.rainLevel = Math.max(0, Math.min(1, level));
-      if (this.ctx && this.rainGain) this.rainGain.gain.setTargetAtTime(this.sfxEnabled ? (0.048 * this.rainLevel) : 0, this.ctx.currentTime, 0.8);
+      if (this.ctx && this.rainGain) {
+        this.rainGain.gain.setTargetAtTime(this.sfxEnabled ? (0.12 * this.rainLevel) : 0, this.ctx.currentTime, 0.9);
+      }
     }
 
-    setMood(newMood) { if (SCORES[newMood] && this.mood !== newMood) { this.mood = newMood; this.stepIdx = 0; } }
-    setBgmEnabled(on) { this.bgmEnabled = !!on; if (this.ctx && this.bgmBus) this.bgmBus.gain.setTargetAtTime(this.bgmEnabled ? this.bgmVolume : 0, this.ctx.currentTime, 0.15); }
-    setSfxEnabled(on) { this.sfxEnabled = !!on; this.enabled = this.sfxEnabled; if (this.ctx && this.sfxBus) this.sfxBus.gain.setTargetAtTime(this.sfxEnabled ? this.sfxVolume : 0, this.ctx.currentTime, 0.12); this.setRainIntensity(this.rainLevel); }
+    setMood(newMood) {
+      if (SCORES[newMood] && this.mood !== newMood) {
+        this.mood = newMood;
+        this.chordIdx = 0;
+      }
+    }
+
+    setBgmEnabled(on) {
+      this.bgmEnabled = !!on;
+      if (this.ctx && this.bgmBus) {
+        this.bgmBus.gain.setTargetAtTime(this.bgmEnabled ? this.bgmVolume : 0, this.ctx.currentTime, 0.25);
+      }
+    }
+
+    setSfxEnabled(on) {
+      this.sfxEnabled = !!on;
+      this.enabled = this.sfxEnabled;
+      if (this.ctx && this.sfxBus) {
+        this.sfxBus.gain.setTargetAtTime(this.sfxEnabled ? this.sfxVolume : 0, this.ctx.currentTime, 0.15);
+      }
+      this.setRainIntensity(this.rainLevel);
+    }
 
     _ok(key, ms) {
-      if (!this.sfxEnabled || !this.ctx || this.ctx.state !== 'running' || !this.noiseBuf) return false;
+      if (!this.sfxEnabled || !this.ctx || this.ctx.state !== 'running' || !this.whiteNoiseBuf) return false;
       const now = performance.now();
       if (this.lastPlay[key] && now - this.lastPlay[key] < ms) return false;
-      this.lastPlay[key] = now; return true;
+      this.lastPlay[key] = now;
+      return true;
     }
 
-    _startSequencer() {
+    // ==================== 電影級低頻氛圍弦樂長音＋沉悶遠距軍鼓循環 ====================
+    _startAtmosphereLoop() {
       if (this.seqTimer) return;
       this.seqTimer = setInterval(() => {
         if (!this.ctx || this.ctx.state !== 'running' || !this.bgmEnabled) return;
-        const sc = SCORES[this.mood] || SCORES.calm_storm, now = this.ctx.currentTime;
-        if (this.nextStepTime < now) this.nextStepTime = now + 0.05;
-        while (this.nextStepTime < now + 0.25) {
-          this._playScoreStep(sc, this.stepIdx, this.nextStepTime);
-          this.stepIdx = (this.stepIdx + 1) % 16;
-          this.nextStepTime += sc.tempoMs / 1000;
+        const sc = SCORES[this.mood] || SCORES.calm_storm;
+        const now = this.ctx.currentTime;
+
+        // 1. 緩慢呼吸的溫暖弦樂長音層（交叉淡入淡出，絲滑零斷裂）
+        if (this.nextChordTime <= now + 0.35) {
+          const startT = Math.max(now + 0.05, this.nextChordTime);
+          const chord = sc.chords[this.chordIdx % sc.chords.length];
+          this.chordIdx = (this.chordIdx + 1) % sc.chords.length;
+          this._playWarmPadChord(chord, startT, sc.cycleSec + 1.4, sc.padGain, sc.cutoffHz);
+          this.nextChordTime = startT + sc.cycleSec;
         }
-      }, 90);
+
+        // 2. 極沉悶的遠方戰鼓脈動（僅 58Hz 低頻正弦＋軟皮悶震，絕不刺耳）
+        if (sc.drumInterval > 0) {
+          if (this.nextDrumTime < now) this.nextDrumTime = now + 0.12;
+          while (this.nextDrumTime < now + 0.35) {
+            this._playDeepWarDrum(this.nextDrumTime, this.mood === 'dawn_charge' ? 0.14 : 0.10);
+            this.nextDrumTime += sc.drumInterval;
+          }
+        }
+      }, 140);
     }
 
-    _playScoreStep(sc, idx, t) {
-      const dur = (sc.tempoMs / 1000) * 1.45;
-      if (sc.bass[idx] > 0) this._synthVoice(midiToHz(sc.bass[idx]), 'sawtooth', t, dur * 1.2, 0.14, 340, true, 0.06);
-      if (sc.lead[idx] > 0) this._synthVoice(midiToHz(sc.lead[idx]), sc.leadWave, t, dur * 0.95, 0.082, sc.filterHz, true, 0.09);
-      if (sc.brass[idx] > 0) this._synthVoice(midiToHz(sc.brass[idx]), 'sawtooth', t, dur * 1.15, 0.11, 780, true, 0.11);
-      if (sc.anvil[idx] > 0) this._playAnvilHit(t);
-      if (sc.drum[idx] > 0) this._playTimpani(t, sc.drum[idx] >= 2 ? 0.16 : 0.09);
+    _playWarmPadChord(notes, startT, dur, totalGain, cutoffHz) {
+      const ctx = this.ctx;
+      const filt = ctx.createBiquadFilter();
+      filt.type = 'lowpass';
+      filt.frequency.setValueAtTime(cutoffHz * 0.65, startT);
+      filt.frequency.linearRampToValueAtTime(cutoffHz, startT + dur * 0.42);
+      filt.frequency.linearRampToValueAtTime(cutoffHz * 0.60, startT + dur);
+      filt.Q.value = 0.7;
+
+      const env = ctx.createGain();
+      env.gain.setValueAtTime(0.0005, startT);
+      env.gain.linearRampToValueAtTime(totalGain, startT + 1.8);
+      env.gain.setValueAtTime(totalGain * 0.92, startT + dur - 2.0);
+      env.gain.exponentialRampToValueAtTime(0.0005, startT + dur);
+
+      filt.connect(env);
+      env.connect(this.bgmBus);
+      if (this.reverbNode) env.connect(this.reverbNode);
+
+      for (let i = 0; i < notes.length; i++) {
+        const hz = midiToHz(notes[i]);
+        const o1 = ctx.createOscillator();
+        const o2 = ctx.createOscillator();
+        // 使用溫暖三角波＋極柔和正弦低八度，徹底消滅電子鋸齒銳音！
+        o1.type = i === 0 ? 'sine' : 'triangle';
+        o2.type = 'triangle';
+        o1.frequency.setValueAtTime(hz, startT);
+        o2.frequency.setValueAtTime(hz * 1.0032, startT);
+        const vg = ctx.createGain();
+        vg.gain.value = (i === 0 ? 0.55 : 0.32) / notes.length;
+        o1.connect(vg); o2.connect(vg); vg.connect(filt);
+        o1.start(startT); o2.start(startT);
+        o1.stop(startT + dur + 0.08); o2.stop(startT + dur + 0.08);
+      }
     }
 
-    _synthVoice(freq, wave, startT, dur, peakGain, cutoffHz, sendReverb, attack) {
-      const ctx = this.ctx, o1 = ctx.createOscillator(), o2 = ctx.createOscillator();
-      o1.type = wave; o2.type = wave; o1.frequency.setValueAtTime(freq, startT); o2.frequency.setValueAtTime(freq * 1.0045, startT);
-      const filt = ctx.createBiquadFilter(); filt.type = 'lowpass';
-      filt.frequency.setValueAtTime(cutoffHz * 0.65, startT); filt.frequency.linearRampToValueAtTime(cutoffHz, startT + attack); filt.frequency.exponentialRampToValueAtTime(cutoffHz * 0.55, startT + dur);
-      const g = ctx.createGain(); g.gain.setValueAtTime(0.0008, startT); g.gain.linearRampToValueAtTime(peakGain, startT + attack); g.gain.exponentialRampToValueAtTime(0.0008, startT + dur);
-      o1.connect(filt); o2.connect(filt); filt.connect(g); g.connect(this.bgmBus);
-      if (sendReverb && this.reverbNode) g.connect(this.reverbNode);
-      o1.start(startT); o2.start(startT); o1.stop(startT + dur + 0.04); o2.stop(startT + dur + 0.04);
+    _playDeepWarDrum(t, vol) {
+      const ctx = this.ctx;
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(68, t);
+      o.frequency.exponentialRampToValueAtTime(34, t + 0.34);
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.linearRampToValueAtTime(vol, t + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0008, t + 0.38);
+      o.connect(g); g.connect(this.bgmBus);
+      o.start(t); o.stop(t + 0.42);
     }
 
-    _playAnvilHit(t) {
-      const ctx = this.ctx, freqs = [587, 932, 1480], g = ctx.createGain();
-      g.gain.setValueAtTime(0.04, t); g.gain.exponentialRampToValueAtTime(0.0008, t + 0.34);
-      g.connect(this.bgmBus); if (this.reverbNode) g.connect(this.reverbNode);
-      for (let i = 0; i < freqs.length; i++) { const o = ctx.createOscillator(); o.type = 'square'; o.frequency.setValueAtTime(freqs[i], t); o.connect(g); o.start(t); o.stop(t + 0.36); }
-    }
-
-    _playTimpani(t, vol) {
-      const ctx = this.ctx, o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = 'sine'; o.frequency.setValueAtTime(86, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.28);
-      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
-      o.connect(g); g.connect(this.bgmBus); o.start(t); o.stop(t + 0.35);
-    }
-
-    _noiseBurst(dur, filterType, freq, q, peakGain, fadeIn, toReverb) {
-      const t = this.ctx.currentTime, src = this.ctx.createBufferSource();
-      src.buffer = this.noiseBuf;
-      const offset = Math.random() * Math.max(0.05, 1.8 - dur), filt = this.ctx.createBiquadFilter();
-      filt.type = filterType; filt.frequency.setValueAtTime(freq, t); if (q) filt.Q.value = q;
+    _noiseBurst(dur, filterType, freq, q, peakGain, fadeIn, toReverb, usePink) {
+      const t = this.ctx.currentTime;
+      const src = this.ctx.createBufferSource();
+      src.buffer = usePink ? this.pinkNoiseBuf : this.whiteNoiseBuf;
+      const offset = Math.random() * Math.max(0.05, 1.5 - dur);
+      const filt = this.ctx.createBiquadFilter();
+      filt.type = filterType; filt.frequency.setValueAtTime(freq, t);
+      if (q) filt.Q.value = q;
       const g = this.ctx.createGain();
       if (fadeIn > 0) { g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(peakGain, t + fadeIn); g.gain.exponentialRampToValueAtTime(0.0008, t + dur); }
       else { g.gain.setValueAtTime(peakGain, t); g.gain.exponentialRampToValueAtTime(0.0008, t + dur); }
@@ -1634,59 +1849,70 @@ body {
     }
 
     playHornOfHelm() {
-      if (!this._ok('horn_helm', 2800)) return;
-      const t = this.ctx.currentTime, filt = this.ctx.createBiquadFilter();
-      filt.type = 'lowpass'; filt.frequency.setValueAtTime(420, t); filt.frequency.linearRampToValueAtTime(680, t + 0.65); filt.frequency.exponentialRampToValueAtTime(240, t + 2.8);
-      const g = this.ctx.createGain(); g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.32, t + 0.32); g.gain.setValueAtTime(0.28, t + 1.55); g.gain.exponentialRampToValueAtTime(0.001, t + 2.95);
-      filt.connect(g); g.connect(this.sfxBus); if (this.reverbNode) g.connect(this.reverbNode);
-      const harmonics = [73.42, 110.0, 146.83, 220.0];
+      if (!this._ok('horn_helm', 2600)) return;
+      const t = this.ctx.currentTime;
+      const filt = this.ctx.createBiquadFilter();
+      filt.type = 'lowpass';
+      filt.frequency.setValueAtTime(320, t);
+      filt.frequency.linearRampToValueAtTime(580, t + 0.75);
+      filt.frequency.exponentialRampToValueAtTime(210, t + 3.1);
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.linearRampToValueAtTime(0.30, t + 0.38);
+      g.gain.setValueAtTime(0.26, t + 1.8);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 3.2);
+      filt.connect(g); g.connect(this.sfxBus);
+      if (this.reverbNode) g.connect(this.reverbNode);
+      const harmonics = [73.42, 110.0, 146.83];
       for (let i = 0; i < harmonics.length; i++) {
-        const o = this.ctx.createOscillator(); o.type = i < 2 ? 'sawtooth' : 'triangle';
-        o.frequency.setValueAtTime(harmonics[i] * 0.96, t); o.frequency.linearRampToValueAtTime(harmonics[i], t + 0.35); o.frequency.linearRampToValueAtTime(harmonics[i] * 0.985, t + 2.6);
-        o.connect(filt); o.start(t); o.stop(t + 3.0);
+        const o = this.ctx.createOscillator();
+        o.type = i === 0 ? 'sawtooth' : 'triangle';
+        o.frequency.setValueAtTime(harmonics[i] * 0.96, t);
+        o.frequency.linearRampToValueAtTime(harmonics[i], t + 0.36);
+        o.frequency.linearRampToValueAtTime(harmonics[i] * 0.985, t + 2.9);
+        o.connect(filt); o.start(t); o.stop(t + 3.25);
       }
-      this._noiseBurst(1.6, 'bandpass', 480, 1.8, 0.04, 0.25, true);
+      this._noiseBurst(1.8, 'bandpass', 420, 1.8, 0.035, 0.25, true, true);
     }
 
     playCulvertExplosion() {
       if (!this._ok('blast', 1200)) return;
       const t = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
-      o.type = 'sine'; o.frequency.setValueAtTime(115, t); o.frequency.exponentialRampToValueAtTime(24, t + 1.35);
-      g.gain.setValueAtTime(0.55, t); g.gain.exponentialRampToValueAtTime(0.001, t + 1.5);
-      o.connect(g); g.connect(this.sfxBus); o.start(t); o.stop(t + 1.55);
-      this._noiseBurst(1.9, 'lowpass', 540, 0.7, 0.48, 0.01, true);
-      this._noiseBurst(1.4, 'bandpass', 1400, 0.9, 0.22, 0.08, true);
+      o.type = 'sine'; o.frequency.setValueAtTime(105, t); o.frequency.exponentialRampToValueAtTime(22, t + 1.5);
+      g.gain.setValueAtTime(0.58, t); g.gain.exponentialRampToValueAtTime(0.001, t + 1.65);
+      o.connect(g); g.connect(this.sfxBus); o.start(t); o.stop(t + 1.7);
+      this._noiseBurst(2.2, 'lowpass', 480, 0.7, 0.50, 0.01, true, true);
+      this._noiseBurst(1.4, 'bandpass', 1100, 0.9, 0.20, 0.08, true, false);
     }
 
-    playThunder() { if (this._ok('thunder', 2200)) this._noiseBurst(2.2, 'lowpass', 240 + Math.random() * 140, 0.6, 0.24, 0.14, true); }
+    playThunder() { if (this._ok('thunder', 2800)) this._noiseBurst(2.6, 'lowpass', 190 + Math.random() * 110, 0.6, 0.30, 0.16, true, true); }
 
     playRamImpact() {
       if (!this._ok('ram', 750)) return;
       const t = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
-      o.type = 'triangle'; o.frequency.setValueAtTime(92, t); o.frequency.exponentialRampToValueAtTime(32, t + 0.42);
-      g.gain.setValueAtTime(0.36, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.48);
-      o.connect(g); g.connect(this.sfxBus); o.start(t); o.stop(t + 0.5);
-      this._noiseBurst(0.24, 'lowpass', 420, 1.1, 0.24, 0.005, true);
+      o.type = 'sine'; o.frequency.setValueAtTime(84, t); o.frequency.exponentialRampToValueAtTime(28, t + 0.44);
+      g.gain.setValueAtTime(0.38, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.50);
+      o.connect(g); g.connect(this.sfxBus); o.start(t); o.stop(t + 0.52);
+      this._noiseBurst(0.28, 'lowpass', 360, 1.0, 0.26, 0.005, true, true);
     }
 
     playCavalryCharge() {
       if (!this._ok('cav_charge', 2500)) return;
       const t = this.ctx.currentTime;
-      for (let k = 0; k < 12; k++) {
-        const ht = t + k * 0.14, o = this.ctx.createOscillator(), g = this.ctx.createGain();
-        o.type = 'sine'; o.frequency.setValueAtTime(74 + (k % 3) * 8, ht); o.frequency.exponentialRampToValueAtTime(34, ht + 0.11);
-        g.gain.setValueAtTime(0.18, ht); g.gain.exponentialRampToValueAtTime(0.001, ht + 0.12);
-        o.connect(g); g.connect(this.sfxBus); o.start(ht); o.stop(ht + 0.14);
+      for (let k = 0; k < 10; k++) {
+        const ht = t + k * 0.15, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+        o.type = 'sine'; o.frequency.setValueAtTime(66 + (k % 3) * 6, ht); o.frequency.exponentialRampToValueAtTime(30, ht + 0.12);
+        g.gain.setValueAtTime(0.16, ht); g.gain.exponentialRampToValueAtTime(0.001, ht + 0.13);
+        o.connect(g); g.connect(this.sfxBus); o.start(ht); o.stop(ht + 0.15);
       }
-      const notes = [293.66, 440.0, 587.33];
-      for (let i = 0; i < notes.length; i++) this._synthVoice(notes[i], 'sawtooth', t + i * 0.34, 0.72, 0.15, 1650, true, 0.06);
+      this._playWarmPadChord([50, 57, 62, 66], t, 2.8, 0.22, 920);
     }
 
-    playOrderTick() { if (this._ok('order', 100)) this._noiseBurst(0.03, 'bandpass', 1500, 4.2, 0.045, 0, false); }
-    playBow() { if (this._ok('bow', 380)) this._noiseBurst(0.13, 'bandpass', 1220 + Math.random() * 480, 1.8, 0.046, 0.02, false); }
-    playCrossbow() { if (this._ok('xbow', 420)) this._noiseBurst(0.09, 'bandpass', 860 + Math.random() * 260, 2.5, 0.072, 0.004, false); }
-    playSlash() { if (this._ok('slash', 340 + Math.random() * 260)) this._noiseBurst(0.048, 'bandpass', 2800 + Math.random() * 2100, 9.0, 0.022, 0.003, false); }
-    playImpact() { if (this._ok('impact', 280)) this._noiseBurst(0.14, 'lowpass', 220, 1.0, 0.16, 0.004, false); }
+    playOrderTick() { if (this._ok('order', 110)) this._noiseBurst(0.028, 'bandpass', 1200, 3.8, 0.036, 0, false, false); }
+    playBow() { if (this._ok('bow', 420)) this._noiseBurst(0.14, 'bandpass', 1080 + Math.random() * 380, 1.6, 0.042, 0.025, false, true); }
+    playCrossbow() { if (this._ok('xbow', 460)) this._noiseBurst(0.09, 'bandpass', 780 + Math.random() * 240, 2.2, 0.058, 0.004, false, false); }
+    playSlash() { if (this._ok('slash', 420 + Math.random() * 320)) this._noiseBurst(0.045, 'bandpass', 2400 + Math.random() * 1800, 8.5, 0.018, 0.003, false, false); }
+    playImpact() { if (this._ok('impact', 320)) this._noiseBurst(0.14, 'lowpass', 190, 0.9, 0.15, 0.004, false, true); }
     playHorn() { this.playHornOfHelm(); }
     playGun() { this.playCrossbow(); }
     playDrum() { this.playRamImpact(); }
@@ -3049,7 +3275,7 @@ body {
     if (!sim.dialogueBubbles) sim.dialogueBubbles = [];
     const o = opts || {};
     const isHero = !!o.isHero;
-    if (sim.dialogueBubbles.length >= 3) {
+    if (sim.dialogueBubbles.length >= 2) {
       const idxNonHero = sim.dialogueBubbles.findIndex(b => !b.isHero);
       if (isHero && idxNonHero >= 0) sim.dialogueBubbles.splice(idxNonHero, 1);
       else if (!isHero) return;
@@ -3154,11 +3380,11 @@ body {
         const retreatThreshold = h.heroId === 'theoden' ? 0.55 : 0.36;
         if (hpRatio < retreatThreshold && !h.heroRetreating) {
           h.heroRetreating = true;
-          const safeX = (h.heroId === 'gandalf' || h.heroId === 'eomer') ? 760 : 496;
-          const safeZ = (h.heroId === 'gandalf' || h.heroId === 'eomer') ? 460 : (h.tier >= 2 ? 236 : 362);
+          const safeX = (h.heroId === 'gandalf' || h.heroId === 'eomer') ? 770 : 576;
+          const safeZ = (h.heroId === 'gandalf' || h.heroId === 'eomer') ? 460 : (h.tier >= 2 ? 234 : 368);
           moveHeroTo(sim, h, safeX, safeZ);
           h.btState = '英雄AI:暫退重整保命';
-          if (sim.rand() < 0.65) addDialogue(sim, h.short, h.heroId === 'gimli' ? '這群雜碎力氣還挺大，讓我喘口氣再砍！' : '暫退半步重整隊形，別讓防線斷裂！', h.cx, h.cz, { isHero: true });
+          if ((sim.time - (h._lastRetreatDlg || -99)) > 28 && sim.rand() < 0.55) { h._lastRetreatDlg = sim.time; addDialogue(sim, h.short, h.heroId === 'gimli' ? '這群雜碎力氣還挺大，讓我喘口氣再砍！' : '暫退半步重整隊形，別讓防線斷裂！', h.cx, h.cz, { isHero: true }); }
           continue;
         }
         if (h.heroRetreating) {
@@ -3178,7 +3404,7 @@ body {
           } else {
             const tgt = findNearestEnemyForHero(sim, h, sim.getEffectiveRange(h) * 1.1, false);
             if (tgt) { attackTargetHero(sim, h, tgt); h.btState = '英雄AI:精靈神射點殺'; }
-            else { const post = breachOpen ? [476, 386] : [236, 442]; moveHeroTo(sim, h, post[0], post[1], Math.PI * 0.5); h.btState = '英雄AI:警戒溪谷牆頭'; }
+            else { const post = breachOpen ? [538, 396] : [208, 442]; moveHeroTo(sim, h, post[0], post[1], Math.PI * 0.5); h.btState = '英雄AI:警戒溪谷牆頭'; }
           }
         } else if (h.heroId === 'aragorn' || h.heroId === 'gimli') {
           if (dawnActive) {
@@ -3188,7 +3414,7 @@ body {
           } else if (mainGateBroken && sim.keepRetreatTriggered) {
             const inKeepEnemy = findNearestEnemyForHero(sim, h, 95, false);
             if (inKeepEnemy && inKeepEnemy.tier >= 2) { attackTargetHero(sim, h, inKeepEnemy); h.btState = '英雄AI:號角堡死戰'; }
-            else { moveHeroTo(sim, h, h.heroId === 'aragorn' ? 492 : 518, 336, Math.PI * 0.5); h.btState = '英雄AI:退守號角堡內庭'; }
+            else { moveHeroTo(sim, h, h.heroId === 'aragorn' ? 562 : 596, 344, Math.PI * 0.5); h.btState = '英雄AI:退守號角堡內庭'; }
           } else if (breachOpen) {
             const nearBreach = findNearestEnemyForHero(sim, h, 110, false);
             if (nearBreach && (nearBreach.tier >= 1 || Math.hypot(nearBreach.cx - MAP.CULVERT.x, nearBreach.cz - MAP.CULVERT.z) < 75)) {
@@ -3197,23 +3423,23 @@ body {
           } else {
             const climber = sim.squads.find(s => s.faction === 'attacker' && s.alive > 0 && (s.climbingCount > 0 || s.tier >= 1));
             if (climber) { attackTargetHero(sim, h, climber); h.btState = '英雄AI:攔截雲梯登牆敵軍'; }
-            else { const p = h.heroId === 'aragorn' ? [342, 446] : [296, 448]; moveHeroTo(sim, h, p[0], p[1], Math.PI * 0.5); h.btState = '英雄AI:巡防溪谷牆'; }
+            else { const p = h.heroId === 'aragorn' ? [348, 456] : [286, 452]; moveHeroTo(sim, h, p[0], p[1], Math.PI * 0.5); h.btState = '英雄AI:巡防溪谷牆'; }
           }
         } else if (h.heroId === 'haldir') {
           const climber = sim.squads.find(s => s.faction === 'attacker' && s.alive > 0 && s.tier === 1 && Math.hypot(s.cx - h.cx, s.cz - h.cz) < 75);
           if (climber) { attackTargetHero(sim, h, climber); h.btState = '英雄AI:精靈彎刃血戰'; }
-          else if (sim.keepRetreatTriggered) { moveHeroTo(sim, h, 466, 366, Math.PI * 0.5); h.btState = '英雄AI:率精靈退守號角堡'; }
-          else { moveHeroTo(sim, h, 198, 434, Math.PI * 0.5); h.btState = '英雄AI:指揮精靈弓陣'; }
+          else if (sim.keepRetreatTriggered) { moveHeroTo(sim, h, 536, 376, Math.PI * 0.5); h.btState = '英雄AI:率精靈退守號角堡'; }
+          else { moveHeroTo(sim, h, 142, 430, Math.PI * 0.5); h.btState = '英雄AI:指揮精靈弓陣'; }
         } else if (h.heroId === 'theoden') {
           if (dawnActive || sim.hornBuffTimer.defender > 0) {
             const tgt = findNearestEnemyForHero(sim, h, 240, false);
             if (tgt && tgt.tier >= 1) { attackTargetHero(sim, h, tgt); h.btState = '英雄AI:國王決死反衝'; }
-            else moveHeroTo(sim, h, 502, 344, Math.PI * 0.5);
+            else moveHeroTo(sim, h, 576, 350, Math.PI * 0.5);
           } else if (mainGateBroken || sim.keepRetreatTriggered) {
             const innerThreat = findNearestEnemyForHero(sim, h, 68, false);
             if (innerThreat && innerThreat.tier >= 3) { attackTargetHero(sim, h, innerThreat); h.btState = '英雄AI:捍衛國王大廳'; }
-            else { moveHeroTo(sim, h, 496, 232, Math.PI * 0.5); h.btState = '英雄AI:鎮守內城大廳'; }
-          } else { moveHeroTo(sim, h, 506, 368, Math.PI * 0.5); h.btState = '英雄AI:坐鎮號角堡督戰'; }
+            else { moveHeroTo(sim, h, 576, 232, Math.PI * 0.5); h.btState = '英雄AI:鎮守內城大廳'; }
+          } else { moveHeroTo(sim, h, 576, 354, Math.PI * 0.5); h.btState = '英雄AI:坐鎮號角堡督戰'; }
         } else if (h.heroId === 'gandalf' || h.heroId === 'eomer') {
           const tgt = findNearestEnemyForHero(sim, h, 520, false);
           if (tgt) { attackTargetHero(sim, h, tgt); h.btState = h.heroId === 'gandalf' ? '英雄AI:白袍聖光俯衝破敵' : '英雄AI:洛汗鐵騎側翼橫掃'; }
@@ -4066,7 +4292,7 @@ body {
       this.maxActiveAttackerSquads = this.preset.maxAtkSquads;
       this.waveNumber = 1; this.waveTimer = 42; this.waveCheckTimer = 2.0;
 
-      this.batteringRam = { active: false, x: 658, z: 572, angle: -Math.PI * 0.72, hp: 1400, maxHp: 1400, swingCd: 0 };
+      this.batteringRam = { active: false, x: 702, z: 586, angle: -Math.PI * 0.74, hp: 1400, maxHp: 1400, swingCd: 0 };
       this.hornCd = { attacker: 0, defender: 0 };
       this.hornBuffTimer = { attacker: 0, defender: 0 };
 
@@ -4192,33 +4418,36 @@ body {
 
     _spawnInitialArmies() {
       const N = -Math.PI / 2, S = Math.PI / 2;
-      this._spawnSquad('defender', 'elven_archers',     184, 432, S, 52, { rampId: 'ramp_wall_w', unitNo: 1, customName: '羅斯洛立安精靈・西翼' });
-      this._spawnSquad('defender', 'elven_archers',     368, 454, S, 54, { rampId: 'ramp_wall_e', unitNo: 2, customName: '羅斯洛立安精靈・東翼' });
-      this._spawnSquad('defender', 'elven_archers',     492, 400, S, 40, { rampId: 'ramp_gate_w', unitNo: 3, customName: '精靈弓隊・號角堡胸牆' });
-      this._spawnSquad('defender', 'rohan_spearmen',    276, 430, S, 44, { yariWall: true, unitNo: 1, customName: '洛汗正規長槍・排水道守備' });
-      this._spawnSquad('defender', 'rohan_militia',     152, 412, S, 42, { yariWall: true, unitNo: 1, customName: '西谷徵召民兵・溪谷西段' });
-      this._spawnSquad('defender', 'rohan_militia',     398, 434, S, 40, { yariWall: true, unitNo: 2, customName: '西谷徵召民兵・溪谷東段' });
-      this._spawnSquad('defender', 'rohan_spearmen',    540, 396, S, 36, { yariWall: true, unitNo: 2, customName: '洛汗長槍・主城門衛戍' });
-      this._spawnSquad('defender', 'rohan_royal_guard', 496, 266, S, 34, { lastStand: true, unitNo: 1, customName: '希優頓皇家衛隊・內城' });
+      const wallW = MAP.WALLS.find(w => w.wallTag === 'dw_west');
+      const wallE = MAP.WALLS.find(w => w.wallTag === 'dw_east');
+      // 精靈弓手直接登牆駐守溪谷牆堞口（告別醜陋長方形高台罰站！）
+      this._spawnSquad('defender', 'elven_archers',     194, 444, S, 58, { wallId: wallW ? wallW.id : null, unitNo: 1, customName: '羅斯洛立安精靈・西段牆頭' });
+      this._spawnSquad('defender', 'elven_archers',     338, 460, S, 58, { wallId: wallE ? wallE.id : null, unitNo: 2, customName: '羅斯洛立安精靈・東段牆頭' });
+      this._spawnSquad('defender', 'elven_archers',     538, 396, S, 40, { rampId: 'ramp_gate_w', unitNo: 3, customName: '精靈弓隊・號角堡胸牆' });
+      this._spawnSquad('defender', 'rohan_spearmen',    266, 426, S, 44, { yariWall: true, unitNo: 1, customName: '洛汗正規長槍・排水道守備' });
+      this._spawnSquad('defender', 'rohan_militia',     148, 408, S, 42, { yariWall: true, unitNo: 1, customName: '西谷徵召民兵・溪谷西段' });
+      this._spawnSquad('defender', 'rohan_militia',     398, 436, S, 40, { yariWall: true, unitNo: 2, customName: '西谷徵召民兵・溪谷東段' });
+      this._spawnSquad('defender', 'rohan_spearmen',    588, 392, S, 36, { yariWall: true, unitNo: 2, customName: '洛汗長槍・主城門衛戍' });
+      this._spawnSquad('defender', 'rohan_royal_guard', 576, 266, S, 34, { lastStand: true, unitNo: 1, customName: '希優頓皇家衛隊・內城' });
 
-      this._spawnSquad('defender', 'hero_aragorn', 352, 444, S, 10, { heroId: 'aragorn', isHero: true });
-      this._spawnSquad('defender', 'hero_legolas', 236, 442, S, 10, { heroId: 'legolas', isHero: true });
-      this._spawnSquad('defender', 'hero_gimli',   294, 448, S, 10, { heroId: 'gimli',   isHero: true });
-      this._spawnSquad('defender', 'hero_theoden', 502, 368, S, 10, { heroId: 'theoden', isHero: true });
-      this._spawnSquad('defender', 'hero_haldir',  194, 434, S, 10, { heroId: 'haldir',  isHero: true });
+      this._spawnSquad('defender', 'hero_aragorn', 348, 456, S, 10, { heroId: 'aragorn', isHero: true });
+      this._spawnSquad('defender', 'hero_legolas', 208, 442, S, 10, { heroId: 'legolas', isHero: true });
+      this._spawnSquad('defender', 'hero_gimli',   286, 452, S, 10, { heroId: 'gimli',   isHero: true });
+      this._spawnSquad('defender', 'hero_theoden', 576, 354, S, 10, { heroId: 'theoden', isHero: true });
+      this._spawnSquad('defender', 'hero_haldir',  142, 430, S, 10, { heroId: 'haldir',  isHero: true });
 
-      this._spawnSquad('attacker', 'uruk_pikemen',     240, 626, N, 46, { unitNo: 1 });
+      this._spawnSquad('attacker', 'uruk_pikemen',     234, 626, N, 46, { unitNo: 1 });
       this._spawnSquad('attacker', 'uruk_pikemen',     382, 628, N, 46, { unitNo: 2 });
       this._spawnSquad('attacker', 'uruk_swordsmen',   520, 622, N, 42, { unitNo: 1 });
-      this._spawnSquad('attacker', 'uruk_swordsmen',   648, 616, N, 40, { unitNo: 2 });
-      this._spawnSquad('attacker', 'isengard_orcs',    168, 666, N, 42, { unitNo: 1 });
-      this._spawnSquad('attacker', 'dunlendings',      584, 668, N, 42, { unitNo: 1 });
-      this._spawnSquad('attacker', 'uruk_crossbowmen', 302, 684, N, 46, { unitNo: 1 });
+      this._spawnSquad('attacker', 'uruk_swordsmen',   672, 620, N, 40, { unitNo: 2 });
+      this._spawnSquad('attacker', 'isengard_orcs',    158, 668, N, 42, { unitNo: 1 });
+      this._spawnSquad('attacker', 'dunlendings',      606, 670, N, 42, { unitNo: 1 });
+      this._spawnSquad('attacker', 'uruk_crossbowmen', 298, 684, N, 46, { unitNo: 1 });
       this._spawnSquad('attacker', 'uruk_crossbowmen', 466, 686, N, 46, { unitNo: 2 });
-      this._spawnSquad('attacker', 'uruk_berserkers',  412, 712, N, 36, { unitNo: 1 });
+      this._spawnSquad('attacker', 'uruk_berserkers',  410, 712, N, 36, { unitNo: 1 });
 
       if (global.HERO_AI_DIALOGUE) {
-        global.HERO_AI_DIALOGUE.addDialogue(this, '哈爾達', '我們曾與人類並肩作戰，今日羅斯洛立安前來履行古老的盟約！', 194, 434, { isHero: true, duration: 6.0 });
+        global.HERO_AI_DIALOGUE.addDialogue(this, '哈爾達', '我們曾與人類並肩作戰，今日羅斯洛立安前來履行古老的盟約！', 142, 430, { isHero: true, duration: 5.5 });
       }
     }
 
@@ -4268,15 +4497,15 @@ body {
       if (!this.misfireTriggered && this.time >= 10) {
         this.misfireTriggered = true;
         if (DLG) {
-          DLG.addDialogue(this, '希優頓王', '戰役就此展開！拉弓放箭！', 502, 368, { isHero: true, duration: 5.5 });
-          DLG.addDialogue(this, '亞拉岡', 'Dartho！不要留情，他們絕不會對我們手軟！', 352, 444, { isHero: true, duration: 5.5 });
+          DLG.addDialogue(this, '希優頓王', '戰役就此展開！拉弓放箭！', 576, 354, { isHero: true, duration: 5.5 });
+          DLG.addDialogue(this, '亞拉岡', 'Dartho！不要留情，他們絕不會對我們手軟！', 348, 456, { isHero: true, duration: 5.5 });
         }
         this.pushEvent('VOLLEY_BOW', 280, 440, {});
       }
 
       if (!this.ladderWaveTriggered && this.time >= 36) {
         this.ladderWaveTriggered = true; this.batteringRam.active = true;
-        if (DLG) DLG.addDialogue(this, '金靂', '他們推梯子上來了！終於輪到我的戰斧開張啦！', 294, 448, { isHero: true, duration: 5.5 });
+        if (DLG) DLG.addDialogue(this, '金靂', '他們推梯子上來了！終於輪到我的戰斧開張啦！', 286, 452, { isHero: true, duration: 5.5 });
         this.pushTicker('警報：強獸人架設雲梯強攀溪谷牆，裝甲衝車正沿長堤逼近主城門！', 'warn');
       }
 
@@ -4299,11 +4528,11 @@ body {
       if (!this.culvertBreached && !this.dawnTriggered && this.time >= this.nextTorchTime && this.torchAttempt < 3) {
         if (!this.squads.find(s => s.isTorchbearer && s.alive > 0)) {
           this.torchAttempt++; this.nextTorchTime = this.time + 52;
-          const tb = this._spawnSquad('attacker', 'torchbearer', 278 + (this.rand() - 0.5) * 32, 650, -Math.PI / 2, 10, { isTorchbearer: true });
+          const tb = this._spawnSquad('attacker', 'torchbearer', 266 + (this.rand() - 0.5) * 28, 654, -Math.PI / 2, 10, { isTorchbearer: true });
           if (tb) {
             tb.order = 'MOVE'; tb.waypoints = [{ x: MAP.CULVERT.streamEntryX, z: MAP.CULVERT.streamEntryZ, tier: 0 }];
             this._assignSlotsForFinalWaypoint(tb);
-            if (DLG) DLG.addDialogue(this, '亞拉岡', '放倒他，勒苟拉斯！別讓他靠近排水道！', 352, 444, { isHero: true, level: 'bad', duration: 6.5 });
+            if (DLG) DLG.addDialogue(this, '亞拉岡', '放倒他，勒苟拉斯！別讓他靠近排水道！', 348, 456, { isHero: true, level: 'bad', duration: 6.5 });
             this.pushTicker('🔥 緊急警報：火把狂戰士正衝向溪谷牆排水道！立即集火攔截！', 'bad');
           }
         }
@@ -4321,7 +4550,7 @@ body {
         const mg = this.gates.find(g => g.id === 'main_gate');
         if (this.culvertBreached || (mg && (mg.state === 'BREACHED' || mg.hp < mg.maxHp * 0.45)) || this.time > this.dawnTime * 0.60) {
           this.keepRetreatTriggered = true; this.hornUnlocked = true;
-          if (DLG) DLG.addDialogue(this, '希優頓王', '退守號角堡！聖盔大錘號角將在深谷再次迴盪！', 502, 368, { isHero: true, level: 'warn', duration: 6.5 });
+          if (DLG) DLG.addDialogue(this, '希優頓王', '退守號角堡！聖盔大錘號角將在深谷再次迴盪！', 576, 354, { isHero: true, level: 'warn', duration: 6.5 });
           this.pushTicker('📯 「聖盔大錘號角」已解鎖！點擊左上角按鈕可全軍士氣拉滿並發動希優頓決死反衝！', 'ok');
         }
       }
@@ -4427,7 +4656,7 @@ body {
           const sq = this.squads[i]; if (sq.faction !== fac || sq.alive <= 0) continue;
           sq.morale = 100; sq.shockPenalty = 0; if (sq.moraleState === 'BREAKING') { sq.breakTimer = 0; sq.moraleState = 'STEADY'; }
         }
-        this.pushEvent('HORN_BUFF', 416, 214, { faction: fac });
+        this.pushEvent('HORN_BUFF', 496, 206, { faction: fac });
         if (fac === 'defender') {
           this.pushTicker('📯 聖盔大錘號角響徹深谷！全體守軍士氣拉滿，希優頓王與戰士們發動背水反擊！', 'ok');
           if (global.HERO_AI_DIALOGUE) global.HERO_AI_DIALOGUE.addDialogue(this, '希優頓王', '讓聖盔大錘的號角最後一次響徹這座深谷吧！為了憤怒，為了毀滅，為了血色黎明！', 496, 232, { isHero: true, duration: 6.5 });
@@ -5088,7 +5317,7 @@ body {
             if (sq.order !== 'MOVE' || sq.waypoints.length === 0) this.enqueueCommand({ type: 'MOVE', squadIds: [sq.id], x: MAP.CULVERT.x + (this.rand() - 0.5) * 28, z: MAP.CULVERT.z - 42, _systemAI: true });
           } else if (causewayQuota > 0 && (sq.typeId === 'uruk_swordsmen' || sq.typeId === 'dunlendings' || sq.cx > 480)) {
             causewayQuota--;
-            if (mainBroken) this.enqueueCommand({ type: 'MOVE', squadIds: [sq.id], x: 506, z: 356, _systemAI: true });
+            if (mainBroken) this.enqueueCommand({ type: 'MOVE', squadIds: [sq.id], x: 576, z: 356, _systemAI: true });
             else if (sq.order !== 'ASSAULT_GATE' || sq.targetGateId !== 'main_gate') this.enqueueCommand({ type: 'ASSAULT_GATE', squadIds: [sq.id], gateId: 'main_gate', _systemAI: true });
           } else if (ladderQuota > 0 && wallSegments.length > 0 && sq.def.climbable && sq.order !== 'CLIMB_WALL') {
             ladderQuota--;
@@ -5170,12 +5399,13 @@ body {
   <script>
 // @ts-check
 /**
- * Module 7: webgl_renderer_hd.js — 《魔戒：聖盔谷之戰》WebGL2 PBR 法線動態光影渲染引擎 (v1.0.0)
- * 取代舊版扁平 2D 貼圖，整合：
- *  - 多通道 PBR 法線動態光照著色器（Albedo + 切線空間法線/AO + 持久化血泊爆破殘跡 Decal）
- *  - 動態日夜光影交替：黑夜暴雨 → 閃電白光 → 黎明魚肚白 → 第五日破曉斜射金白晨光 (God Rays)
- *  - 16 組即時動態點光源：11 處要塞火把火盆、火把狂戰士移動火光、排水道爆炸火球、白袍甘道夫致盲聖光
- *  - 12 兵種 × 8 幀 (512×768) 中土高清精靈圖集 ＋ 攻城雲梯 ＋ 裝甲衝車 ＋ 電影英雄與守軍隨機對話氣泡
+ * Module 7: webgl_renderer_hd.js — 《魔戒：聖盔谷之戰》v1.1.0 電影級手繪 2.5D PBR 光影與高對比剪影渲染引擎
+ * 徹底重構項目：
+ *  1. 導入 Filmic ACES 色調映射＋暖橘微弱火光衰減（根除核爆白圓球過曝！）
+ *  2. 廢除浴室磁磚格線與灰方塊：手繪高山頁岩、泥濘水窪、哥德尖拱扶壁、瓦頂暖窗大廳、拱橋長堤、號角塔與絕壁洞穴
+ *  3. 動態排水道牆體：炸毀前完好帶鐵柵流水；炸毀後牆體真正斷裂成鋸齒碎石缺口（零浮空牆線！）＋震屏衝擊波
+ *  4. 兵種高對比剪影（精靈亮金紅披風／洛汗翠綠金盾／強獸人黑甲白掌銀矛／登蘭德赤褐毛皮）＋低對比半透明屍骸分離
+ *  5. 帶鐵輪、屋頂、撞木與 6 名推車強獸人的實體衝車 ＋ 螢幕空間自動換行防破框對話氣泡
  */
 (function (global) {
   'use strict';
@@ -5220,6 +5450,13 @@ body {
   uniform vec4 uLights[16];
   uniform vec3 uLightCols[16];
 
+  // Filmic 柔和高光壓縮：絕不讓任何火把或晨光過曝成死白荷包蛋！
+  vec3 filmicToneMap(vec3 x) {
+    vec3 a = x * (2.25 * x + 0.08);
+    vec3 b = x * (2.15 * x + 0.58) + 0.08;
+    return clamp(a / b, 0.0, 1.0);
+  }
+
   void main() {
     vec4 base = texture(uMapTex, vUv);
     vec4 decal = texture(uDecalTex, vUv);
@@ -5233,36 +5470,43 @@ body {
     float ndl = max(dot(N, L), 0.0);
     vec3 viewDir = vec3(0.0, -0.35, 0.93);
     vec3 H = normalize(L + viewDir);
-    float spec = pow(max(dot(N, H), 0.0), 18.0) * (0.14 + uRainWet * 0.24);
+    // 濕岩冷光微反光（克制不油膩）
+    float spec = pow(max(dot(N, H), 0.0), 26.0) * (0.06 + uRainWet * 0.10);
 
-    vec3 lit = albedo * (uAmbient * ao + uSunColor * (ndl * 1.15 * ao)) + uSunColor * spec * ao;
+    vec3 lit = albedo * (uAmbient * ao + uSunColor * (ndl * 0.95 * ao)) + uSunColor * spec * ao;
 
+    // 柔和暖橘火把與爆炸點光源（採平方平滑衰減＋上限限幅，營造真實陰雨火光層次）
+    vec3 pointAccum = vec3(0.0);
     for (int i = 0; i < 16; i++) {
       if (i >= uLightCount) break;
       vec2 toL = uLights[i].xy - vWorld;
       float dist = length(toL);
       float rad = uLights[i].z;
       if (dist < rad) {
-        float att = 1.0 - dist / rad;
-        att = att * att * uLights[i].w;
-        vec3 lDir = normalize(vec3(toL.x, toL.y, 26.0));
-        float pNdl = max(dot(N, lDir), 0.22);
-        lit += albedo * uLightCols[i] * (att * pNdl * 1.38);
+        float t = 1.0 - dist / rad;
+        float att = t * t * (3.0 - 2.0 * t) * uLights[i].w;
+        vec3 lDir = normalize(vec3(toL.x, toL.y, 28.0));
+        float pNdl = max(dot(N, lDir), 0.25);
+        pointAccum += uLightCols[i] * (att * pNdl * 0.58);
       }
     }
+    lit += albedo * min(pointAccum, vec3(0.95, 0.62, 0.28));
 
+    // 第五日黎明東坡柔和金光漫射
     if (uDawnGlow > 0.01) {
-      float eastFactor = smoothstep(420.0, 885.0, vWorld.x) * (1.0 - smoothstep(540.0, 760.0, vWorld.y) * 0.45);
-      lit += vec3(1.0, 0.88, 0.62) * (eastFactor * uDawnGlow * 0.54);
+      float eastFactor = smoothstep(400.0, 885.0, vWorld.x) * (1.0 - smoothstep(550.0, 760.0, vWorld.y) * 0.42);
+      lit += vec3(0.88, 0.72, 0.44) * (eastFactor * uDawnGlow * 0.36);
     }
 
+    // 暴雨閃電瞬時冷藍閃光
     if (uFlash > 0.01) {
-      lit = mix(lit, albedo * vec3(1.45, 1.55, 1.78) + vec3(0.14, 0.17, 0.24), uFlash * 0.72);
+      lit += (albedo * vec3(0.55, 0.66, 0.88) + vec3(0.04, 0.06, 0.10)) * (uFlash * 0.65);
     }
 
+    vec3 mapped = filmicToneMap(lit * 1.18);
     vec2 cen = vUv - vec2(0.5);
-    float vig = 1.0 - dot(cen, cen) * 0.28;
-    outColor = vec4(clamp(lit * vig, 0.0, 1.0), 1.0);
+    float vig = 1.0 - dot(cen, cen) * 0.24;
+    outColor = vec4(mapped * vig, 1.0);
   }`;
 
   const VS_SOLDIER = `#version 300 es
@@ -5283,17 +5527,17 @@ body {
     float c = cos(iAngle);
     float s = sin(iAngle);
     float row = iMeta.x;
-    float sz = 4.9;
+    float sz = 5.4;
     if (uGridDim.y < 3.0) {
-      sz = 4.8;
+      sz = 4.4; // 屍骸略小於活人，徹底消除黑芝麻混淆
     } else if (row > 10.5) {
-      sz = 9.0;
+      sz = 9.4; // 白袍甘道夫騎影疾
     } else if (row > 8.5) {
-      sz = 6.6;
+      sz = 7.0; // 電影英雄
     } else if (row > 7.5) {
-      sz = 8.4;
+      sz = 8.8; // 洛汗重騎兵
     } else if (row > 5.5 && row < 6.5) {
-      sz = 5.6;
+      sz = 6.1; // 強獸人狂戰士 / 火把爆破兵
     }
     vec2 local = aCorner * sz;
     vec2 rot = vec2(local.x * c - local.y * s, local.x * s + local.y * c);
@@ -5320,26 +5564,33 @@ body {
     vec4 tex = texture(uAtlas, vUv);
     if (tex.a < 0.08) discard;
     vec3 col = tex.rgb;
+    float alpha = tex.a;
 
+    // 屍骸品紅染色區
     float isMask = step(0.65, col.r) * step(0.65, col.b) * (1.0 - step(0.38, col.g));
-    vec3 atkColor = vec3(0.32, 0.22, 0.19);
-    vec3 defColor = vec3(0.20, 0.45, 0.28);
+    vec3 atkColor = vec3(0.28, 0.22, 0.20);
+    vec3 defColor = vec3(0.22, 0.44, 0.28);
     vec3 facCol = mix(atkColor, defColor, clamp(vFaction, 0.0, 1.0));
-    col = mix(col, facCol * (0.75 + 0.35 * col.r), isMask);
+    col = mix(col, facCol * (0.72 + 0.32 * col.r), isMask);
 
-    col *= mix(uUnitLight, vec3(1.38, 1.44, 1.62), uFlash * 0.58);
+    // 讓活體部隊在黑夜中保持高辨識度提亮輪廓
+    vec3 lightBoost = mix(uUnitLight, vec3(1.28, 1.34, 1.48), uFlash * 0.48);
+    col *= lightBoost;
 
     int fl = int(vFlags + 0.5);
-    if ((fl & 2) != 0) col = mix(col, vec3(1.0, 0.90, 0.78), 0.62);
-    else if ((fl & 4) != 0) col = mix(col, vec3(1.0, 0.56, 0.16), 0.32);
-    else if ((fl & 1) != 0) col = mix(col, vec3(1.0, 0.88, 0.42), 0.22);
-    if ((fl & 32) != 0) col += vec3(0.32, 0.26, 0.10);
+    if ((fl & 2) != 0) col = mix(col, vec3(1.0, 0.88, 0.72), 0.58);
+    else if ((fl & 4) != 0) col = mix(col, vec3(1.0, 0.56, 0.16), 0.28);
+    else if ((fl & 1) != 0) col = mix(col, vec3(1.0, 0.90, 0.45), 0.24);
+    if ((fl & 32) != 0) col += vec3(0.20, 0.16, 0.06); // 英雄柔和金暈
+
     if ((fl & 16) != 0) {
+      // 倒地屍骸大幅壓暗、降飽和度與降不透明度，讓活人戰線一目了然！
       float luma = dot(col, vec3(0.299, 0.587, 0.114));
-      col = mix(col, vec3(luma * 0.85), 0.58) * 0.58;
+      col = mix(col, vec3(luma * 0.72), 0.72) * 0.46;
+      alpha *= 0.64;
     }
-    if ((fl & 8) != 0) col *= 0.80;
-    outColor = vec4(clamp(col, 0.0, 1.0), tex.a);
+    if ((fl & 8) != 0) col *= 0.82;
+    outColor = vec4(clamp(col, 0.0, 1.0), alpha);
   }`;
 
   const VS_PARTICLE = `#version 300 es
@@ -5374,7 +5625,7 @@ body {
   void main() {
     float d2 = dot(vLocal, vLocal);
     if (d2 > 1.0) discard;
-    float alpha = vColor.a * (1.0 - d2 * 0.35);
+    float alpha = vColor.a * (1.0 - d2 * 0.42);
     outColor = vec4(vColor.rgb, alpha);
   }`;
 
@@ -5391,7 +5642,8 @@ body {
       this.bakeScale = isMobile ? 2.0 : 2.6;
       this.bloodEnabled = true;
 
-      this.cam = { x: 420, z: 455, zoom: 1.0, minZoom: 0.42, maxZoom: 4.5 };
+      this.cam = { x: 430, z: 450, zoom: 1.0, minZoom: 0.42, maxZoom: 4.5 };
+      this.shakeMag = 0;
 
       this.bakedCanvas = document.createElement('canvas');
       this.bakedCanvas.width = Math.round(MAP.WORLD_W * this.bakeScale);
@@ -5417,18 +5669,19 @@ body {
       this.corpseAtlasDef = document.createElement('canvas');
       this.corpseAtlasDef.width = 512; this.corpseAtlasDef.height = 128;
 
-      this.maxCorpseCap = isMobile ? 1600 : 3800;
-      this.minCorpseCap = isMobile ? 480 : 1200;
+      this.maxCorpseCap = isMobile ? 1200 : 3200;
+      this.minCorpseCap = isMobile ? 420 : 1000;
       this.corpseCap = this.maxCorpseCap;
       this.activeCorpses = [];
       this.bakedCorpseCount = 0;
       this.fpsFrames = 0; this.fpsElapsed = 0; this.fpsAvg = 60;
 
-      this.lightningFlash = 0; this.nextLightningCd = 6.5;
+      this.lightningFlash = 0; this.nextLightningCd = 7.5;
       this.blastGlow = 0; this.blastPos = { x: MAP.CULVERT.x, z: MAP.CULVERT.z };
+      this.shockwaves = [];
       this.rainDrops = [];
-      for (let i = 0; i < (isMobile ? 90 : 150); i++) {
-        this.rainDrops.push({ x: Math.random(), y: Math.random(), len: 14 + Math.random() * 18, spd: 1.15 + Math.random() * 0.65 });
+      for (let i = 0; i < (isMobile ? 75 : 130); i++) {
+        this.rainDrops.push({ x: Math.random(), y: Math.random(), len: 13 + Math.random() * 17, spd: 1.15 + Math.random() * 0.65 });
       }
 
       this.maxParticles = 3400;
@@ -5504,7 +5757,8 @@ body {
           sunCol: gl.getUniformLocation(this.progMap, 'uSunColor'), amb: gl.getUniformLocation(this.progMap, 'uAmbient'),
           flash: gl.getUniformLocation(this.progMap, 'uFlash'), wet: gl.getUniformLocation(this.progMap, 'uRainWet'),
           dawn: gl.getUniformLocation(this.progMap, 'uDawnGlow'), lCnt: gl.getUniformLocation(this.progMap, 'uLightCount'),
-          lights: gl.getUniformLocation(this.progMap, 'uLights') || gl.getUniformLocation(this.progMap, 'uLights[0]'), lCols: gl.getUniformLocation(this.progMap, 'uLightCols') || gl.getUniformLocation(this.progMap, 'uLightCols[0]')
+          lights: gl.getUniformLocation(this.progMap, 'uLights') || gl.getUniformLocation(this.progMap, 'uLights[0]'),
+          lCols: gl.getUniformLocation(this.progMap, 'uLightCols') || gl.getUniformLocation(this.progMap, 'uLightCols[0]')
         };
 
         this.bufUnitQuad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, this.bufUnitQuad);
@@ -5563,15 +5817,15 @@ body {
       this.dctx.clearRect(0, 0, this.decalCanvas.width, this.decalCanvas.height);
       this.decalDirty = true; this.activeCorpses.length = 0; this.bakedCorpseCount = 0;
       this.corpseCap = this.maxCorpseCap; this.particles.length = 0; this.orderRipples.length = 0;
-      this.blastGlow = 0; this.lightningFlash = 0;
+      this.shockwaves.length = 0; this.blastGlow = 0; this.lightningFlash = 0; this.shakeMag = 0;
     }
 
     getCorpseTelemetry() { return { fps: Math.round(this.fpsAvg), activeCorpses: this.activeCorpses.length, bakedCorpses: this.bakedCorpseCount, corpseCap: this.corpseCap, maxCorpseCap: this.maxCorpseCap }; }
 
     _stampCorpseToDecal(c) {
-      const s = this.bakeScale, dctx = this.dctx, atlas = c.faction === 0 ? this.corpseAtlasAtk : this.corpseAtlasDef, drawSz = 4.8 * s;
+      const s = this.bakeScale, dctx = this.dctx, atlas = c.faction === 0 ? this.corpseAtlasAtk : this.corpseAtlasDef, drawSz = 4.2 * s;
       dctx.save(); dctx.translate(c.x * s, c.z * s); dctx.rotate(c.angle);
-      dctx.globalAlpha = c.mound ? 0.90 : 0.96;
+      dctx.globalAlpha = 0.56;
       dctx.drawImage(atlas, c.variant * 64, c.row * 64, 64, 64, -drawSz * 0.5, -drawSz * 0.5, drawSz, drawSz);
       dctx.restore();
     }
@@ -5586,19 +5840,27 @@ body {
     stampCulvertBreach(x, z) {
       const s = this.bakeScale, dctx = this.dctx;
       dctx.save(); dctx.translate(x * s, z * s);
-      const grad = dctx.createRadialGradient(0, 0, 4 * s, 0, 0, 32 * s);
-      grad.addColorStop(0, 'rgba(18, 14, 12, 0.96)'); grad.addColorStop(0.55, 'rgba(42, 34, 28, 0.88)'); grad.addColorStop(1, 'rgba(32, 28, 24, 0.0)');
-      dctx.fillStyle = grad; dctx.beginPath(); dctx.ellipse(0, 0, 36 * s, 22 * s, 0.08, 0, Math.PI * 2); dctx.fill();
-      for (let k = 0; k < 44; k++) {
-        const ang = k * 2.39996, rad = (5 + (k % 9) * 3.1) * s, rw = (2.2 + (k % 4) * 1.4) * s, rh = (1.6 + (k % 3) * 1.1) * s;
+      // 巨型焦黑爆破彈坑與碎石堆（配合動態牆斷裂形成真實大缺口！）
+      const grad = dctx.createRadialGradient(0, 0, 5 * s, 0, 0, 38 * s);
+      grad.addColorStop(0, 'rgba(14, 12, 10, 0.96)');
+      grad.addColorStop(0.55, 'rgba(34, 28, 24, 0.88)');
+      grad.addColorStop(1, 'rgba(28, 26, 22, 0.0)');
+      dctx.fillStyle = grad;
+      dctx.beginPath(); dctx.ellipse(0, 0, 40 * s, 26 * s, 0.08, 0, Math.PI * 2); dctx.fill();
+      for (let k = 0; k < 56; k++) {
+        const ang = k * 2.39996, rad = (4 + (k % 10) * 3.4) * s, rw = (2.4 + (k % 4) * 1.5) * s, rh = (1.8 + (k % 3) * 1.2) * s;
         dctx.save(); dctx.translate(Math.cos(ang) * rad, Math.sin(ang) * rad * 0.72); dctx.rotate(ang);
-        dctx.fillStyle = k % 3 === 0 ? '#3a3836' : (k % 2 === 0 ? '#686a6d' : '#85878a');
-        dctx.fillRect(-rw * 0.5, -rh * 0.5, rw, rh); dctx.restore();
+        dctx.fillStyle = k % 3 === 0 ? '#323438' : (k % 2 === 0 ? '#5b5f66' : '#7a7e86');
+        dctx.fillRect(-rw * 0.5, -rh * 0.5, rw, rh);
+        dctx.strokeStyle = '#14161a'; dctx.lineWidth = 0.5 * s; dctx.strokeRect(-rw * 0.5, -rh * 0.5, rw, rh);
+        dctx.restore();
       }
-      dctx.restore(); this.decalDirty = true; this.blastGlow = 1.0; this.blastPos = { x, z };
+      dctx.restore();
+      this.decalDirty = true; this.blastGlow = 1.0; this.blastPos = { x, z }; this.shakeMag = 11.0;
+      this.shockwaves.push({ x, z, r: 8, maxR: 78, life: 0.75, maxLife: 0.75, color: '#ffae44' });
     }
 
-    addOrderRipple(x, z, color) { this.orderRipples.push({ x, z, color: color || '#f5d268', life: 0.55, maxLife: 0.55 }); if (this.orderRipples.length > 16) this.orderRipples.shift(); }
+    addOrderRipple(x, z, color) { this.orderRipples.push({ x, z, color: color || '#f5d268', life: 0.50, maxLife: 0.50 }); if (this.orderRipples.length > 16) this.orderRipples.shift(); }
 
     resize(w, h) {
       this.viewW = Math.max(1, w); this.viewH = Math.max(1, h);
@@ -5610,9 +5872,9 @@ body {
     }
 
     fitCameraToBattlefield(playerFaction) {
-      const fitX = (this.viewW || 800) / (MAP.WORLD_W * 0.92), fitY = (this.viewH || 600) / (MAP.WORLD_H * 0.92);
-      this.cam.zoom = Math.max(this.cam.minZoom, Math.min(1.55, Math.max(0.45, Math.min(fitX, fitY)) * 1.15));
-      this.cam.x = 420; this.cam.z = playerFaction === 'attacker' ? 520 : 410;
+      const fitX = (this.viewW || 800) / (MAP.WORLD_W * 0.90), fitY = (this.viewH || 600) / (MAP.WORLD_H * 0.90);
+      this.cam.zoom = Math.max(this.cam.minZoom, Math.min(1.55, Math.max(0.45, Math.min(fitX, fitY)) * 1.16));
+      this.cam.x = 435; this.cam.z = playerFaction === 'attacker' ? 515 : 410;
     }
 
     worldToScreen(wx, wz) { return { x: (wx - this.cam.x) * this.cam.zoom + this.viewW * 0.5, y: (wz - this.cam.z) * this.cam.zoom + this.viewH * 0.5 }; }
@@ -5623,6 +5885,7 @@ body {
       this.cam.z = Math.max(50, Math.min(MAP.WORLD_H - 30, this.cam.z));
     }
 
+    // ==================== 12 兵種 × 8 幀 高對比中土高清精靈圖集 (徹底消滅黑螞蟻感！) ====================
     _bakeSpriteAtlas() {
       const ctx = this.atlasCanvas.getContext('2d');
       ctx.clearRect(0, 0, 512, 768);
@@ -5632,109 +5895,126 @@ body {
           const isW1 = frame === SIM.ANIM_WALK1, isW2 = frame === SIM.ANIM_WALK2;
           const isWind = frame === SIM.ANIM_WINDUP, isStrike = frame === SIM.ANIM_STRIKE;
           const isClimb = frame === SIM.ANIM_CLIMB, isRout = frame === SIM.ANIM_ROUT;
-          const bob = isW1 ? -2.2 : (isW2 ? 2.2 : 0), lunge = isStrike ? 5.6 : (isWind ? -3.0 : 0);
+          const bob = isW1 ? -2.2 : (isW2 ? 2.2 : 0), lunge = isStrike ? 5.8 : (isWind ? -3.0 : 0);
           const isHorse = (row === 8 || row === 11);
 
-          ctx.fillStyle = 'rgba(8, 10, 14, 0.44)';
-          ctx.beginPath(); ctx.ellipse(2, 4, isHorse ? 22 : 12.5, isHorse ? 11 : 10, 0, 0, Math.PI * 2); ctx.fill();
+          // 清晰接地陰影
+          ctx.fillStyle = 'rgba(4, 6, 10, 0.52)';
+          ctx.beginPath(); ctx.ellipse(2, 4.5, isHorse ? 23 : 13.5, isHorse ? 11.5 : 10.8, 0, 0, Math.PI * 2); ctx.fill();
 
           if (row === 0) {
-            this._drawCape(ctx, '#284a30', '#182b1d', bob);
-            this._drawSpear(ctx, 27, '#755430', '#e6edf4', lunge, bob, isStrike);
-            this._drawRoundShield(ctx, 7, -10, 8.2, '#2d5c38', '#d9b550');
-            this._drawTorso(ctx, '#5c4b38', '#3c3024', 9.5, 11, lunge, bob);
-            this._drawHelm(ctx, '#9da4ab', '#2e3338', 6.8, lunge, bob, '#d4af4a');
+            // 洛汗正規長槍 / 民兵：鮮明翠綠披風＋綠底亮金邊盾牌＋銀亮槍尖＋鋼盔
+            this._drawCape(ctx, '#2b864a', '#e8c456', bob);
+            this._drawSpear(ctx, 29, '#8c6538', '#f4f9ff', lunge, bob, isStrike);
+            this._drawRoundShield(ctx, 7.5, -10.5, 9.0, '#277e44', '#f2cf62');
+            this._drawTorso(ctx, '#6e583e', '#1e1810', 9.8, 11.4, lunge, bob);
+            this._drawHelm(ctx, '#c4cdd6', '#22262c', 7.2, lunge, bob, '#f2cf62');
           } else if (row === 1) {
-            this._drawCape(ctx, '#1e5232', '#c8a646', bob);
-            this._drawSword(ctx, 19, '#f0f6fc', '#d4a63c', lunge, bob, isWind, isStrike);
-            this._drawRoundShield(ctx, 8, -10, 9.0, '#1e5a34', '#f0c850');
-            this._drawTorso(ctx, '#b88f38', '#423214', 10.2, 12.0, lunge, bob);
-            this._drawHelm(ctx, '#d8b44c', '#4a3812', 7.4, lunge, bob, '#f5e2a4');
+            // 洛汗皇家衛隊：閃耀金銅鱗甲＋翠綠金飾斗篷＋銀亮闊劍＋亮金大盾
+            this._drawCape(ctx, '#1f743e', '#f7d868', bob);
+            this._drawSword(ctx, 21, '#ffffff', '#f5cb52', lunge, bob, isWind, isStrike);
+            this._drawRoundShield(ctx, 8, -10.5, 9.5, '#1e6e3a', '#ffe066');
+            this._drawTorso(ctx, '#d4a842', '#34260a', 10.6, 12.2, lunge, bob);
+            this._drawHelm(ctx, '#f2cf62', '#3a2a0a', 7.6, lunge, bob, '#ffffff');
           } else if (row === 2) {
-            this._drawCape(ctx, '#6e2226', '#d8b454', bob);
-            ctx.strokeStyle = '#e8c474'; ctx.lineWidth = 2.5;
-            ctx.beginPath(); ctx.arc(8 + lunge * 0.3, 0, 12.5, -1.15, 1.15); ctx.stroke();
-            if (isStrike || isWind) { ctx.strokeStyle = '#fff5d8'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(1, 0); ctx.lineTo(24, 0); ctx.stroke(); }
-            this._drawTorso(ctx, '#cfa844', '#5c4616', 9.4, 11.2, lunge, bob);
-            this._drawHelm(ctx, '#f0cf68', '#684e18', 6.8, lunge, bob, '#fff4cc');
+            // 羅斯洛立安精靈弓手：極高辨識度「亮金葉甲＋酒紅披風＋亮金長弓」
+            this._drawCape(ctx, '#a8262e', '#f5d466', bob);
+            ctx.strokeStyle = '#fae084'; ctx.lineWidth = 2.8;
+            ctx.beginPath(); ctx.arc(8.5 + lunge * 0.3, 0, 13, -1.15, 1.15); ctx.stroke();
+            if (isStrike || isWind) { ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(1, 0); ctx.lineTo(26, 0); ctx.stroke(); }
+            this._drawTorso(ctx, '#e6bd4c', '#4a360c', 9.6, 11.4, lunge, bob);
+            this._drawHelm(ctx, '#ffe278', '#523c0e', 7.2, lunge, bob, '#ffffff');
           } else if (row === 3) {
-            this._drawSpear(ctx, 31, '#3a3430', '#cbd5de', lunge, bob, isStrike);
-            this._drawTorso(ctx, '#2b2d32', '#101114', 10.8, 12.6, lunge, bob);
+            // 強獸人長矛兵：黑鐵厚甲＋暗紅戰袍下擺＋醒目「薩魯曼純白掌盔」＋銀亮長矛尖
+            this._drawCape(ctx, '#4f1e1c', '#181414', bob);
+            this._drawSpear(ctx, 32, '#4c423a', '#e2eef8', lunge, bob, isStrike);
+            this._drawTorso(ctx, '#363b44', '#0e1014', 11.0, 12.8, lunge, bob);
             this._drawUrukHelm(ctx, lunge, bob, true);
           } else if (row === 4) {
-            this._drawSword(ctx, 18, '#b8c0c8', '#383430', lunge, bob, isWind, isStrike);
-            ctx.fillStyle = '#25282d'; ctx.fillRect(4, -15, 7.5, 15);
-            ctx.strokeStyle = '#686d74'; ctx.lineWidth = 1.2; ctx.strokeRect(4, -15, 7.5, 15);
-            ctx.fillStyle = '#e8e6e0'; ctx.beginPath(); ctx.arc(7.8, -7.5, 2.2, 0, Math.PI * 2); ctx.fill();
-            this._drawTorso(ctx, '#282a2f', '#0d0e10', 11.0, 12.8, lunge, bob);
+            // 強獸人刀盾戰士：黑鐵重甲＋超大方形白掌盾（一眼認出強獸人主力！）＋鋼刃砍刀
+            this._drawSword(ctx, 19, '#d6e2ec', '#423a32', lunge, bob, isWind, isStrike);
+            ctx.fillStyle = '#2d323a'; ctx.fillRect(3.5, -16, 8.8, 16.5);
+            ctx.strokeStyle = '#9aa4b2'; ctx.lineWidth = 1.4; ctx.strokeRect(3.5, -16, 8.8, 16.5);
+            // 鮮明薩魯曼白掌標誌
+            ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(7.9, -7.8, 3.0, 0, Math.PI * 2); ctx.fill();
+            this._drawTorso(ctx, '#353a42', '#0d0f14', 11.2, 13.0, lunge, bob);
             this._drawUrukHelm(ctx, lunge, bob, true);
           } else if (row === 5) {
-            ctx.strokeStyle = '#484a50'; ctx.lineWidth = 3.0; ctx.beginPath(); ctx.moveTo(-2, 4); ctx.lineTo(21, 4); ctx.stroke();
-            ctx.strokeStyle = '#7c8088'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(15, -7); ctx.lineTo(15, 15); ctx.stroke();
-            this._drawTorso(ctx, '#2e3036', '#101216', 10.0, 11.8, lunge, bob);
-            this._drawUrukHelm(ctx, lunge, bob, false);
+            // 強獸人重弩手：冷銀重鋼弩臂＋白掌盔＋暗紅皮肩
+            ctx.strokeStyle = '#8b95a4'; ctx.lineWidth = 3.2; ctx.beginPath(); ctx.moveTo(-2, 4); ctx.lineTo(22, 4); ctx.stroke();
+            ctx.strokeStyle = '#c2ccd8'; ctx.lineWidth = 2.8; ctx.beginPath(); ctx.moveTo(15, -8); ctx.lineTo(15, 16); ctx.stroke();
+            this._drawTorso(ctx, '#3d3a42', '#101216', 10.2, 12.0, lunge, bob);
+            this._drawUrukHelm(ctx, lunge, bob, true);
           } else if (row === 6) {
-            this._drawSword(ctx, 24, '#dce2e8', '#422822', lunge, bob, isWind, isStrike);
-            this._drawTorso(ctx, '#6b3e36', '#2e1612', 11.6, 13.4, lunge, bob);
-            ctx.strokeStyle = '#e2dcd2'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(-4, -7); ctx.lineTo(4, 7); ctx.stroke();
-            this._drawHelm(ctx, '#383b40', '#121316', 7.4, lunge, bob, '#c8d0d8');
+            // 強獸人狂戰士 / 火把爆破兵：赤褐健碩肌理＋醒目白戰紋＋雙手銀亮巨劍
+            this._drawSword(ctx, 25, '#eef5fc', '#522e26', lunge, bob, isWind, isStrike);
+            this._drawTorso(ctx, '#8e4f42', '#2a120e', 11.8, 13.6, lunge, bob);
+            ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.0; ctx.beginPath(); ctx.moveTo(-5, -8); ctx.lineTo(5, 8); ctx.stroke();
+            this._drawHelm(ctx, '#585f6a', '#121418', 7.6, lunge, bob, '#ffffff');
             if (isClimb) {
-              ctx.fillStyle = '#ff6814'; ctx.beginPath(); ctx.arc(16, -6, 8.8, 0, Math.PI * 2); ctx.fill();
-              ctx.fillStyle = '#fff396'; ctx.beginPath(); ctx.arc(16, -6, 4.5, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = 'rgba(255, 92, 20, 0.72)'; ctx.beginPath(); ctx.arc(17, -6, 12.5, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = '#ff7218'; ctx.beginPath(); ctx.arc(17, -6, 8.2, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = '#fff8b8'; ctx.beginPath(); ctx.arc(17, -6, 4.4, 0, Math.PI * 2); ctx.fill();
             }
           } else if (row === 7) {
-            this._drawSword(ctx, 16, '#aeb4ba', '#5c4026', lunge, bob, isWind, isStrike);
-            this._drawRoundShield(ctx, 6, -9, 7.2, '#5e422a', '#8c7250');
-            this._drawTorso(ctx, '#584230', '#261a10', 9.2, 10.6, lunge, bob);
-            this._drawHelm(ctx, '#4f483f', '#1c1814', 6.4, lunge, bob, null);
+            // 登蘭德蠻人／半獸人：鮮明暖赤褐毛皮＋黃銅圓木盾（與黑鐵強獸人截然不同！）
+            this._drawSword(ctx, 17, '#cdd6de', '#78502e', lunge, bob, isWind, isStrike);
+            this._drawRoundShield(ctx, 6.5, -9.5, 8.0, '#965c32', '#d4a25e');
+            this._drawTorso(ctx, '#885638', '#2a180e', 9.6, 11.0, lunge, bob);
+            this._drawHelm(ctx, '#6e5c4a', '#1e1610', 6.8, lunge, bob, '#c99c62');
           } else if (row === 8) {
-            this._drawWarhorse(ctx, '#6b4222', '#265834', '#e0b84c', lunge, bob, isW1, isW2);
-            this._drawSpear(ctx, 32, '#78542e', '#f5f9ff', lunge, bob, isStrike);
-            this._drawRoundShield(ctx, 5, -10, 7.6, '#245832', '#f0c850');
-            this._drawTorso(ctx, '#a88434', '#382a10', 8.8, 10.4, lunge * 0.4, bob * 0.4);
-            this._drawHelm(ctx, '#d8b654', '#403010', 6.8, lunge * 0.4, bob * 0.4, '#fff2c2');
+            // 洛汗重騎兵：暖栗色戰馬＋亮翠綠金邊馬衣＋長騎槍
+            this._drawWarhorse(ctx, '#8c5428', '#247c44', '#f5d262', lunge, bob, isW1, isW2);
+            this._drawSpear(ctx, 32, '#8b6232', '#ffffff', lunge, bob, isStrike);
+            this._drawRoundShield(ctx, 5, -10.5, 8.0, '#247c44', '#ffe066');
+            this._drawTorso(ctx, '#c89e40', '#32240c', 9.0, 10.6, lunge * 0.4, bob * 0.4);
+            this._drawHelm(ctx, '#f2cf62', '#382a0c', 7.0, lunge * 0.4, bob * 0.4, '#ffffff');
           } else if (row === 9) {
-            this._drawCape(ctx, '#1b3a2e', '#e8c456', bob);
-            this._drawSword(ctx, 23, '#ffffff', '#f5cf58', lunge, bob, isWind, isStrike);
-            this._drawTorso(ctx, '#38464c', '#182024', 10.8, 12.6, lunge, bob);
-            ctx.fillStyle = '#e5bd4c';
-            ctx.beginPath(); ctx.arc(1 + lunge * 0.4, -10, 4.2, 0, Math.PI * 2); ctx.arc(1 + lunge * 0.4, 10, 4.2, 0, Math.PI * 2); ctx.fill();
-            this._drawHelm(ctx, '#423020', '#18100a', 7.4, lunge, bob, '#ffe078');
+            // 英雄：亞拉岡 / 希優頓 / 哈爾達（耀眼金暈環＋銀亮王者長劍）
+            ctx.strokeStyle = 'rgba(255, 224, 112, 0.55)'; ctx.lineWidth = 2.0; ctx.beginPath(); ctx.arc(0, 0, 21, 0, Math.PI * 2); ctx.stroke();
+            this._drawCape(ctx, '#1e583c', '#ffe070', bob);
+            this._drawSword(ctx, 24, '#ffffff', '#ffe070', lunge, bob, isWind, isStrike);
+            this._drawTorso(ctx, '#465c66', '#162026', 11.0, 12.8, lunge, bob);
+            ctx.fillStyle = '#f7d25c'; ctx.beginPath(); ctx.arc(1 + lunge * 0.4, -10.5, 4.4, 0, Math.PI * 2); ctx.arc(1 + lunge * 0.4, 10.5, 4.4, 0, Math.PI * 2); ctx.fill();
+            this._drawHelm(ctx, '#4a3622', '#16100a', 7.6, lunge, bob, '#ffe278');
           } else if (row === 10) {
-            this._drawCape(ctx, '#2e4e34', '#d4b45c', bob);
-            this._drawSword(ctx, 20, '#eef7ff', '#d4a644', lunge, bob, isWind, isStrike);
-            ctx.strokeStyle = '#ebd088'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(9, -4, 11, -1.0, 1.0); ctx.stroke();
-            this._drawTorso(ctx, '#4c6848', '#223220', 10.0, 11.8, lunge, bob);
-            this._drawHelm(ctx, '#f2dc84', '#7a6220', 7.2, lunge, bob, '#ffffff');
+            // 英雄：勒苟拉斯 / 金靂
+            ctx.strokeStyle = 'rgba(255, 224, 112, 0.55)'; ctx.lineWidth = 2.0; ctx.beginPath(); ctx.arc(0, 0, 20, 0, Math.PI * 2); ctx.stroke();
+            this._drawCape(ctx, '#2f7246', '#f2cf62', bob);
+            this._drawSword(ctx, 21, '#ffffff', '#f0c44c', lunge, bob, isWind, isStrike);
+            ctx.strokeStyle = '#fae088'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.arc(9.5, -4, 11.5, -1.0, 1.0); ctx.stroke();
+            this._drawTorso(ctx, '#588254', '#1e301c', 10.2, 12.0, lunge, bob);
+            this._drawHelm(ctx, '#ffe484', '#6a5216', 7.4, lunge, bob, '#ffffff');
           } else if (row === 11) {
-            ctx.fillStyle = 'rgba(255, 246, 204, 0.36)'; ctx.beginPath(); ctx.arc(0, 0, 28, 0, Math.PI * 2); ctx.fill();
-            this._drawWarhorse(ctx, '#f2f4f8', '#dce4ee', '#ffe278', lunge, bob, isW1, isW2);
-            ctx.strokeStyle = '#e8e4d8'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(-4, 7); ctx.lineTo(27, 7); ctx.stroke();
-            ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(28, 7, 5.2, 0, Math.PI * 2); ctx.fill();
-            this._drawTorso(ctx, '#f6f8fc', '#9aa4b4', 9.8, 11.6, lunge * 0.3, bob * 0.3);
-            this._drawHelm(ctx, '#ffffff', '#b8c2d0', 7.4, lunge * 0.3, bob * 0.3, '#fff6cc');
+            // 白袍甘道夫騎乘神駒影疾
+            ctx.fillStyle = 'rgba(255, 248, 214, 0.34)'; ctx.beginPath(); ctx.arc(0, 0, 28, 0, Math.PI * 2); ctx.fill();
+            this._drawWarhorse(ctx, '#f6f8fc', '#e2eaf4', '#ffe478', lunge, bob, isW1, isW2);
+            ctx.strokeStyle = '#f2eee0'; ctx.lineWidth = 2.8; ctx.beginPath(); ctx.moveTo(-4, 7); ctx.lineTo(27, 7); ctx.stroke();
+            ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(28, 7, 5.4, 0, Math.PI * 2); ctx.fill();
+            this._drawTorso(ctx, '#ffffff', '#94a0b2', 10.0, 11.8, lunge * 0.3, bob * 0.3);
+            this._drawHelm(ctx, '#ffffff', '#aeb8c8', 7.6, lunge * 0.3, bob * 0.3, '#fff6cc');
           }
 
-          if (isRout && !isHorse) { ctx.fillStyle = 'rgba(246, 244, 238, 0.9)'; ctx.fillRect(-19, -4, 9, 8); }
+          if (isRout && !isHorse) { ctx.fillStyle = 'rgba(246, 244, 238, 0.92)'; ctx.fillRect(-20, -4, 9, 8); }
           ctx.restore();
         }
       }
     }
 
-    _drawCape(ctx, fill, trim, bob) { ctx.fillStyle = fill; ctx.beginPath(); ctx.moveTo(-4, -9); ctx.lineTo(-19, -7 + bob * 0.6); ctx.lineTo(-19, 7 + bob * 0.6); ctx.lineTo(-4, 9); ctx.closePath(); ctx.fill(); ctx.strokeStyle = trim; ctx.lineWidth = 1.2; ctx.stroke(); }
-    _drawSpear(ctx, tipX, shaftCol, bladeCol, lunge, bob, isStrike) { const t = tipX + (isStrike ? 4 : 0); ctx.strokeStyle = shaftCol; ctx.lineWidth = 2.3; ctx.beginPath(); ctx.moveTo(-14 + lunge * 0.4, 7 + bob * 0.3); ctx.lineTo(t - 6, 7 + bob * 0.3); ctx.stroke(); ctx.strokeStyle = bladeCol; ctx.lineWidth = 3.0; ctx.beginPath(); ctx.moveTo(t - 7, 7 + bob * 0.3); ctx.lineTo(t, 7 + bob * 0.3); ctx.stroke(); }
-    _drawSword(ctx, len, bladeCol, hiltCol, lunge, bob, isWind, isStrike) { if (isStrike) { ctx.strokeStyle = 'rgba(236, 248, 255, 0.85)'; ctx.lineWidth = 4.0; ctx.beginPath(); ctx.arc(6, 0, 19, -1.1, 1.0); ctx.stroke(); } ctx.save(); ctx.translate(4 + lunge * 0.4, 5 + bob * 0.3); ctx.rotate(isWind ? -1.1 : (isStrike ? 0.95 : 0.2)); ctx.strokeStyle = hiltCol; ctx.lineWidth = 3.2; ctx.beginPath(); ctx.moveTo(-3, 0); ctx.lineTo(3, 0); ctx.stroke(); ctx.strokeStyle = bladeCol; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(2, 0); ctx.lineTo(len, 0); ctx.stroke(); ctx.restore(); }
-    _drawRoundShield(ctx, x, y, r, fill, rim) { ctx.fillStyle = fill; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = rim; ctx.lineWidth = 1.8; ctx.stroke(); }
-    _drawTorso(ctx, fill, stroke, rx, ry, lunge, bob) { ctx.fillStyle = fill; ctx.beginPath(); ctx.ellipse(lunge * 0.35, bob * 0.45, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = stroke; ctx.lineWidth = 1.6; ctx.stroke(); }
-    _drawHelm(ctx, fill, stroke, r, lunge, bob, crestCol) { ctx.fillStyle = fill; ctx.beginPath(); ctx.arc(1.5 + lunge * 0.35, bob * 0.45, r, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = stroke; ctx.lineWidth = 1.3; ctx.stroke(); if (crestCol) { ctx.strokeStyle = crestCol; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(-3 + lunge * 0.35, bob * 0.45); ctx.lineTo(6 + lunge * 0.35, bob * 0.45); ctx.stroke(); } }
-    _drawUrukHelm(ctx, lunge, bob, whiteHand) { ctx.fillStyle = '#1f2126'; ctx.beginPath(); ctx.arc(1.5 + lunge * 0.35, bob * 0.45, 7.4, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#5c626b'; ctx.lineWidth = 1.2; ctx.stroke(); if (whiteHand) { ctx.fillStyle = '#eae8e2'; ctx.beginPath(); ctx.arc(4.2 + lunge * 0.35, bob * 0.45, 1.8, 0, Math.PI * 2); ctx.fill(); } }
+    _drawCape(ctx, fill, trim, bob) { ctx.fillStyle = fill; ctx.beginPath(); ctx.moveTo(-4, -9.5); ctx.lineTo(-20, -7.5 + bob * 0.6); ctx.lineTo(-20, 7.5 + bob * 0.6); ctx.lineTo(-4, 9.5); ctx.closePath(); ctx.fill(); ctx.strokeStyle = trim; ctx.lineWidth = 1.4; ctx.stroke(); }
+    _drawSpear(ctx, tipX, shaftCol, bladeCol, lunge, bob, isStrike) { const t = tipX + (isStrike ? 4 : 0); ctx.strokeStyle = shaftCol; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(-14 + lunge * 0.4, 7 + bob * 0.3); ctx.lineTo(t - 7, 7 + bob * 0.3); ctx.stroke(); ctx.strokeStyle = bladeCol; ctx.lineWidth = 3.2; ctx.beginPath(); ctx.moveTo(t - 8, 7 + bob * 0.3); ctx.lineTo(t, 7 + bob * 0.3); ctx.stroke(); }
+    _drawSword(ctx, len, bladeCol, hiltCol, lunge, bob, isWind, isStrike) { if (isStrike) { ctx.strokeStyle = 'rgba(236, 248, 255, 0.85)'; ctx.lineWidth = 4.2; ctx.beginPath(); ctx.arc(6, 0, 20, -1.1, 1.0); ctx.stroke(); } ctx.save(); ctx.translate(4 + lunge * 0.4, 5 + bob * 0.3); ctx.rotate(isWind ? -1.1 : (isStrike ? 0.95 : 0.2)); ctx.strokeStyle = hiltCol; ctx.lineWidth = 3.4; ctx.beginPath(); ctx.moveTo(-3, 0); ctx.lineTo(3, 0); ctx.stroke(); ctx.strokeStyle = bladeCol; ctx.lineWidth = 2.8; ctx.beginPath(); ctx.moveTo(2, 0); ctx.lineTo(len, 0); ctx.stroke(); ctx.restore(); }
+    _drawRoundShield(ctx, x, y, r, fill, rim) { ctx.fillStyle = fill; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = rim; ctx.lineWidth = 2.0; ctx.stroke(); ctx.fillStyle = rim; ctx.beginPath(); ctx.arc(x, y, 2.2, 0, Math.PI * 2); ctx.fill(); }
+    _drawTorso(ctx, fill, stroke, rx, ry, lunge, bob) { ctx.fillStyle = fill; ctx.beginPath(); ctx.ellipse(lunge * 0.35, bob * 0.45, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = stroke; ctx.lineWidth = 1.8; ctx.stroke(); }
+    _drawHelm(ctx, fill, stroke, r, lunge, bob, crestCol) { ctx.fillStyle = fill; ctx.beginPath(); ctx.arc(1.5 + lunge * 0.35, bob * 0.45, r, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = stroke; ctx.lineWidth = 1.4; ctx.stroke(); if (crestCol) { ctx.strokeStyle = crestCol; ctx.lineWidth = 2.0; ctx.beginPath(); ctx.moveTo(-3 + lunge * 0.35, bob * 0.45); ctx.lineTo(6.5 + lunge * 0.35, bob * 0.45); ctx.stroke(); } }
+    _drawUrukHelm(ctx, lunge, bob, whiteHand) { ctx.fillStyle = '#252932'; ctx.beginPath(); ctx.arc(1.5 + lunge * 0.35, bob * 0.45, 7.6, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#8b95a6'; ctx.lineWidth = 1.5; ctx.stroke(); if (whiteHand) { ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(4.2 + lunge * 0.35, bob * 0.45, 2.4, 0, Math.PI * 2); ctx.fill(); } }
     _drawWarhorse(ctx, coat, barding, trim, lunge, bob, isW1, isW2) {
-      const stride = isW1 ? 4.5 : (isW2 ? -4.5 : 0);
-      ctx.strokeStyle = coat; ctx.lineWidth = 3.2; ctx.lineCap = 'round';
+      const stride = isW1 ? 4.8 : (isW2 ? -4.8 : 0);
+      ctx.strokeStyle = coat; ctx.lineWidth = 3.4; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(10, -7); ctx.lineTo(16 + stride, -9); ctx.moveTo(10, 7); ctx.lineTo(16 - stride, 9); ctx.moveTo(-12, -7); ctx.lineTo(-18 - stride, -8); ctx.moveTo(-12, 7); ctx.lineTo(-18 + stride, 8); ctx.stroke();
-      ctx.fillStyle = coat; ctx.beginPath(); ctx.ellipse(lunge * 0.3, bob * 0.3, 21, 10.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#181410'; ctx.lineWidth = 1.4; ctx.stroke();
-      ctx.fillStyle = barding; ctx.fillRect(-10, -8.5, 16, 17); ctx.strokeStyle = trim; ctx.lineWidth = 1.2; ctx.strokeRect(-10, -8.5, 16, 17);
-      ctx.fillStyle = coat; ctx.beginPath(); ctx.ellipse(20 + lunge * 0.3, bob * 0.2, 6.2, 4.0, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = coat; ctx.beginPath(); ctx.ellipse(lunge * 0.3, bob * 0.3, 21.5, 10.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#181410'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = barding; ctx.fillRect(-10, -8.5, 16, 17); ctx.strokeStyle = trim; ctx.lineWidth = 1.4; ctx.strokeRect(-10, -8.5, 16, 17);
+      ctx.fillStyle = coat; ctx.beginPath(); ctx.ellipse(20.5 + lunge * 0.3, bob * 0.2, 6.4, 4.2, 0, 0, Math.PI * 2); ctx.fill();
     }
 
     _bakeCorpseAtlas() {
@@ -5742,17 +6022,16 @@ body {
       for (let row = 0; row < 2; row++) {
         for (let v = 0; v < 8; v++) {
           ctx.save(); ctx.translate(v * 64 + 32, row * 64 + 32);
-          ctx.fillStyle = 'rgba(10, 12, 14, 0.42)'; ctx.beginPath(); ctx.ellipse(1, 3, 17, 10, 0.15, 0, Math.PI * 2); ctx.fill();
-          if (row === 1) { ctx.fillStyle = 'rgba(92, 12, 12, 0.72)'; ctx.beginPath(); ctx.ellipse(-2, 1, 11, 5.5, 0.25, 0, Math.PI * 2); ctx.fill(); }
-          ctx.strokeStyle = '#524436'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(-22, -8 + (v % 3) * 5); ctx.lineTo(18, 9 - (v % 2) * 6); ctx.stroke();
-          ctx.fillStyle = '#e618e6'; ctx.beginPath(); ctx.ellipse(0, 0, 10.5, 6.6, (v - 3) * 0.14, 0, Math.PI * 2); ctx.fill();
-          ctx.strokeStyle = '#141618'; ctx.lineWidth = 1.4; ctx.stroke();
-          ctx.fillStyle = v % 2 === 0 ? '#6e747c' : '#2c3036'; ctx.beginPath(); ctx.arc(11, (v % 2 === 0 ? -1 : 2), 5.2, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(10, 12, 14, 0.34)'; ctx.beginPath(); ctx.ellipse(1, 2.5, 15, 9, 0.15, 0, Math.PI * 2); ctx.fill();
+          if (row === 1) { ctx.fillStyle = 'rgba(72, 14, 14, 0.56)'; ctx.beginPath(); ctx.ellipse(-2, 1, 9.5, 5, 0.25, 0, Math.PI * 2); ctx.fill(); }
+          ctx.strokeStyle = '#483e34'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(-18, -6 + (v % 3) * 4); ctx.lineTo(15, 7 - (v % 2) * 5); ctx.stroke();
+          ctx.fillStyle = '#e618e6'; ctx.beginPath(); ctx.ellipse(0, 0, 9.2, 5.8, (v - 3) * 0.14, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = v % 2 === 0 ? '#5c626a' : '#2a2e34'; ctx.beginPath(); ctx.arc(9.5, (v % 2 === 0 ? -1 : 1.5), 4.4, 0, Math.PI * 2); ctx.fill();
           ctx.restore();
         }
       }
-      this._buildTintedCorpseAtlas(this.corpseAtlasAtk, [44, 34, 32]);
-      this._buildTintedCorpseAtlas(this.corpseAtlasDef, [48, 86, 56]);
+      this._buildTintedCorpseAtlas(this.corpseAtlasAtk, [40, 34, 34]);
+      this._buildTintedCorpseAtlas(this.corpseAtlasDef, [44, 72, 52]);
     }
 
     _buildTintedCorpseAtlas(targetCanvas, facRgb) {
@@ -5761,72 +6040,155 @@ body {
       for (let i = 0; i < d.length; i += 4) {
         if (d[i + 3] < 20) continue;
         if (d[i] > 165 && d[i + 2] > 165 && d[i + 1] < 96) {
-          const boost = 0.75 + 0.35 * (d[i] / 255);
+          const boost = 0.72 + 0.30 * (d[i] / 255);
           d[i] = Math.min(255, Math.round(facRgb[0] * boost)); d[i + 1] = Math.min(255, Math.round(facRgb[1] * boost)); d[i + 2] = Math.min(255, Math.round(facRgb[2] * boost));
         }
       }
       tctx.putImageData(img, 0, 0);
     }
 
+    // ==================== 手繪級 900m×760m 聖盔谷電影要塞反照率圖 (零浴室磁磚！) ====================
     _bakeStaticCastleMap() {
       const ctx = this.bakedCanvas.getContext('2d'), s = this.bakeScale;
       ctx.save(); ctx.scale(s, s);
       let seed = 30190303;
       const rand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
 
-      const bg = ctx.createLinearGradient(0, 100, 0, MAP.WORLD_H);
-      bg.addColorStop(0, '#5a6064'); bg.addColorStop(0.45, '#5b6258'); bg.addColorStop(0.75, '#4f5546'); bg.addColorStop(1, '#44483c');
+      // 1. 高山濕潤頁岩、苔草與泥濘谷地底層（有機漸層，無死板色塊）
+      const bg = ctx.createLinearGradient(0, 95, 0, MAP.WORLD_H);
+      bg.addColorStop(0, '#495058');
+      bg.addColorStop(0.38, '#4a534c');
+      bg.addColorStop(0.72, '#434b3d');
+      bg.addColorStop(1, '#363b32');
       ctx.fillStyle = bg; ctx.fillRect(0, 0, MAP.WORLD_W, MAP.WORLD_H);
 
-      for (let i = 0; i < 620; i++) { ctx.fillStyle = rand() > 0.55 ? 'rgba(98, 104, 96, 0.24)' : 'rgba(34, 38, 34, 0.28)'; ctx.beginPath(); ctx.ellipse(rand() * MAP.WORLD_W, 100 + rand() * 660, 8 + rand() * 34, 5 + rand() * 20, rand() * Math.PI, 0, Math.PI * 2); ctx.fill(); }
-      for (let i = 0; i < 420; i++) { ctx.fillStyle = rand() > 0.5 ? 'rgba(136, 140, 142, 0.34)' : 'rgba(42, 44, 48, 0.35)'; ctx.fillRect(rand() * MAP.WORLD_W, 110 + rand() * 640, 1.8 + rand() * 4.5, 1.4 + rand() * 3.2); }
-
-      ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-      ctx.beginPath(); MAP.STREAM_PATH.forEach((p, idx) => idx === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]));
-      ctx.strokeStyle = '#3c4246'; ctx.lineWidth = 17; ctx.stroke();
-      ctx.strokeStyle = '#36566c'; ctx.lineWidth = 11.5; ctx.stroke();
-      ctx.strokeStyle = 'rgba(154, 198, 224, 0.42)'; ctx.lineWidth = 4.5; ctx.stroke();
-      ctx.restore();
-
-      this._drawNorthWhiteMountains(ctx, rand);
-      for (let i = 0; i < MAP.CLIFFS.length; i++) this._drawMountainCliff(ctx, MAP.CLIFFS[i], rand);
-      for (let i = 0; i < MAP.HILLS.length; i++) {
-        const h = MAP.HILLS[i];
-        for (let r = 3; r >= 1; r--) { const f = r / 3; ctx.beginPath(); ctx.ellipse(h.x, h.z, h.rx * f, h.rz * f, 0, 0, Math.PI * 2); ctx.fillStyle = `rgba(${104 + (3 - r) * 14}, ${108 + (3 - r) * 13}, ${104 + (3 - r) * 12}, 0.28)`; ctx.fill(); }
+      // 多層有機草坡、泥濘濕地、碎石斑塊與山谷水窪微光
+      for (let i = 0; i < 720; i++) {
+        const px = rand() * MAP.WORLD_W, pz = 98 + rand() * 662;
+        const pick = rand();
+        ctx.fillStyle = pick < 0.35 ? 'rgba(84, 96, 76, 0.22)'
+                      : (pick < 0.70 ? 'rgba(30, 34, 30, 0.26)' : 'rgba(104, 110, 116, 0.18)');
+        ctx.beginPath(); ctx.ellipse(px, pz, 10 + rand() * 38, 6 + rand() * 22, rand() * Math.PI, 0, Math.PI * 2); ctx.fill();
+      }
+      // 暴雨泥濘水窪與岩塊顆粒
+      for (let i = 0; i < 480; i++) {
+        const px = rand() * MAP.WORLD_W, pz = 115 + rand() * 635;
+        ctx.fillStyle = rand() < 0.22 ? 'rgba(72, 98, 122, 0.22)' : (rand() > 0.5 ? 'rgba(132, 138, 144, 0.28)' : 'rgba(26, 30, 34, 0.34)');
+        ctx.beginPath(); ctx.ellipse(px, pz, 1.8 + rand() * 5.2, 1.2 + rand() * 3.0, rand() * Math.PI, 0, Math.PI * 2); ctx.fill();
       }
 
-      const tierColors = [null, '#6e7274', '#7e8388', '#8d9298'];
+      // 2. 溪谷溪流 (Deeping Stream) — 帶泥石河岸、深藍流水與泛白水紋
+      ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath(); MAP.STREAM_PATH.forEach((p, idx) => idx === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]));
+      ctx.strokeStyle = 'rgba(28, 34, 38, 0.65)'; ctx.lineWidth = 22; ctx.stroke();
+      ctx.strokeStyle = '#254258'; ctx.lineWidth = 13.5; ctx.stroke();
+      ctx.strokeStyle = '#3c6886'; ctx.lineWidth = 8.0; ctx.stroke();
+      ctx.strokeStyle = 'rgba(182, 218, 240, 0.40)'; ctx.lineWidth = 2.6; ctx.setLineDash([7, 9]); ctx.stroke();
+      ctx.setLineDash([]); ctx.restore();
+
+      // 3. 白山北側絕壁與東西懸崖（深層花崗岩層裂紋＋山脊陰影＋雪線微光）
+      this._drawNorthWhiteMountains(ctx, rand);
+      for (let i = 0; i < MAP.CLIFFS.length; i++) this._drawMountainCliff(ctx, MAP.CLIFFS[i], rand);
+
+      // 4. 外谷地亂石高岡等高肌理
+      for (let i = 0; i < MAP.HILLS.length; i++) {
+        const h = MAP.HILLS[i];
+        for (let r = 4; r >= 1; r--) {
+          const f = r / 4;
+          ctx.beginPath(); ctx.ellipse(h.x, h.z, h.rx * f, h.rz * f, -0.1, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${78 + (4 - r) * 12}, ${84 + (4 - r) * 11}, ${80 + (4 - r) * 10}, 0.24)`; ctx.fill();
+        }
+      }
+
+      // 5. 三層要塞石造廣場（徹底廢除等距磁磚直線！改用手繪風化青灰花崗岩不規則鋪面＋牆腳環境遮蔽陰影）
+      const tierBase = [null, '#53595f', '#60676f', '#6d747d'];
       for (let t = 1; t < MAP.TIERS.length; t++) {
         const poly = MAP.TIERS[t].poly;
-        ctx.save(); ctx.translate(6, 11); ctx.beginPath(); poly.forEach((p, idx) => idx === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1])); ctx.closePath(); ctx.fillStyle = 'rgba(10, 12, 16, 0.52)'; ctx.fill(); ctx.restore();
-        ctx.save(); ctx.beginPath(); poly.forEach((p, idx) => idx === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1])); ctx.closePath(); ctx.fillStyle = tierColors[t]; ctx.fill(); ctx.clip();
-        ctx.strokeStyle = 'rgba(34, 38, 44, 0.26)'; ctx.lineWidth = 0.7;
-        for (let gx = 100; gx < 680; gx += 12) { ctx.beginPath(); ctx.moveTo(gx, 110); ctx.lineTo(gx, 495); ctx.stroke(); }
-        for (let gz = 110; gz < 495; gz += 10) { ctx.beginPath(); ctx.moveTo(100, gz); ctx.lineTo(680, gz); ctx.stroke(); }
+        // 立體落地深影
+        ctx.save(); ctx.translate(7, 12);
+        ctx.beginPath(); poly.forEach((p, idx) => idx === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1])); ctx.closePath();
+        ctx.fillStyle = 'rgba(6, 8, 12, 0.58)'; ctx.fill(); ctx.restore();
+
+        // 廣場花崗岩鋪面
+        ctx.save();
+        ctx.beginPath(); poly.forEach((p, idx) => idx === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1])); ctx.closePath();
+        ctx.fillStyle = tierBase[t]; ctx.fill(); ctx.clip();
+
+        // 內緣牆腳環境光遮蔽 (Inner Wall AO)
+        ctx.strokeStyle = 'rgba(18, 22, 28, 0.42)'; ctx.lineWidth = 18; ctx.stroke();
+        // 有機風化不規則石板拼塊＋濕泥青苔斑紋（完全取代浴室磁磚格線！）
+        for (let k = 0; k < 340; k++) {
+          const rx = 82 + rand() * 615, rz = 114 + rand() * 372;
+          const rw = 5 + rand() * 14, rh = 4 + rand() * 10;
+          ctx.fillStyle = rand() < 0.48 ? 'rgba(148, 156, 166, 0.11)' : (rand() < 0.78 ? 'rgba(22, 26, 32, 0.14)' : 'rgba(66, 84, 66, 0.14)');
+          ctx.fillRect(rx, rz, rw, rh);
+        }
         ctx.restore();
-        const tws = MAP.WALLS.filter(w => w.tier === t);
+
+        // 繪製本層非排水道牆段（isCulvert 牆段改於覆蓋層動態繪製，爆破後真正斷裂不留白線！）
+        const tws = MAP.WALLS.filter(w => w.tier === t && !w.isCulvert);
         for (let i = 0; i < tws.length; i++) this._drawFortressWall(ctx, tws[i], rand);
       }
 
-      this._drawCauseway(ctx); this._drawCulvertArch(ctx);
+      // 6. 號角堡內部石階通道（串聯外庭 → 內城銅門 → 國王大廳）
+      this._drawCourtyardRoadsAndStairs(ctx);
+
+      // 7. 標誌性弧形石砌長堤 (Causeway) — 含石橋拱墩陰影、雙側厚石欄與磨損石階
+      this._drawCauseway(ctx);
+
+      // 8. 融入城牆之石造射擊露台
       for (let i = 0; i < MAP.RAMPS.length; i++) this._drawStoneRamp(ctx, MAP.RAMPS[i]);
+
+      // 9. 立體 2.5D 石造大廳、軍械庫、馬廄（斜屋頂瓦片＋暖窗微光）、6 座巨石箭塔與聖盔號角塔
       for (let i = 0; i < MAP.BUILDINGS.length; i++) this._drawStoneBuilding(ctx, MAP.BUILDINGS[i]);
       for (let i = 0; i < MAP.TOWERS_DEF.length; i++) this._drawFortressTower(ctx, MAP.TOWERS_DEF[i]);
       this._drawGlitteringCavesPortal(ctx);
-      this._drawRohanWallBanner(ctx, 496, 297); this._drawRohanWallBanner(ctx, 542, 424);
 
-      ctx.font = 'bold 9px "Noto Serif TC", serif'; ctx.textAlign = 'center';
-      for (let t = 1; t < MAP.TIERS.length; t++) if (MAP.TIERS[t].labelPos) { ctx.fillStyle = 'rgba(220, 226, 232, 0.65)'; ctx.fillText(`${MAP.TIERS[t].name} (+${MAP.TIERS[t].elevation}m)`, MAP.TIERS[t].labelPos[0], MAP.TIERS[t].labelPos[1]); }
+      // 10. 號角堡外牆懸掛洛汗綠底金邊白馬長旗
+      this._drawRohanWallBanner(ctx, 576, 295);
+      this._drawRohanWallBanner(ctx, 588, 427);
+      this._drawRohanWallBanner(ctx, 496, 224);
+
+      // 11. 低調優雅的石刻地名浮水印（絕不與城門血條重疊）
+      ctx.font = 'bold 8.5px "Noto Serif TC", serif'; ctx.textAlign = 'center';
+      for (let t = 1; t < MAP.TIERS.length; t++) {
+        if (MAP.TIERS[t].labelPos) {
+          ctx.fillStyle = 'rgba(204, 214, 226, 0.45)';
+          ctx.fillText(MAP.TIERS[t].name, MAP.TIERS[t].labelPos[0], MAP.TIERS[t].labelPos[1]);
+        }
+      }
+      ctx.restore();
+    }
+
+    _drawCourtyardRoadsAndStairs(ctx) {
+      ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      // 外庭至內城石板大道
+      ctx.beginPath();
+      ctx.moveTo(588, 424); ctx.lineTo(576, 356); ctx.lineTo(576, 294); ctx.lineTo(576, 212);
+      ctx.strokeStyle = 'rgba(32, 36, 42, 0.45)'; ctx.lineWidth = 22; ctx.stroke();
+      ctx.strokeStyle = '#737b84'; ctx.lineWidth = 16; ctx.stroke();
+      // 內城大廳石階橫紋
+      ctx.strokeStyle = 'rgba(28, 32, 38, 0.45)'; ctx.lineWidth = 1.2;
+      for (let z = 250; z <= 284; z += 4.5) { ctx.beginPath(); ctx.moveTo(564, z); ctx.lineTo(588, z); ctx.stroke(); }
       ctx.restore();
     }
 
     _drawNorthWhiteMountains(ctx, rand) {
       ctx.save(); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(MAP.WORLD_W, 0);
-      for (let x = MAP.WORLD_W; x >= 0; x -= 16) ctx.lineTo(x, MAP.getNorthCliffZ(x) + 12);
+      for (let x = MAP.WORLD_W; x >= 0; x -= 14) ctx.lineTo(x, MAP.getNorthCliffZ(x) + 14);
       ctx.closePath();
-      const g = ctx.createLinearGradient(0, 0, 0, 145); g.addColorStop(0, '#2e3338'); g.addColorStop(0.55, '#4f555c'); g.addColorStop(1, '#686e74');
+      const g = ctx.createLinearGradient(0, 0, 0, 138);
+      g.addColorStop(0, '#22272d'); g.addColorStop(0.55, '#3c434c'); g.addColorStop(1, '#58606a');
       ctx.fillStyle = g; ctx.fill(); ctx.clip();
-      for (let x = 8; x < MAP.WORLD_W; x += 14) { ctx.strokeStyle = 'rgba(18, 22, 26, 0.56)'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + (rand() - 0.5) * 18, MAP.getNorthCliffZ(x) + 8); ctx.stroke(); }
+      for (let x = 6; x < MAP.WORLD_W; x += 12) {
+        const y0 = MAP.getNorthCliffZ(x);
+        ctx.strokeStyle = 'rgba(12, 16, 22, 0.62)'; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + (rand() - 0.5) * 20, y0 + 10); ctx.stroke();
+        if (rand() < 0.42) {
+          ctx.strokeStyle = 'rgba(176, 190, 206, 0.24)'; ctx.lineWidth = 2.0;
+          ctx.beginPath(); ctx.moveTo(x + 3, 4); ctx.lineTo(x + 11, 28 + rand() * 34); ctx.stroke();
+        }
+      }
       ctx.restore();
     }
 
@@ -5834,84 +6196,181 @@ body {
       const poly = cl.poly;
       ctx.save(); ctx.beginPath(); poly.forEach((p, idx) => idx === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1])); ctx.closePath();
       if (cl.unlockable) {
-        const sg = ctx.createLinearGradient(716, 440, 900, 440); sg.addColorStop(0, '#5a6058'); sg.addColorStop(0.5, '#787b74'); sg.addColorStop(1, '#989a90');
-        ctx.fillStyle = sg; ctx.fill(); ctx.clip(); ctx.strokeStyle = 'rgba(34, 38, 36, 0.36)'; ctx.lineWidth = 1.4;
-        for (let z = 280; z < 640; z += 10) { ctx.beginPath(); ctx.moveTo(710, z + 35); ctx.lineTo(905, z - 28); ctx.stroke(); }
+        // 東側黎明陡坡：層次分明的斜向碎石山脊（電影騎兵衝鋒經典坡道！）
+        const sg = ctx.createLinearGradient(724, 440, 900, 440);
+        sg.addColorStop(0, '#464d47'); sg.addColorStop(0.45, '#5e645e'); sg.addColorStop(1, '#7c817a');
+        ctx.fillStyle = sg; ctx.fill(); ctx.clip();
+        for (let z = 250; z < 650; z += 9) {
+          ctx.strokeStyle = z % 18 === 0 ? 'rgba(22, 26, 26, 0.44)' : 'rgba(176, 182, 174, 0.16)';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(720, z + 38); ctx.lineTo(905, z - 30); ctx.stroke();
+        }
       } else {
-        const cg = ctx.createLinearGradient(0, 100, 0, 680); cg.addColorStop(0, '#3e444b'); cg.addColorStop(1, '#585e64');
-        ctx.fillStyle = cg; ctx.fill(); ctx.clip(); ctx.strokeStyle = 'rgba(18, 22, 26, 0.54)'; ctx.lineWidth = 1.5;
-        for (let z = 100; z < 690; z += 12) { ctx.beginPath(); ctx.moveTo(0, z); ctx.lineTo(900, z + (rand() - 0.5) * 18); ctx.stroke(); }
+        const cg = ctx.createLinearGradient(0, 90, 0, 690);
+        cg.addColorStop(0, '#323840'); cg.addColorStop(1, '#4a515a');
+        ctx.fillStyle = cg; ctx.fill(); ctx.clip();
+        for (let z = 95; z < 700; z += 10) {
+          ctx.strokeStyle = 'rgba(14, 18, 22, 0.56)'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(0, z); ctx.lineTo(900, z + (rand() - 0.5) * 18); ctx.stroke();
+        }
       }
       ctx.restore();
     }
 
-    _drawFortressWall(ctx, w) {
-      const slopeLen = w.isNorthCliff ? 6.0 : (w.isDeepingWall ? 13.5 : 11.5);
-      const ox = w.nx * slopeLen, oz = w.nz * slopeLen + (w.isNorthCliff ? 0 : 3.2);
+    _drawFortressWall(ctx, w, rand) {
+      const rfn = rand || (() => 0.5);
+      const slopeLen = w.isNorthCliff ? 6.5 : (w.isDeepingWall ? 16.5 : 13.0);
+      const ox = w.nx * slopeLen, oz = w.nz * slopeLen + (w.isNorthCliff ? 0 : 3.5);
       const bx1 = w.x1 + ox, bz1 = w.z1 + oz, bx2 = w.x2 + ox, bz2 = w.z2 + oz;
-      ctx.save(); ctx.beginPath(); ctx.moveTo(bx1, bz1); ctx.lineTo(bx2, bz2); ctx.lineTo(bx2 + w.nx * 5, bz2 + w.nz * 5 + 4.2); ctx.lineTo(bx1 + w.nx * 5, bz1 + w.nz * 5 + 4.2); ctx.closePath(); ctx.fillStyle = 'rgba(8, 10, 14, 0.52)'; ctx.fill();
+
+      // 牆體外坡深色投影
+      ctx.save();
+      ctx.beginPath(); ctx.moveTo(bx1, bz1); ctx.lineTo(bx2, bz2);
+      ctx.lineTo(bx2 + w.nx * 6, bz2 + w.nz * 6 + 5.0); ctx.lineTo(bx1 + w.nx * 6, bz1 + w.nz * 6 + 5.0); ctx.closePath();
+      ctx.fillStyle = 'rgba(6, 8, 12, 0.56)'; ctx.fill();
+
+      // 巨石砌築城牆斜立面
       ctx.beginPath(); ctx.moveTo(w.x1, w.z1); ctx.lineTo(w.x2, w.z2); ctx.lineTo(bx2, bz2); ctx.lineTo(bx1, bz1); ctx.closePath();
-      const wg = ctx.createLinearGradient(w.x1, w.z1, bx1, bz1); wg.addColorStop(0, '#9ba2ab'); wg.addColorStop(0.55, '#6e757f'); wg.addColorStop(1, '#444a52');
+      const wg = ctx.createLinearGradient(w.x1, w.z1, bx1, bz1);
+      wg.addColorStop(0, '#8d95a0'); wg.addColorStop(0.55, '#626974'); wg.addColorStop(1, '#393e46');
       ctx.fillStyle = wg; ctx.fill(); ctx.clip();
-      const arches = Math.max(2, Math.floor(w.len / 14));
-      for (let a = 0; a < arches; a++) { const fm = (a + 0.5) / arches; ctx.fillStyle = 'rgba(26, 30, 36, 0.42)'; ctx.beginPath(); ctx.ellipse(w.x1 + (w.x2 - w.x1) * fm + ox * 0.65, w.z1 + (w.z2 - w.z1) * fm + oz * 0.65, 4.2, 5.2, w.facingAngle, 0, Math.PI * 2); ctx.fill(); }
+
+      // 哥德尖拱扶壁立體凹龕（電影溪谷牆經典構造！）
+      const arches = Math.max(2, Math.floor(w.len / 13));
+      for (let a = 0; a < arches; a++) {
+        const fm = (a + 0.5) / arches;
+        const ax = w.x1 + (w.x2 - w.x1) * fm + ox * 0.62, az = w.z1 + (w.z2 - w.z1) * fm + oz * 0.62;
+        ctx.fillStyle = 'rgba(18, 22, 28, 0.48)';
+        ctx.beginPath(); ctx.ellipse(ax, az, 3.8, 5.8, w.facingAngle, 0, Math.PI * 2); ctx.fill();
+      }
+      // 石塊水平砌縫與垂直石縫
+      ctx.strokeStyle = 'rgba(22, 26, 32, 0.42)'; ctx.lineWidth = 0.7;
+      for (let r = 1; r <= 2; r++) {
+        const rf = r / 3;
+        ctx.beginPath(); ctx.moveTo(w.x1 + ox * rf, w.z1 + oz * rf); ctx.lineTo(w.x2 + ox * rf, w.z2 + oz * rf); ctx.stroke();
+      }
+      const cols = Math.max(4, Math.floor(w.len / 6));
+      for (let c = 1; c < cols; c++) {
+        const f = c / cols;
+        ctx.beginPath(); ctx.moveTo(w.x1 + (w.x2 - w.x1) * f, w.z1 + (w.z2 - w.z1) * f); ctx.lineTo(bx1 + (bx2 - bx1) * f, bz1 + (bz2 - bz1) * f); ctx.stroke();
+      }
       ctx.restore();
-      ctx.save(); ctx.strokeStyle = '#aeb5be'; ctx.lineWidth = 5.4; ctx.beginPath(); ctx.moveTo(w.x1 - w.nx * 2.2, w.z1 - w.nz * 2.2); ctx.lineTo(w.x2 - w.nx * 2.2, w.z2 - w.nz * 2.2); ctx.stroke();
-      ctx.strokeStyle = '#d4dae2'; ctx.lineWidth = 2.6; ctx.setLineDash([4.5, 3.5]); ctx.beginPath(); ctx.moveTo(w.x1, w.z1); ctx.lineTo(w.x2, w.z2); ctx.stroke(); ctx.setLineDash([]); ctx.restore();
+
+      // 寬闊城頭石道 (Wall-Walk) ＋ 清晰鋸齒垛口 (Crenellations)
+      ctx.save();
+      ctx.strokeStyle = '#7f8792'; ctx.lineWidth = w.isDeepingWall ? 7.6 : 6.2;
+      ctx.beginPath(); ctx.moveTo(w.x1 - w.nx * 3.0, w.z1 - w.nz * 3.0); ctx.lineTo(w.x2 - w.nx * 3.0, w.z2 - w.nz * 3.0); ctx.stroke();
+      ctx.strokeStyle = '#424852'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(w.x1 - w.nx * 6.4, w.z1 - w.nz * 6.4); ctx.lineTo(w.x2 - w.nx * 6.4, w.z2 - w.nz * 6.4); ctx.stroke();
+      ctx.strokeStyle = '#bcc4cf'; ctx.lineWidth = 2.8; ctx.setLineDash([4.5, 3.2]);
+      ctx.beginPath(); ctx.moveTo(w.x1, w.z1); ctx.lineTo(w.x2, w.z2); ctx.stroke();
+      ctx.setLineDash([]); ctx.restore();
     }
 
     _drawCauseway(ctx) {
       const poly = MAP.CAUSEWAY.poly;
-      ctx.save(); ctx.translate(4, 9); ctx.beginPath(); poly.forEach((p, idx) => idx === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1])); ctx.closePath(); ctx.fillStyle = 'rgba(8, 10, 14, 0.56)'; ctx.fill(); ctx.restore();
-      ctx.save(); ctx.beginPath(); poly.forEach((p, idx) => idx === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1])); ctx.closePath();
-      const cg = ctx.createLinearGradient(660, 574, 542, 424); cg.addColorStop(0, '#6e7378'); cg.addColorStop(1, '#9ca4ae');
-      ctx.fillStyle = cg; ctx.fill(); ctx.strokeStyle = '#d0d6de'; ctx.lineWidth = 2.4; ctx.stroke(); ctx.restore();
-    }
+      // 長堤懸空峭壁投影與石橋拱墩
+      ctx.save(); ctx.translate(5, 11);
+      ctx.beginPath(); poly.forEach((p, idx) => idx === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1])); ctx.closePath();
+      ctx.fillStyle = 'rgba(6, 8, 12, 0.62)'; ctx.fill(); ctx.restore();
 
-    _drawCulvertArch(ctx) {
-      const c = MAP.CULVERT; ctx.save(); ctx.translate(c.x, c.z);
-      ctx.fillStyle = '#181c20'; ctx.beginPath(); ctx.ellipse(0, 6, 11, 7, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = '#6c747e'; ctx.lineWidth = 1.6; for (let gx = -7; gx <= 7; gx += 3.5) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, 11); ctx.stroke(); }
-      ctx.strokeStyle = '#d4a652'; ctx.lineWidth = 1.2; ctx.strokeRect(-11, -1, 22, 13); ctx.restore();
+      ctx.save();
+      ctx.beginPath(); poly.forEach((p, idx) => idx === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1])); ctx.closePath();
+      const cg = ctx.createLinearGradient(704, 588, 588, 426);
+      cg.addColorStop(0, '#5a6068'); cg.addColorStop(1, '#8c949f');
+      ctx.fillStyle = cg; ctx.fill();
+      // 雙側厚重石護欄
+      ctx.strokeStyle = '#c4ccd6'; ctx.lineWidth = 2.6; ctx.stroke();
+      // 路面磨損石磚紋
+      ctx.beginPath(); MAP.CAUSEWAY.path.forEach((p, idx) => idx === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]));
+      ctx.strokeStyle = 'rgba(26, 30, 36, 0.36)'; ctx.lineWidth = 15; ctx.setLineDash([2.5, 5.5]); ctx.stroke();
+      ctx.setLineDash([]); ctx.restore();
     }
 
     _drawStoneRamp(ctx, r) {
       ctx.save(); const x0 = r.x - r.w * 0.5, z0 = r.z - r.h * 0.5;
-      ctx.fillStyle = 'rgba(10, 12, 16, 0.42)'; ctx.fillRect(x0 + 3, z0 + 4, r.w, r.h);
-      ctx.fillStyle = '#8b929c'; ctx.fillRect(x0, z0, r.w, r.h); ctx.strokeStyle = '#d4dce4'; ctx.lineWidth = 1.4; ctx.strokeRect(x0, z0, r.w, r.h); ctx.restore();
+      ctx.fillStyle = 'rgba(8, 10, 14, 0.42)'; ctx.fillRect(x0 + 3, z0 + 4, r.w, r.h);
+      ctx.fillStyle = '#6f7782'; ctx.fillRect(x0, z0, r.w, r.h);
+      ctx.strokeStyle = '#a8b1bc'; ctx.lineWidth = 1.4; ctx.strokeRect(x0, z0, r.w, r.h);
+      ctx.restore();
     }
 
+    // 2.5D 立體人字瓦頂石造殿宇＋暖橘箭窗微光（徹底告別灰黑色火柴盒！）
     _drawStoneBuilding(ctx, b) {
-      ctx.save(); ctx.translate(b.x, b.z); const hw = b.w * 0.5, hh = b.h * 0.5;
-      ctx.fillStyle = 'rgba(8, 10, 14, 0.48)'; ctx.fillRect(-hw + 4, -hh + 6, b.w, b.h);
-      ctx.fillStyle = b.style === 'great_hall' ? '#6d747e' : '#5e646c'; ctx.fillRect(-hw, -hh, b.w, b.h);
-      ctx.strokeStyle = b.style === 'great_hall' ? '#e2c472' : '#aab2bc'; ctx.lineWidth = b.style === 'great_hall' ? 2.2 : 1.3;
-      ctx.beginPath(); ctx.moveTo(-hw + 3, 0); ctx.lineTo(hw - 3, 0); ctx.stroke();
-      ctx.strokeStyle = '#20242a'; ctx.lineWidth = 1.2; ctx.strokeRect(-hw - 1, -hh, b.w + 2, b.h); ctx.restore();
+      ctx.save(); ctx.translate(b.x, b.z);
+      const hw = b.w * 0.5, hh = b.h * 0.5;
+      const isGreat = b.style === 'great_hall', isTimber = b.style === 'timber_hall';
+      // 深色立體落地投影
+      ctx.fillStyle = 'rgba(6, 8, 12, 0.58)'; ctx.fillRect(-hw + 5, -hh + 8, b.w + 2, b.h + 2);
+      // 建築石牆基座（南側立面）
+      ctx.fillStyle = '#4e555e'; ctx.fillRect(-hw, hh - 3, b.w, 6);
+      // 北側暗坡屋頂
+      const gTop = ctx.createLinearGradient(0, -hh, 0, 0);
+      gTop.addColorStop(0, isTimber ? '#382a1e' : '#323a44');
+      gTop.addColorStop(1, isTimber ? '#5c4632' : '#586474');
+      ctx.fillStyle = gTop; ctx.fillRect(-hw - 1.5, -hh, b.w + 3, hh);
+      // 南側亮坡屋頂
+      const gBot = ctx.createLinearGradient(0, 0, 0, hh);
+      gBot.addColorStop(0, isTimber ? '#6b523a' : '#687484');
+      gBot.addColorStop(1, isTimber ? '#423224' : '#3c4450');
+      ctx.fillStyle = gBot; ctx.fillRect(-hw - 1.5, 0, b.w + 3, hh);
+      // 屋瓦瓦楞細節線
+      ctx.strokeStyle = 'rgba(14, 18, 24, 0.38)'; ctx.lineWidth = 0.8;
+      for (let rx = -hw + 4; rx < hw; rx += 4.2) { ctx.beginPath(); ctx.moveTo(rx, -hh); ctx.lineTo(rx, hh); ctx.stroke(); }
+      // 屋脊梁線＋國王大廳金銅飾脊
+      ctx.strokeStyle = isGreat ? '#e2c064' : '#aeb8c4'; ctx.lineWidth = isGreat ? 2.6 : 1.6;
+      ctx.beginPath(); ctx.moveTo(-hw + 2, 0); ctx.lineTo(hw - 2, 0); ctx.stroke();
+      ctx.strokeStyle = '#181c22'; ctx.lineWidth = 1.2; ctx.strokeRect(-hw - 1.5, -hh, b.w + 3, b.h);
+      // 南牆暖橘微光箭窗（瞬間注入城堡生命力！）
+      ctx.fillStyle = '#f5a638';
+      const wins = isGreat ? 5 : 3;
+      for (let i = 0; i < wins; i++) {
+        const wx = -hw + (b.w / (wins + 1)) * (i + 1);
+        ctx.fillRect(wx - 1.5, hh - 1.2, 3.0, 2.6);
+      }
+      ctx.restore();
     }
 
     _drawFortressTower(ctx, tw) {
-      ctx.save(); ctx.translate(tw.x, tw.z); const r = tw.radius, shLen = tw.isHornTower ? 36 : 14;
-      ctx.fillStyle = 'rgba(6, 8, 12, 0.54)'; ctx.beginPath(); ctx.ellipse(shLen * 0.45, shLen * 0.55, r * 1.15, r * 1.15, 0, 0, Math.PI * 2); ctx.fill();
-      const tg = ctx.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.15, 0, 0, r);
-      tg.addColorStop(0, tw.isHornTower ? '#c2c8d2' : '#aeb6c0'); tg.addColorStop(0.7, '#6f7782'); tg.addColorStop(1, '#3e444d');
+      ctx.save(); ctx.translate(tw.x, tw.z);
+      const r = tw.radius, shLen = tw.isHornTower ? 44 : 15;
+      // 長投影呈現真實塔高
+      ctx.fillStyle = 'rgba(5, 7, 11, 0.60)';
+      ctx.beginPath(); ctx.ellipse(shLen * 0.42, shLen * 0.56, r * 1.12, r * 1.12, 0, 0, Math.PI * 2); ctx.fill();
+      // 圓塔立體明暗漸層
+      const tg = ctx.createRadialGradient(-r * 0.32, -r * 0.32, r * 0.14, 0, 0, r);
+      tg.addColorStop(0, tw.isHornTower ? '#a8b2be' : '#96a0ac');
+      tg.addColorStop(0.68, '#5f6772');
+      tg.addColorStop(1, '#313740');
       ctx.fillStyle = tg; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = '#e0e6ee'; ctx.lineWidth = 2.4; ctx.setLineDash([4.5, 3.5]); ctx.beginPath(); ctx.arc(0, 0, r - 2.2, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
-      if (tw.isHornTower) { ctx.fillStyle = '#d9b452'; ctx.beginPath(); ctx.arc(0, 0, 7.5, 0, Math.PI * 2); ctx.fill(); }
+      ctx.strokeStyle = '#1e232a'; ctx.lineWidth = 1.6; ctx.stroke();
+      // 塔頂鋸齒垛口
+      ctx.strokeStyle = '#c8d2de'; ctx.lineWidth = 2.6; ctx.setLineDash([4.5, 3.4]);
+      ctx.beginPath(); ctx.arc(0, 0, r - 2.4, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+      if (tw.isHornTower) {
+        // 聖盔大錘號角塔內環＋金銅號角基座＋烽火盆
+        ctx.strokeStyle = '#8b95a2'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(0, 0, r * 0.56, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = '#d4a640'; ctx.beginPath(); ctx.arc(0, 0, 6.5, 0, Math.PI * 2); ctx.fill();
+      }
       ctx.restore();
     }
 
     _drawGlitteringCavesPortal(ctx) {
       const gc = MAP.GLITTERING_CAVES; ctx.save(); ctx.translate(gc.x, gc.z - 22);
-      ctx.fillStyle = '#12161c'; ctx.beginPath(); ctx.arc(0, 0, 14, Math.PI, 0); ctx.lineTo(14, 10); ctx.lineTo(-14, 10); ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = '#80b8d8'; ctx.lineWidth = 1.8; ctx.stroke();
-      ctx.fillStyle = 'rgba(136, 214, 255, 0.35)'; ctx.beginPath(); ctx.arc(0, 2, 7, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      // 鑿入白山岩壁的拱形洞口＋花崗岩拱石
+      ctx.fillStyle = '#383e46'; ctx.beginPath(); ctx.arc(0, 0, 17, Math.PI, 0); ctx.lineTo(17, 11); ctx.lineTo(-17, 11); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#0d1218'; ctx.beginPath(); ctx.arc(0, 1, 12.5, Math.PI, 0); ctx.lineTo(12.5, 11); ctx.lineTo(-12.5, 11); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#6da6c8'; ctx.lineWidth = 1.4; ctx.stroke();
+      ctx.fillStyle = 'rgba(116, 198, 240, 0.28)'; ctx.beginPath(); ctx.arc(0, 4, 6.5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
     }
 
     _drawRohanWallBanner(ctx, x, z) {
       ctx.save(); ctx.translate(x, z);
-      ctx.fillStyle = '#1e5a32'; ctx.fillRect(-5.5, 0, 11, 16); ctx.strokeStyle = '#e8c454'; ctx.lineWidth = 1.2; ctx.strokeRect(-5.5, 0, 11, 16);
-      ctx.fillStyle = '#f5f2e8'; ctx.beginPath(); ctx.arc(0, 7.5, 3.0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      ctx.fillStyle = '#1e6e3a'; ctx.fillRect(-5.5, 0, 11, 16);
+      ctx.strokeStyle = '#f2cf62'; ctx.lineWidth = 1.3; ctx.strokeRect(-5.5, 0, 11, 16);
+      ctx.fillStyle = '#f8f5ea'; ctx.beginPath(); ctx.arc(0, 7.5, 3.0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
     }
 
     ingestEvents(events) {
@@ -5920,29 +6379,45 @@ body {
         const e = events[i];
         if (e.type === 'CULVERT_BLAST') {
           this.stampCulvertBreach(e.x, e.z);
-          for (let k = 0; k < 90 && this.particles.length < this.maxParticles; k++) {
-            const a = Math.random() * Math.PI * 2, sp = 16 + Math.random() * 68, isFire = k % 3 !== 0;
-            this.particles.push({ x: e.x, z: e.z, vx: Math.cos(a) * sp, vz: Math.sin(a) * sp - 12, life: 0.9 + Math.random() * 1.4, maxLife: 2.3, len: isFire ? (7 + Math.random() * 9) : (4 + Math.random() * 5), w: isFire ? (7 + Math.random() * 9) : (4 + Math.random() * 5), r: isFire ? 1.0 : 0.25, g: isFire ? (0.45 + Math.random() * 0.4) : 0.24, b: isFire ? 0.10 : 0.22, a: 0.95 });
+          for (let k = 0; k < 110 && this.particles.length < this.maxParticles; k++) {
+            const a = Math.random() * Math.PI * 2, sp = 18 + Math.random() * 82, pick = k % 4;
+            this.particles.push({
+              x: e.x, z: e.z, vx: Math.cos(a) * sp, vz: Math.sin(a) * sp - 14,
+              life: 0.9 + Math.random() * 1.5, maxLife: 2.4,
+              len: pick < 2 ? (6 + Math.random() * 8) : (3.5 + Math.random() * 4.5),
+              w: pick < 2 ? (6 + Math.random() * 8) : (3.5 + Math.random() * 4.5),
+              r: pick < 2 ? 1.0 : (pick === 2 ? 0.45 : 0.18),
+              g: pick < 2 ? (0.42 + Math.random() * 0.35) : (pick === 2 ? 0.46 : 0.18),
+              b: pick < 2 ? 0.08 : (pick === 2 ? 0.50 : 0.20), a: 0.94
+            });
           }
-        } else if (e.type === 'THUNDER') { this.lightningFlash = 1.0; }
-        else if (e.type === 'SOLDIER_DIE') {
+        } else if (e.type === 'THUNDER') { this.lightningFlash = 0.85; }
+        else if (e.type === 'RAM_HIT') {
+          this.shakeMag = Math.max(this.shakeMag, 4.5);
+          this.shockwaves.push({ x: e.x, z: e.z, r: 4, maxR: 28, life: 0.38, maxLife: 0.38, color: '#e8c474' });
+          for (let k = 0; k < 12 && this.particles.length < this.maxParticles; k++) {
+            const a = Math.random() * Math.PI * 2, sp = 8 + Math.random() * 18;
+            this.particles.push({ x: e.x, z: e.z, vx: Math.cos(a) * sp, vz: Math.sin(a) * sp - 4, life: 0.55, maxLife: 0.55, len: 3.4, w: 2.4, r: 0.62, g: 0.48, b: 0.32, a: 0.85 });
+          }
+        } else if (e.type === 'SOLDIER_DIE') {
           this.activeCorpses.push({ x: e.x, z: e.z, angle: e.angle || 0, faction: e.faction || 0, variant: (e.variant || 0) & 7, row: this.bloodEnabled ? 1 : 0, mound: false });
           if (this.activeCorpses.length > this.corpseCap) this.compactOldestCorpses(0.20);
-          if (this.bloodEnabled) { dctx.save(); dctx.translate(e.x * s, e.z * s); dctx.fillStyle = e.faction === 0 ? 'rgba(32, 16, 14, 0.44)' : 'rgba(92, 12, 12, 0.42)'; dctx.beginPath(); dctx.ellipse(0, 0, 1.3 * s, 0.9 * s, e.angle || 0, 0, Math.PI * 2); dctx.fill(); dctx.restore(); this.decalDirty = true; }
+          if (this.bloodEnabled) { dctx.save(); dctx.translate(e.x * s, e.z * s); dctx.fillStyle = e.faction === 0 ? 'rgba(28, 16, 14, 0.30)' : 'rgba(82, 12, 12, 0.30)'; dctx.beginPath(); dctx.ellipse(0, 0, 1.1 * s, 0.75 * s, e.angle || 0, 0, Math.PI * 2); dctx.fill(); dctx.restore(); this.decalDirty = true; }
         } else if (e.type === 'CORPSE_MOUND') {
-          dctx.save(); dctx.translate(e.x * s, e.z * s); dctx.fillStyle = e.tier >= 3 ? 'rgba(38, 16, 14, 0.46)' : 'rgba(42, 28, 22, 0.32)'; dctx.beginPath(); dctx.ellipse(0, 0.4 * s, (e.tier >= 3 ? 2.9 : 2.2) * s, (e.tier >= 3 ? 2.3 : 1.7) * s, 0.2, 0, Math.PI * 2); dctx.fill(); dctx.restore(); this.decalDirty = true;
+          dctx.save(); dctx.translate(e.x * s, e.z * s); dctx.fillStyle = e.tier >= 3 ? 'rgba(34, 16, 14, 0.36)' : 'rgba(38, 28, 22, 0.24)'; dctx.beginPath(); dctx.ellipse(0, 0.4 * s, (e.tier >= 3 ? 2.7 : 2.0) * s, (e.tier >= 3 ? 2.1 : 1.5) * s, 0.2, 0, Math.PI * 2); dctx.fill(); dctx.restore(); this.decalDirty = true;
         } else if (e.type === 'MELEE_SLASH' || e.type === 'BLOOD_HIT') {
-          if (this.particles.length < this.maxParticles - 6) for (let k = 0; k < 2; k++) { const a = (e.angle || 0) + (Math.random() - 0.5) * 1.0, sp = 6 + Math.random() * 11; this.particles.push({ x: e.x, z: e.z, vx: Math.cos(a) * sp, vz: Math.sin(a) * sp, life: 0.28, maxLife: 0.28, len: 1.5, w: 1.3, r: 0.78, g: 0.08, b: 0.08, a: 0.85 }); }
+          if (this.particles.length < this.maxParticles - 6) for (let k = 0; k < 2; k++) { const a = (e.angle || 0) + (Math.random() - 0.5) * 1.0, sp = 6 + Math.random() * 10; this.particles.push({ x: e.x, z: e.z, vx: Math.cos(a) * sp, vz: Math.sin(a) * sp, life: 0.26, maxLife: 0.26, len: 1.4, w: 1.2, r: 0.76, g: 0.08, b: 0.08, a: 0.80 }); }
         } else if (e.type === 'CHARGE_IMPACT' || e.type === 'CAVALRY_SMASH') {
-          const burst = e.type === 'CAVALRY_SMASH' ? 10 : (e.heavy ? 6 : 3);
-          for (let k = 0; k < burst && this.particles.length < this.maxParticles; k++) { const a = (e.angle || 0) + (Math.random() - 0.5) * 1.6, sp = 8 + Math.random() * 22, gold = e.type === 'CAVALRY_SMASH' && k < 3; this.particles.push({ x: e.x, z: e.z, vx: Math.cos(a) * sp, vz: Math.sin(a) * sp - 2.0, life: 0.45 + Math.random() * 0.4, maxLife: 0.85, len: gold ? 4.8 : 3.8, w: gold ? 3.2 : 3.4, r: gold ? 1.0 : 0.68, g: gold ? 0.90 : 0.65, b: gold ? 0.55 : 0.58, a: gold ? 0.92 : 0.48 }); }
+          const burst = e.type === 'CAVALRY_SMASH' ? 10 : (e.heavy ? 5 : 3);
+          if (e.type === 'CAVALRY_SMASH') this.shakeMag = Math.max(this.shakeMag, 3.2);
+          for (let k = 0; k < burst && this.particles.length < this.maxParticles; k++) { const a = (e.angle || 0) + (Math.random() - 0.5) * 1.6, sp = 8 + Math.random() * 20, gold = e.type === 'CAVALRY_SMASH' && k < 3; this.particles.push({ x: e.x, z: e.z, vx: Math.cos(a) * sp, vz: Math.sin(a) * sp - 2.0, life: 0.45 + Math.random() * 0.35, maxLife: 0.80, len: gold ? 4.4 : 3.4, w: gold ? 3.0 : 3.2, r: gold ? 1.0 : 0.65, g: gold ? 0.88 : 0.62, b: gold ? 0.50 : 0.55, a: gold ? 0.88 : 0.44 }); }
         } else if (e.type === 'ARROW_STUCK') {
-          dctx.save(); dctx.translate(e.x * s, e.z * s); dctx.rotate(e.angle || 0); dctx.strokeStyle = 'rgba(226, 222, 206, 0.48)'; dctx.lineWidth = 0.7 * s; dctx.beginPath(); dctx.moveTo(-2.2 * s, 0); dctx.lineTo(0, 0); dctx.stroke(); dctx.restore(); this.decalDirty = true;
-        } else if (e.type === 'GATE_FIRE' || e.type === 'GATE_HIT' || e.type === 'RAM_HIT') {
-          const isFlame = e.type === 'GATE_FIRE' || Math.random() > 0.4;
-          this.particles.push({ x: e.x, z: e.z, vx: (Math.random() - 0.5) * 8, vz: -7 - Math.random() * 9, life: 0.7, maxLife: 0.7, len: 4.8, w: 4.8, r: isFlame ? 1.0 : 0.45, g: isFlame ? 0.48 : 0.36, b: isFlame ? 0.12 : 0.28, a: 0.85 });
+          dctx.save(); dctx.translate(e.x * s, e.z * s); dctx.rotate(e.angle || 0); dctx.strokeStyle = 'rgba(220, 214, 196, 0.40)'; dctx.lineWidth = 0.65 * s; dctx.beginPath(); dctx.moveTo(-2.0 * s, 0); dctx.lineTo(0, 0); dctx.stroke(); dctx.restore(); this.decalDirty = true;
+        } else if (e.type === 'GATE_FIRE' || e.type === 'GATE_HIT') {
+          const isFlame = e.type === 'GATE_FIRE' || Math.random() > 0.45;
+          this.particles.push({ x: e.x, z: e.z, vx: (Math.random() - 0.5) * 7, vz: -7 - Math.random() * 8, life: 0.65, maxLife: 0.65, len: 4.2, w: 4.2, r: isFlame ? 0.98 : 0.42, g: isFlame ? 0.46 : 0.36, b: isFlame ? 0.12 : 0.28, a: 0.82 });
         } else if (e.type === 'HORN_BUFF' || e.type === 'DAWN_CHARGE') {
-          for (let k = 0; k < 28 && this.particles.length < this.maxParticles; k++) { const a = (k / 28) * Math.PI * 2; this.particles.push({ x: e.x, z: e.z, vx: Math.cos(a) * 38, vz: Math.sin(a) * 38, life: 1.0, maxLife: 1.0, len: 5.2, w: 5.2, r: 1.0, g: 0.92, b: 0.48, a: 0.90 }); }
+          this.shockwaves.push({ x: e.x, z: e.z, r: 10, maxR: 120, life: 1.1, maxLife: 1.1, color: '#ffe078' });
         }
       }
       if (this.particles.length > this.maxParticles) this.particles.splice(0, this.particles.length - this.maxParticles);
@@ -5955,16 +6430,18 @@ body {
       let ambR, ambG, ambB, sunR, sunG, sunB, sunX, sunY, sunZ;
       if (p < 0.68) {
         const k = p / 0.68;
-        ambR = 0.28 + k * 0.08; ambG = 0.34 + k * 0.09; ambB = 0.48 + k * 0.10;
-        sunR = 0.36 + k * 0.12; sunG = 0.44 + k * 0.14; sunB = 0.62 + k * 0.10;
-        sunX = -0.15 + k * 0.45; sunY = -0.35; sunZ = 0.85 - k * 0.15;
+        // 陰冷電影暴雨藍調，絕不灰濛死白！
+        ambR = 0.22 + k * 0.08; ambG = 0.28 + k * 0.09; ambB = 0.40 + k * 0.10;
+        sunR = 0.28 + k * 0.12; sunG = 0.36 + k * 0.14; sunB = 0.54 + k * 0.10;
+        sunX = -0.18 + k * 0.48; sunY = -0.36; sunZ = 0.86 - k * 0.16;
       } else {
         const k = (p - 0.68) / 0.32;
-        ambR = 0.36 + k * 0.36; ambG = 0.43 + k * 0.28; ambB = 0.58 + k * 0.04;
-        sunR = 0.48 + k * 0.84; sunG = 0.58 + k * 0.54; sunB = 0.72 + k * 0.08;
-        sunX = 0.30 + k * 0.64; sunY = -0.32 + k * 0.10; sunZ = 0.70 - k * 0.34;
+        ambR = 0.30 + k * 0.34; ambG = 0.37 + k * 0.28; ambB = 0.50 + k * 0.06;
+        sunR = 0.40 + k * 0.74; sunG = 0.50 + k * 0.48; sunB = 0.64 + k * 0.08;
+        sunX = 0.30 + k * 0.62; sunY = -0.32 + k * 0.10; sunZ = 0.70 - k * 0.32;
       }
-      const unitLight = [Math.min(1.22, ambR + sunR * 0.72 + 0.18), Math.min(1.18, ambG + sunG * 0.72 + 0.18), Math.min(1.12, ambB + sunB * 0.72 + 0.18)];
+      // 活體單位提亮係數，保證黑夜戰場中精靈金甲／洛汗綠盾／強獸人白掌極度清晰！
+      const unitLight = [Math.min(1.18, ambR + sunR * 0.78 + 0.36), Math.min(1.16, ambG + sunG * 0.78 + 0.36), Math.min(1.14, ambB + sunB * 0.78 + 0.34)];
       return { p, rainStrength, dawnGlow, sunDir: [sunX, sunY, sunZ], sunCol: [sunR, sunG, sunB], amb: [ambR, ambG, ambB], unitLight };
     }
 
@@ -5980,54 +6457,58 @@ body {
       }
       const lightState = this._computeDayNightLighting(sim);
       if (this.lightningFlash > 0) this.lightningFlash = Math.max(0, this.lightningFlash - dt * 2.8);
-      if (this.blastGlow > 0) this.blastGlow = Math.max(0, this.blastGlow - dt * 0.45);
+      if (this.blastGlow > 0) this.blastGlow = Math.max(0, this.blastGlow - dt * 0.48);
+      if (this.shakeMag > 0) this.shakeMag = Math.max(0, this.shakeMag - dt * 16.0);
       if (lightState.rainStrength > 0.35 && sim.time > 2 && !sim.winner) {
         this.nextLightningCd -= dt;
-        if (this.nextLightningCd <= 0) { this.nextLightningCd = 9 + Math.random() * 14; this.lightningFlash = 0.92; sim.pushEvent('THUNDER', 450, 300, {}); }
+        if (this.nextLightningCd <= 0) { this.nextLightningCd = 11 + Math.random() * 15; this.lightningFlash = 0.82; sim.pushEvent('THUNDER', 450, 300, {}); }
       }
       for (let i = this.orderRipples.length - 1; i >= 0; i--) { this.orderRipples[i].life -= dt; if (this.orderRipples[i].life <= 0) this.orderRipples.splice(i, 1); }
+      for (let i = this.shockwaves.length - 1; i >= 0; i--) { const sw = this.shockwaves[i]; sw.life -= dt; sw.r = sw.maxR * (1 - sw.life / sw.maxLife); if (sw.life <= 0) this.shockwaves.splice(i, 1); }
       for (let i = this.particles.length - 1; i >= 0; i--) { const pt = this.particles[i]; pt.life -= dt; if (pt.life <= 0) { this.particles.splice(i, 1); continue; } pt.x += pt.vx * dt; pt.z += pt.vz * dt; }
 
+      const shX = this.shakeMag > 0.1 ? (Math.random() - 0.5) * this.shakeMag : 0;
+      const shZ = this.shakeMag > 0.1 ? (Math.random() - 0.5) * this.shakeMag : 0;
       const selSet = new Set(uiState.selectedSquadIds || []);
-      if (this.useWebGL && this.gl) this._renderWebGL2(sim, selSet, lightState);
+      if (this.useWebGL && this.gl) this._renderWebGL2(sim, selSet, lightState, shX, shZ);
       else this._renderCanvasFallback(sim);
-      this._renderOverlay2D(sim, uiState, selSet, lightState, dt);
+      this._renderOverlay2D(sim, uiState, selSet, lightState, dt, shX, shZ);
       this._drawMinimap(sim);
     }
 
     _buildDynamicPointLights(sim, lightState) {
       let cnt = 0; const t = sim.time || 0, nightBoost = 1.0 - lightState.dawnGlow * 0.65;
       for (let i = 0; i < MAP.TORCHES.length && cnt < 12; i++) {
-        const tc = MAP.TORCHES[i], flick = 0.88 + 0.18 * Math.sin(t * 11.5 + i * 2.1), o4 = cnt * 4, o3 = cnt * 3;
+        const tc = MAP.TORCHES[i], flick = 0.90 + 0.12 * Math.sin(t * 10.5 + i * 2.3), o4 = cnt * 4, o3 = cnt * 3;
         this.lightBuf[o4] = tc.x; this.lightBuf[o4 + 1] = tc.z; this.lightBuf[o4 + 2] = tc.r; this.lightBuf[o4 + 3] = tc.intensity * flick * nightBoost;
-        this.lightColBuf[o3] = 1.0; this.lightColBuf[o3 + 1] = 0.56; this.lightColBuf[o3 + 2] = 0.18; cnt++;
+        this.lightColBuf[o3] = 1.0; this.lightColBuf[o3 + 1] = 0.44; this.lightColBuf[o3 + 2] = 0.11; cnt++;
       }
       if (this.blastGlow > 0.02 && cnt < 16) {
         const o4 = cnt * 4, o3 = cnt * 3;
-        this.lightBuf[o4] = this.blastPos.x; this.lightBuf[o4 + 1] = this.blastPos.z; this.lightBuf[o4 + 2] = 165; this.lightBuf[o4 + 3] = this.blastGlow * 2.6;
-        this.lightColBuf[o3] = 1.0; this.lightColBuf[o3 + 1] = 0.72; this.lightColBuf[o3 + 2] = 0.25; cnt++;
+        this.lightBuf[o4] = this.blastPos.x; this.lightBuf[o4 + 1] = this.blastPos.z; this.lightBuf[o4 + 2] = 148; this.lightBuf[o4 + 3] = this.blastGlow * 1.9;
+        this.lightColBuf[o3] = 1.0; this.lightColBuf[o3 + 1] = 0.56; this.lightColBuf[o3 + 2] = 0.15; cnt++;
       }
       for (let s = 0; s < sim.squads.length && cnt < 16; s++) {
         const sq = sim.squads[s]; if (sq.alive <= 0) continue;
         if (sq.isTorchbearer || sq.heroId === 'gandalf') {
           const o4 = cnt * 4, o3 = cnt * 3;
-          this.lightBuf[o4] = sq.cx; this.lightBuf[o4 + 1] = sq.cz; this.lightBuf[o4 + 2] = sq.isTorchbearer ? 88 : 155; this.lightBuf[o4 + 3] = sq.isTorchbearer ? 1.85 : 1.75;
-          if (sq.isTorchbearer) { this.lightColBuf[o3] = 1.0; this.lightColBuf[o3 + 1] = 0.44; this.lightColBuf[o3 + 2] = 0.12; }
-          else { this.lightColBuf[o3] = 1.0; this.lightColBuf[o3 + 1] = 0.96; this.lightColBuf[o3 + 2] = 0.78; }
+          this.lightBuf[o4] = sq.cx; this.lightBuf[o4 + 1] = sq.cz; this.lightBuf[o4 + 2] = sq.isTorchbearer ? 78 : 140; this.lightBuf[o4 + 3] = sq.isTorchbearer ? 1.45 : 1.35;
+          if (sq.isTorchbearer) { this.lightColBuf[o3] = 1.0; this.lightColBuf[o3 + 1] = 0.36; this.lightColBuf[o3 + 2] = 0.08; }
+          else { this.lightColBuf[o3] = 1.0; this.lightColBuf[o3 + 1] = 0.92; this.lightColBuf[o3 + 2] = 0.70; }
           cnt++;
         }
       }
       return cnt;
     }
 
-    _renderWebGL2(sim, selSet, lightState) {
+    _renderWebGL2(sim, selSet, lightState, shX, shZ) {
       const gl = this.gl, now = performance.now();
       if (this.decalDirty && now - this.lastDecalUpload > 120) {
         gl.bindTexture(gl.TEXTURE_2D, this.texDecal); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.decalCanvas);
         this.decalDirty = false; this.lastDecalUpload = now;
       }
-      gl.clearColor(0.05, 0.07, 0.10, 1.0); gl.clear(gl.COLOR_BUFFER_BIT);
-      const camX = this.cam.x, camZ = this.cam.z, zoom = this.cam.zoom, vw = this.viewW, vh = this.viewH;
+      gl.clearColor(0.04, 0.06, 0.09, 1.0); gl.clear(gl.COLOR_BUFFER_BIT);
+      const camX = this.cam.x + shX, camZ = this.cam.z + shZ, zoom = this.cam.zoom, vw = this.viewW, vh = this.viewH;
       const lCnt = this._buildDynamicPointLights(sim, lightState);
 
       gl.useProgram(this.progMap); gl.bindVertexArray(this.vaoMap);
@@ -6080,9 +6561,9 @@ body {
         const p = sim.pProg[i], gx = sim.pX[i], gz = sim.pZ[i], visZ = gz - (4 * p * (1 - p) * sim.pArcH[i]) * 0.58;
         const pType = sim.pType[i], ang = Math.atan2(sim.pTargetZ[i] - sim.pStartZ[i], sim.pTargetX[i] - sim.pStartX[i]), off = fCount * 9;
         fData[off] = gx; fData[off + 1] = visZ; fData[off + 2] = pType === 2 ? 7.2 : 5.8; fData[off + 3] = pType === 1 ? 1.3 : 0.92; fData[off + 4] = ang;
-        if (pType === 2) { fData[off + 5] = 0.90; fData[off + 6] = 0.88; fData[off + 7] = 0.98; fData[off + 8] = 0.94; }
+        if (pType === 2) { fData[off + 5] = 0.88; fData[off + 6] = 0.90; fData[off + 7] = 1.0; fData[off + 8] = 0.92; }
         else if (pType === 1) { fData[off + 5] = 1.0; fData[off + 6] = 0.48; fData[off + 7] = 0.14; fData[off + 8] = 0.96; }
-        else { fData[off + 5] = 0.98; fData[off + 6] = 0.92; fData[off + 7] = 0.68; fData[off + 8] = 0.92; }
+        else { fData[off + 5] = 1.0; fData[off + 6] = 0.94; fData[off + 7] = 0.72; fData[off + 8] = 0.90; }
         fCount++;
       }
       for (let i = 0; i < this.particles.length; i++) {
@@ -6101,42 +6582,112 @@ body {
 
     _renderCanvasFallback(sim) {
       const ctx = this.fallbackCtx; if (!ctx) return;
-      ctx.fillStyle = '#0e1318'; ctx.fillRect(0, 0, this.viewW, this.viewH);
+      ctx.fillStyle = '#0c1015'; ctx.fillRect(0, 0, this.viewW, this.viewH);
       ctx.save(); ctx.translate(this.viewW * 0.5, this.viewH * 0.5); ctx.scale(this.cam.zoom, this.cam.zoom); ctx.translate(-this.cam.x, -this.cam.z);
       ctx.drawImage(this.bakedCanvas, 0, 0, MAP.WORLD_W, MAP.WORLD_H); ctx.drawImage(this.decalCanvas, 0, 0, MAP.WORLD_W, MAP.WORLD_H);
-      for (let i = 0; i < sim.soldierCount; i++) { if (!sim.sAlive[i] || sim.sState[i] === SIM.ST_YAGURA) continue; ctx.fillStyle = sim.sFaction[i] === 0 ? '#504244' : '#3a8852'; ctx.fillRect(sim.sX[i] - 1.5, sim.sZ[i] - 1.5, 3, 3); }
+      for (let i = 0; i < sim.soldierCount; i++) { if (!sim.sAlive[i] || sim.sState[i] === SIM.ST_YAGURA) continue; ctx.fillStyle = sim.sFaction[i] === 0 ? '#504244' : '#329656'; ctx.fillRect(sim.sX[i] - 1.6, sim.sZ[i] - 1.6, 3.2, 3.2); }
       ctx.restore();
     }
 
-    _renderOverlay2D(sim, uiState, selSet, lightState, dt) {
+    _renderOverlay2D(sim, uiState, selSet, lightState, dt, shX, shZ) {
       const ctx = this.hctx; ctx.clearRect(0, 0, this.viewW, this.viewH);
-      ctx.save(); ctx.translate(this.viewW * 0.5, this.viewH * 0.5); ctx.scale(this.cam.zoom, this.cam.zoom); ctx.translate(-this.cam.x, -this.cam.z);
+      ctx.save(); ctx.translate(this.viewW * 0.5, this.viewH * 0.5); ctx.scale(this.cam.zoom, this.cam.zoom); ctx.translate(-(this.cam.x + shX), -(this.cam.z + shZ));
+
+      // 1. 動態可炸毀排水道牆段（完好→帶鐵柵流水；炸毀→真正斷裂鋸齒碎石缺口，絕無浮空牆線！）
+      this._drawDynamicCulvertWall(ctx, sim);
+      // 2. 閃耀洞穴佔領圈、柔和火把火芯、爆炸衝擊波與火把狂戰士警戒圈
       this._drawCaptureAndTorches(ctx, sim, lightState);
+      // 3. 戰術覆蓋（射界與行軍線）
       this._drawTacticalOverlays(ctx, sim, uiState);
+      // 4. 開合城門
       this._drawGates(ctx, sim);
+      // 5. 雲梯與帶輪、屋頂及推車強獸人的實體衝車
       this._drawSiegeEngines(ctx, sim);
+      // 6. 防衛箭塔駐守狀態
       this._drawTowerBadges(ctx, sim);
       this._drawDynamicTrees(ctx);
       this._drawOrderRipples(ctx);
       if (uiState.dragPreview) this._drawDragPreview(ctx, uiState.dragPreview);
+      // 7. 精簡部隊與英雄旗牌
       this._drawVerticalBanners(ctx, sim, uiState, selSet);
-      this._drawBattleDialogues(ctx, sim);
+
       ctx.restore();
+
+      // 8. 螢幕空間傾盆暴雨＋黎明斜射體積光束 (God Rays)
       this._drawAtmosphereScreen(ctx, lightState, dt);
+      // 9. 螢幕空間防破框自動換行對話氣泡（永遠不切邊、不遮死城牆！）
+      this._drawBattleDialoguesScreen(ctx, sim);
+
       if (uiState.boxSelect) { const b = uiState.boxSelect; ctx.save(); ctx.fillStyle = 'rgba(235,196,86,0.14)'; ctx.strokeStyle = '#efc65a'; ctx.lineWidth = 1.5; ctx.fillRect(b.x, b.y, b.w, b.h); ctx.strokeRect(b.x, b.y, b.w, b.h); ctx.restore(); }
+    }
+
+    _drawDynamicCulvertWall(ctx, sim) {
+      const cw = MAP.WALLS.find(w => w.isCulvert);
+      if (!cw) return;
+      if (!cw.breached) {
+        this._drawFortressWall(ctx, cw);
+        // 排水道底部鐵柵暗渠入口
+        const c = MAP.CULVERT;
+        ctx.save(); ctx.translate(c.x, c.z + 7);
+        ctx.fillStyle = '#121820'; ctx.beginPath(); ctx.ellipse(0, 2, 10, 6.5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#7c8692'; ctx.lineWidth = 1.4;
+        for (let gx = -6; gx <= 6; gx += 3) { ctx.beginPath(); ctx.moveTo(gx, -3); ctx.lineTo(gx, 7); ctx.stroke(); }
+        ctx.strokeStyle = 'rgba(220, 178, 86, 0.72)'; ctx.lineWidth = 1.0; ctx.strokeRect(-10, -4, 20, 11);
+        ctx.restore();
+      } else {
+        // 牆段真正炸斷！只保留左右兩端鋸齒斷壁＋中央碎石崩塌坡與餘燼微火
+        ctx.save();
+        const ux = (cw.x2 - cw.x1) / cw.len, uz = (cw.z2 - cw.z1) / cw.len;
+        const drawStub = (sx, sz, dir) => {
+          const ex = sx + ux * dir * 9, ez = sz + uz * dir * 9;
+          ctx.strokeStyle = '#7e8690'; ctx.lineWidth = 8.0; ctx.lineCap = 'butt';
+          ctx.beginPath(); ctx.moveTo(sx - cw.nx * 3, sz - cw.nz * 3); ctx.lineTo(ex - cw.nx * 3, ez - cw.nz * 3); ctx.stroke();
+          ctx.fillStyle = '#4c525a';
+          ctx.beginPath(); ctx.arc(ex, ez, 5.2, 0, Math.PI * 2); ctx.fill();
+        };
+        drawStub(cw.x1, cw.z1, 1);
+        drawStub(cw.x2, cw.z2, -1);
+        // 焦黑缺口邊緣餘火點
+        const pulse = 0.45 + 0.35 * Math.sin(sim.time * 9);
+        ctx.fillStyle = `rgba(255, 98, 24, ${pulse})`;
+        ctx.beginPath(); ctx.arc(MAP.CULVERT.x - 16, MAP.CULVERT.z + 2, 3.2, 0, Math.PI * 2); ctx.arc(MAP.CULVERT.x + 17, MAP.CULVERT.z - 1, 2.8, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
     }
 
     _drawCaptureAndTorches(ctx, sim, lightState) {
       const gc = MAP.GLITTERING_CAVES, prog = sim.honmaruCapture / gc.captureDuration;
       ctx.save(); ctx.beginPath(); ctx.arc(gc.captureX, gc.captureZ, gc.captureRadius, 0, Math.PI * 2);
-      ctx.fillStyle = prog > 0 ? 'rgba(220, 56, 42, 0.22)' : 'rgba(130, 212, 255, 0.10)'; ctx.fill();
-      ctx.setLineDash([6, 4]); ctx.strokeStyle = prog > 0 ? '#ff5240' : 'rgba(160, 224, 255, 0.72)'; ctx.lineWidth = 2.0; ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = prog > 0 ? 'rgba(220, 56, 42, 0.22)' : 'rgba(130, 212, 255, 0.08)'; ctx.fill();
+      ctx.setLineDash([6, 4]); ctx.strokeStyle = prog > 0 ? '#ff5240' : 'rgba(160, 224, 255, 0.62)'; ctx.lineWidth = 1.8; ctx.stroke(); ctx.setLineDash([]);
       if (prog > 0) { ctx.beginPath(); ctx.moveTo(gc.captureX, gc.captureZ); ctx.arc(gc.captureX, gc.captureZ, gc.captureRadius, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * prog); ctx.closePath(); ctx.fillStyle = 'rgba(232, 54, 40, 0.38)'; ctx.fill(); }
-      const nightA = 0.88 - lightState.dawnGlow * 0.45;
+
+      // 爆炸與衝車衝擊波擴散環
+      for (let i = 0; i < this.shockwaves.length; i++) {
+        const sw = this.shockwaves[i], a = Math.max(0, sw.life / sw.maxLife);
+        ctx.strokeStyle = sw.color; ctx.globalAlpha = a * 0.78; ctx.lineWidth = 3.2 * a;
+        ctx.beginPath(); ctx.arc(sw.x, sw.z, sw.r, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.globalAlpha = 1.0;
+
+      // 精緻暖橘小火芯（不再遮蓋塔頂）
+      const nightA = 0.86 - lightState.dawnGlow * 0.50;
       for (let i = 0; i < MAP.TORCHES.length; i++) {
-        const tc = MAP.TORCHES[i], fl = Math.sin(sim.time * 16 + i * 1.9) * 0.8;
-        ctx.fillStyle = `rgba(255, 138, 36, ${nightA})`; ctx.beginPath(); ctx.arc(tc.x, tc.z, 3.0 + fl * 0.4, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = `rgba(255, 242, 168, ${nightA})`; ctx.beginPath(); ctx.arc(tc.x, tc.z, 1.5, 0, Math.PI * 2); ctx.fill();
+        const tc = MAP.TORCHES[i], fl = Math.sin(sim.time * 15 + i * 1.9) * 0.6;
+        ctx.fillStyle = `rgba(255, 118, 26, ${nightA})`; ctx.beginPath(); ctx.arc(tc.x, tc.z, 2.3 + fl * 0.35, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = `rgba(255, 236, 152, ${nightA})`; ctx.beginPath(); ctx.arc(tc.x, tc.z, 1.1, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // 若有火把狂戰士在場，於其腳下繪出鮮紅警示波紋＋指向排水道虛線，讓玩家一眼看清攔截路線！
+      for (let s = 0; s < sim.squads.length; s++) {
+        const sq = sim.squads[s];
+        if (!sq.isTorchbearer || sq.alive <= 0) continue;
+        const p = (sim.time * 2.2) % 1;
+        ctx.strokeStyle = `rgba(255, 76, 28, ${1 - p})`; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.arc(sq.cx, sq.cz, 8 + p * 22, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255, 92, 32, 0.72)'; ctx.lineWidth = 1.6; ctx.setLineDash([5, 5]);
+        ctx.beginPath(); ctx.moveTo(sq.cx, sq.cz); ctx.lineTo(MAP.CULVERT.x, MAP.CULVERT.z); ctx.stroke();
+        ctx.setLineDash([]);
       }
       ctx.restore();
     }
@@ -6150,19 +6701,38 @@ body {
         const w = MAP.WALLS.find(wl => wl.id === sq.climbWallId); if (!w || w.breached) continue;
         const ladders = Math.max(2, Math.min(5, Math.floor(w.len / 18)));
         for (let k = 0; k < ladders; k++) {
-          const frac = (k + 0.5) / ladders, tx = w.x1 + (w.x2 - w.x1) * frac, tz = w.z1 + (w.z2 - w.z1) * frac, bx = tx + w.nx * 16, bz = tz + w.nz * 16, rx = -w.nz * 1.7, rz = w.nx * 1.7;
-          ctx.strokeStyle = '#5a3f24'; ctx.lineWidth = 1.6;
+          const frac = (k + 0.5) / ladders, tx = w.x1 + (w.x2 - w.x1) * frac, tz = w.z1 + (w.z2 - w.z1) * frac, bx = tx + w.nx * 18, bz = tz + w.nz * 18, rx = -w.nz * 1.8, rz = w.nx * 1.8;
+          ctx.strokeStyle = '#5a3f24'; ctx.lineWidth = 1.8;
           ctx.beginPath(); ctx.moveTo(tx + rx, tz + rz); ctx.lineTo(bx + rx, bz + rz); ctx.moveTo(tx - rx, tz - rz); ctx.lineTo(bx - rx, bz - rz); ctx.stroke();
-          ctx.strokeStyle = '#8b6840'; ctx.lineWidth = 1.0;
+          ctx.strokeStyle = '#9e7848'; ctx.lineWidth = 1.1;
           for (let step = 1; step <= 6; step++) { const f = step / 7, mx = tx + (bx - tx) * f, mz = tz + (bz - tz) * f; ctx.beginPath(); ctx.moveTo(mx + rx, mz + rz); ctx.lineTo(mx - rx, mz - rz); ctx.stroke(); }
         }
       }
+
+      // 升級版鐵甲攻城衝車（含 4 鐵輪、雙坡木鐵頂蓋、懸鏈狼首撞木＋6 名推車強獸人！）
       if (sim.batteringRam && sim.batteringRam.active && sim.batteringRam.hp > 0) {
         const ram = sim.batteringRam;
+        const thrust = ram.swingCd > 2.8 ? Math.sin((3.2 - ram.swingCd) * Math.PI * 2.5) * 4.5 : 0;
         ctx.save(); ctx.translate(ram.x, ram.z); ctx.rotate(ram.angle);
-        ctx.fillStyle = 'rgba(8, 10, 14, 0.55)'; ctx.fillRect(-13, -7, 28, 16);
-        ctx.fillStyle = '#4a321e'; ctx.fillRect(-14, -7.5, 24, 15); ctx.strokeStyle = '#88909a'; ctx.lineWidth = 1.8; ctx.strokeRect(-14, -7.5, 24, 15);
-        ctx.fillStyle = '#2e2620'; ctx.fillRect(6, -3.0, 12, 6.0); ctx.fillStyle = '#b0b8c2'; ctx.fillRect(15, -3.2, 4, 6.4);
+        // 落地深影
+        ctx.fillStyle = 'rgba(6, 8, 12, 0.62)'; ctx.fillRect(-15, -9, 32, 20);
+        // 6 名推車強獸人輪廓
+        ctx.fillStyle = '#2d323a';
+        for (let p = -1; p <= 1; p++) {
+          ctx.beginPath(); ctx.arc(p * 8, -11.5, 2.8, 0, Math.PI * 2); ctx.arc(p * 8, 11.5, 2.8, 0, Math.PI * 2); ctx.fill();
+        }
+        // 4 顆鐵包木輪
+        ctx.fillStyle = '#241c16';
+        ctx.fillRect(-11, -10, 6, 2.6); ctx.fillRect(5, -10, 6, 2.6);
+        ctx.fillRect(-11, 7.4, 6, 2.6); ctx.fillRect(5, 7.4, 6, 2.6);
+        // 內部巨型懸掛撞木＋狼首鐵頭
+        ctx.fillStyle = '#3d2a1a'; ctx.fillRect(-10 + thrust, -2.8, 28, 5.6);
+        ctx.fillStyle = '#b8c4d2'; ctx.fillRect(15 + thrust, -3.6, 5.5, 7.2);
+        // 雙斜鐵皮遮箭頂蓋
+        ctx.fillStyle = '#523822'; ctx.fillRect(-15, -8.2, 26, 8.2);
+        ctx.fillStyle = '#3c2818'; ctx.fillRect(-15, 0, 26, 8.2);
+        ctx.strokeStyle = '#9aa6b4'; ctx.lineWidth = 1.4; ctx.strokeRect(-15, -8.2, 26, 16.4);
+        ctx.beginPath(); ctx.moveTo(-15, 0); ctx.lineTo(11, 0); ctx.stroke();
         ctx.restore();
       }
       ctx.restore();
@@ -6175,10 +6745,10 @@ body {
       for (let i = 0; i < rangedSel.length && i < 4; i++) {
         const sq = rangedSel[i], maxR = sim.getEffectiveRange(sq), halfArc = sq.inYagura ? Math.PI : 0.85;
         ctx.save(); ctx.beginPath(); ctx.moveTo(sq.cx, sq.cz); ctx.arc(sq.cx, sq.cz, maxR, sq.facing - halfArc, sq.facing + halfArc); ctx.closePath();
-        ctx.fillStyle = 'rgba(116, 224, 152, 0.10)'; ctx.fill(); ctx.strokeStyle = 'rgba(116, 224, 152, 0.45)'; ctx.lineWidth = 1.4; ctx.stroke(); ctx.restore();
+        ctx.fillStyle = 'rgba(116, 224, 152, 0.08)'; ctx.fill(); ctx.strokeStyle = 'rgba(116, 224, 152, 0.38)'; ctx.lineWidth = 1.2; ctx.stroke(); ctx.restore();
       }
       if (selSquads[0].faction === sim.playerFaction && sim.playerFaction === 'defender') {
-        ctx.save(); ctx.strokeStyle = 'rgba(92, 232, 184, 0.44)'; ctx.lineWidth = 3.0; ctx.setLineDash([6, 4]);
+        ctx.save(); ctx.strokeStyle = 'rgba(92, 232, 184, 0.42)'; ctx.lineWidth = 2.6; ctx.setLineDash([6, 4]);
         for (let i = 0; i < MAP.WALLS.length; i++) { const w = MAP.WALLS[i]; if (w.isNorthCliff || w.breached || w.len < 22) continue; ctx.beginPath(); ctx.moveTo(w.x1 - w.nx * 5.2, w.z1 - w.nz * 5.2); ctx.lineTo(w.x2 - w.nx * 5.2, w.z2 - w.nz * 5.2); ctx.stroke(); }
         ctx.setLineDash([]); ctx.restore();
       }
@@ -6188,14 +6758,14 @@ body {
         if (sq.order === 'ATTACK' && sq.targetSquadId >= 0) {
           const tgt = sim.squads[sq.targetSquadId];
           if (tgt && tgt.alive > 0) {
-            ctx.strokeStyle = 'rgba(242, 76, 62, 0.88)'; ctx.lineWidth = 2.0; ctx.setLineDash([5, 4]);
+            ctx.strokeStyle = 'rgba(242, 76, 62, 0.85)'; ctx.lineWidth = 1.8; ctx.setLineDash([5, 4]);
             ctx.beginPath(); ctx.moveTo(sq.cx, sq.cz); ctx.lineTo(tgt.cx, tgt.cz); ctx.stroke(); ctx.setLineDash([]);
-            ctx.beginPath(); ctx.arc(tgt.cx, tgt.cz, Math.max(15, Math.min(32, tgt.width * 0.36)), 0, Math.PI * 2); ctx.stroke();
+            ctx.beginPath(); ctx.arc(tgt.cx, tgt.cz, Math.max(14, Math.min(30, tgt.width * 0.34)), 0, Math.PI * 2); ctx.stroke();
           }
         }
         if (sq.waypoints && sq.waypoints.length > 0) {
           ctx.beginPath(); ctx.moveTo(sq.cx, sq.cz); for (let k = 0; k < sq.waypoints.length; k++) ctx.lineTo(sq.waypoints[k].x, sq.waypoints[k].z);
-          ctx.strokeStyle = sq.order === 'CLIMB_WALL' ? 'rgba(255,176,52,0.88)' : 'rgba(104,224,168,0.85)'; ctx.lineWidth = 2.1; ctx.setLineDash([6, 4]); ctx.stroke(); ctx.setLineDash([]);
+          ctx.strokeStyle = sq.order === 'CLIMB_WALL' ? 'rgba(255,176,52,0.85)' : 'rgba(104,224,168,0.82)'; ctx.lineWidth = 1.8; ctx.setLineDash([5, 4]); ctx.stroke(); ctx.setLineDash([]);
         }
       }
       ctx.restore();
@@ -6205,20 +6775,25 @@ body {
       for (let i = 0; i < sim.gates.length; i++) {
         const g = sim.gates[i];
         if (g.type === 'breach') {
-          if (g.state === 'BREACHED') { ctx.save(); ctx.fillStyle = 'rgba(255, 92, 42, 0.90)'; ctx.font = 'bold 8px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('溪谷牆大缺口 (已炸毀!)', g.x, g.z - 16); ctx.restore(); }
+          if (g.state === 'BREACHED') { ctx.save(); ctx.fillStyle = 'rgba(255, 112, 56, 0.92)'; ctx.font = 'bold 7.6px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('溪谷牆大缺口', g.x, g.z - 16); ctx.restore(); }
           continue;
         }
         if (g.type !== 'gate') continue;
         ctx.save(); ctx.translate(g.x, g.z); const hw = g.width * 0.5;
-        ctx.fillStyle = '#5a6068'; ctx.fillRect(-hw - 5, -7, 8, 15); ctx.fillRect(hw - 3, -7, 8, 15);
-        if (g.state === 'BREACHED') { ctx.fillStyle = 'rgba(22, 16, 14, 0.65)'; ctx.fillRect(-hw + 3, -5, g.width - 6, 12); ctx.fillStyle = '#ff6a52'; ctx.font = 'bold 7.2px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(`${g.name}・破`, 0, -12); }
-        else {
+        ctx.fillStyle = '#535a64'; ctx.fillRect(-hw - 5, -7, 8, 15); ctx.fillRect(hw - 3, -7, 8, 15);
+        if (g.state === 'BREACHED') {
+          ctx.fillStyle = 'rgba(18, 14, 12, 0.65)'; ctx.fillRect(-hw + 3, -5, g.width - 6, 12);
+          ctx.fillStyle = '#ff6a52'; ctx.font = 'bold 7px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(`${g.name}・破`, 0, -11);
+        } else {
           const doorW = hw - 3, swing = g.openAnim * 1.38;
-          ctx.save(); ctx.translate(-hw + 3, 0); ctx.rotate(-swing); ctx.fillStyle = '#48301c'; ctx.fillRect(0, -3.5, doorW, 7); ctx.strokeStyle = '#9aa2ac'; ctx.lineWidth = 1.2; ctx.strokeRect(0, -3.5, doorW, 7); ctx.restore();
-          ctx.save(); ctx.translate(hw - 3, 0); ctx.rotate(swing); ctx.fillStyle = '#48301c'; ctx.fillRect(-doorW, -3.5, doorW, 7); ctx.strokeStyle = '#9aa2ac'; ctx.lineWidth = 1.2; ctx.strokeRect(-doorW, -3.5, doorW, 7); ctx.restore();
+          ctx.save(); ctx.translate(-hw + 3, 0); ctx.rotate(-swing); ctx.fillStyle = '#4a301a'; ctx.fillRect(0, -3.5, doorW, 7); ctx.strokeStyle = '#9aa4b0'; ctx.lineWidth = 1.1; ctx.strokeRect(0, -3.5, doorW, 7); ctx.restore();
+          ctx.save(); ctx.translate(hw - 3, 0); ctx.rotate(swing); ctx.fillStyle = '#4a301a'; ctx.fillRect(-doorW, -3.5, doorW, 7); ctx.strokeStyle = '#9aa4b0'; ctx.lineWidth = 1.1; ctx.strokeRect(-doorW, -3.5, doorW, 7); ctx.restore();
           const hpFrac = Math.max(0, g.hp / g.maxHp);
-          ctx.fillStyle = 'rgba(12,14,18,0.88)'; ctx.fillRect(-20, -19, 40, 5.2); ctx.fillStyle = hpFrac > 0.5 ? '#dfbe60' : '#ef4c38'; ctx.fillRect(-19.2, -18.2, 38.4 * hpFrac, 3.6);
-          if (g.state !== 'INTACT' || this.cam.zoom >= 0.72) { ctx.fillStyle = '#f6efe0'; ctx.font = 'bold 7.2px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(g.name, 0, -23); }
+          if (hpFrac < 0.99 || this.cam.zoom >= 0.82) {
+            ctx.fillStyle = 'rgba(10,12,16,0.85)'; ctx.fillRect(-18, -17, 36, 4.4);
+            ctx.fillStyle = hpFrac > 0.5 ? '#dfbe60' : '#ef4c38'; ctx.fillRect(-17.3, -16.3, 34.6 * hpFrac, 3.0);
+            ctx.fillStyle = '#ebe4d4'; ctx.font = 'bold 6.8px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(g.name, 0, -20.5);
+          }
         }
         ctx.restore();
       }
@@ -6227,99 +6802,157 @@ body {
     _drawTowerBadges(ctx, sim) {
       for (let i = 0; i < sim.yaguras.length; i++) {
         const y = sim.yaguras[i]; ctx.save(); ctx.translate(y.x, y.z);
-        if (y.isHornTower) { ctx.fillStyle = 'rgba(20, 22, 28, 0.82)'; ctx.fillRect(-24, 16, 48, 10); ctx.fillStyle = '#f5d268'; ctx.font = 'bold 7px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('聖盔號角塔', 0, 23.5); }
-        else if (y.state !== 'DESTROYED') {
+        if (y.isHornTower && this.cam.zoom >= 0.72) {
+          ctx.fillStyle = 'rgba(14, 18, 24, 0.78)'; ctx.fillRect(-21, 17, 42, 9.5);
+          ctx.fillStyle = '#f2cf62'; ctx.font = 'bold 6.8px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('聖盔號角塔', 0, 24);
+        } else if (y.state !== 'DESTROYED') {
           const gSq = y.garrisonSquadId >= 0 ? sim.squads[y.garrisonSquadId] : null;
-          if (gSq && gSq.alive > 0) { ctx.strokeStyle = '#58e094'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(0, 0, y.radius + 1, 0, Math.PI * 2); ctx.stroke(); ctx.fillStyle = 'rgba(14,18,22,0.88)'; ctx.fillRect(-19, 14, 38, 10); ctx.fillStyle = '#f5d268'; ctx.font = 'bold 7px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(`駐:${gSq.short}${gSq.alive}`, 0, 21.5); }
+          if (gSq && gSq.alive > 0) {
+            ctx.strokeStyle = '#58e094'; ctx.lineWidth = 2.0; ctx.beginPath(); ctx.arc(0, 0, y.radius + 1, 0, Math.PI * 2); ctx.stroke();
+            ctx.fillStyle = 'rgba(12,16,20,0.86)'; ctx.fillRect(-17, 13, 34, 9.5);
+            ctx.fillStyle = '#f5d268'; ctx.font = 'bold 6.6px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(`${gSq.short}${gSq.alive}`, 0, 20);
+          }
         }
         ctx.restore();
       }
     }
 
-    _drawDynamicTrees(ctx) { for (let i = 0; i < MAP.TREES.length; i++) { const tr = MAP.TREES[i]; ctx.fillStyle = 'rgba(38, 52, 42, 0.85)'; ctx.beginPath(); ctx.arc(tr.x, tr.z, tr.r, 0, Math.PI * 2); ctx.fill(); } }
-    _drawOrderRipples(ctx) { for (let i = 0; i < this.orderRipples.length; i++) { const rp = this.orderRipples[i], frac = 1 - Math.max(0, rp.life / rp.maxLife); ctx.save(); ctx.globalAlpha = (1 - frac) * 0.9; ctx.strokeStyle = rp.color; ctx.lineWidth = 2.5 * (1 - frac * 0.5); ctx.beginPath(); ctx.arc(rp.x, rp.z, 5 + frac * 22, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); } }
+    _drawDynamicTrees(ctx) { for (let i = 0; i < MAP.TREES.length; i++) { const tr = MAP.TREES[i]; ctx.fillStyle = 'rgba(34, 48, 38, 0.88)'; ctx.beginPath(); ctx.arc(tr.x, tr.z, tr.r, 0, Math.PI * 2); ctx.fill(); } }
+    _drawOrderRipples(ctx) { for (let i = 0; i < this.orderRipples.length; i++) { const rp = this.orderRipples[i], frac = 1 - Math.max(0, rp.life / rp.maxLife); ctx.save(); ctx.globalAlpha = (1 - frac) * 0.85; ctx.strokeStyle = rp.color; ctx.lineWidth = 2.0 * (1 - frac * 0.5); ctx.beginPath(); ctx.arc(rp.x, rp.z, 4 + frac * 18, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); } }
 
     _drawDragPreview(ctx, pv) {
       ctx.save(); const color = pv.mode === 'CLIMB' ? '#ffae33' : (pv.mode === 'WALL' || pv.mode === 'RAMP' || pv.mode === 'YAGURA') ? '#54e69a' : (pv.mode === 'GATE' || pv.mode === 'ATTACK') ? '#f25c48' : '#f5d268';
-      if (pv.slots && pv.slots.length > 0) { const step = Math.max(1, Math.floor(pv.slots.length / 180)); ctx.fillStyle = color; for (let i = 0; i < pv.slots.length; i += step) { ctx.beginPath(); ctx.arc(pv.slots[i].x, pv.slots[i].z, 1.5, 0, Math.PI * 2); ctx.fill(); } }
-      if (pv.cx != null && pv.cz != null && pv.facing != null) { ctx.strokeStyle = color; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(pv.cx, pv.cz); ctx.lineTo(pv.cx + Math.cos(pv.facing) * 24, pv.cz + Math.sin(pv.facing) * 24); ctx.stroke(); }
-      if (pv.label) { ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; const tw = ctx.measureText(pv.label).width + 14; ctx.fillStyle = 'rgba(16,18,22,0.92)'; ctx.fillRect(pv.cx - tw * 0.5, pv.cz - 32, tw, 15); ctx.strokeStyle = color; ctx.strokeRect(pv.cx - tw * 0.5, pv.cz - 32, tw, 15); ctx.fillStyle = color; ctx.fillText(pv.label, pv.cx, pv.cz - 21); }
+      if (pv.slots && pv.slots.length > 0) { const step = Math.max(1, Math.floor(pv.slots.length / 120)); ctx.fillStyle = color; for (let i = 0; i < pv.slots.length; i += step) { ctx.beginPath(); ctx.arc(pv.slots[i].x, pv.slots[i].z, 1.15, 0, Math.PI * 2); ctx.fill(); } }
+      if (pv.cx != null && pv.cz != null && pv.facing != null) { ctx.strokeStyle = color; ctx.lineWidth = 2.0; ctx.beginPath(); ctx.moveTo(pv.cx, pv.cz); ctx.lineTo(pv.cx + Math.cos(pv.facing) * 18, pv.cz + Math.sin(pv.facing) * 18); ctx.stroke(); }
+      if (pv.label) { ctx.font = 'bold 8.5px sans-serif'; ctx.textAlign = 'center'; const tw = ctx.measureText(pv.label).width + 10; ctx.fillStyle = 'rgba(14,17,22,0.88)'; ctx.fillRect(pv.cx - tw * 0.5, pv.cz - 26, tw, 13); ctx.strokeStyle = color; ctx.lineWidth = 0.9; ctx.strokeRect(pv.cx - tw * 0.5, pv.cz - 26, tw, 13); ctx.fillStyle = color; ctx.fillText(pv.label, pv.cx, pv.cz - 16.5); }
       ctx.restore();
     }
 
     _drawVerticalBanners(ctx, sim, uiState, selSet) {
       this._bannerRects.length = 0; this._sonaeBannerRects.length = 0;
-      const invScale = Math.max(0.62, Math.min(1.42, 1.12 / this.cam.zoom)), placed = [];
+      const invScale = Math.max(0.58, Math.min(1.28, 1.02 / this.cam.zoom)), placed = [];
       for (let i = 0; i < sim.squads.length; i++) {
         const sq = sim.squads[i]; if (sq.alive <= 0) continue;
-        let bx = sq.cx, bz = sq.cz - (sq.isHero ? 16 : 13) * invScale;
-        for (let p = 0; p < placed.length; p++) { const dx = bx - placed[p].x, dz = bz - placed[p].z; if (Math.abs(dx) < 26 * invScale && Math.abs(dz) < 14 * invScale) { bx += (dx >= 0 ? 1 : -1) * 16 * invScale; bz -= 10 * invScale; } }
+        let bx = sq.cx, bz = sq.cz - (sq.isHero ? 15 : 12) * invScale;
+        for (let p = 0; p < placed.length; p++) { const dx = bx - placed[p].x, dz = bz - placed[p].z; if (Math.abs(dx) < 24 * invScale && Math.abs(dz) < 13 * invScale) { bx += (dx >= 0 ? 1 : -1) * 14 * invScale; bz -= 9 * invScale; } }
         placed.push({ x: bx, z: bz });
         const isSel = selSet.has(sq.id), isAtk = sq.fCode === 0, isHero = !!sq.isHero, isTorch = !!sq.isTorchbearer;
 
-        ctx.save(); ctx.translate(bx, bz); ctx.scale(invScale * (isSel || isHero || isTorch ? 1.12 : 1.0), invScale * (isSel || isHero || isTorch ? 1.12 : 1.0));
+        ctx.save(); ctx.translate(bx, bz); ctx.scale(invScale * (isSel || isHero || isTorch ? 1.08 : 0.96), invScale * (isSel || isHero || isTorch ? 1.08 : 0.96));
         if (isTorch) {
-          const pulse = 0.6 + 0.4 * Math.sin(sim.time * 14);
-          ctx.fillStyle = `rgba(255, 72, 24, ${pulse})`; ctx.fillRect(-34, -16, 68, 15); ctx.strokeStyle = '#ffe566'; ctx.lineWidth = 1.6; ctx.strokeRect(-34, -16, 68, 15);
-          ctx.fillStyle = '#fff'; ctx.font = 'bold 7.6px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🔥 攔截火把狂戰士!', 0, -6);
+          const pulse = 0.65 + 0.35 * Math.sin(sim.time * 14);
+          ctx.fillStyle = `rgba(232, 56, 20, ${pulse})`; ctx.fillRect(-30, -15, 60, 14); ctx.strokeStyle = '#ffe566'; ctx.lineWidth = 1.4; ctx.strokeRect(-30, -15, 60, 14);
+          ctx.fillStyle = '#fff'; ctx.font = 'bold 7.2px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🔥 攔截火把兵!', 0, -5.5);
         } else {
-          const bw = isHero ? 44 : 34, bh = isHero ? 15.5 : 14.5;
-          ctx.fillStyle = isHero ? 'rgba(42, 34, 14, 0.92)' : (isAtk ? 'rgba(64, 22, 20, 0.84)' : 'rgba(20, 56, 36, 0.84)');
+          const bw = isHero ? 40 : 30, bh = isHero ? 14 : 13;
+          ctx.fillStyle = isHero ? 'rgba(38, 30, 12, 0.90)' : (isAtk ? 'rgba(54, 18, 18, 0.80)' : 'rgba(18, 52, 32, 0.82)');
           ctx.fillRect(-bw * 0.5, -bh * 0.5, bw, bh);
-          ctx.fillStyle = isHero ? '#f5cb52' : (isAtk ? '#d84638' : '#3eb86c'); ctx.fillRect(-bw * 0.5, -bh * 0.5, 2.8, bh);
-          ctx.strokeStyle = isSel ? '#ffe26a' : (isHero ? '#f5d268' : 'rgba(204,186,132,0.72)'); ctx.lineWidth = (isSel || isHero) ? 1.7 : 0.85; ctx.strokeRect(-bw * 0.5, -bh * 0.5, bw, bh);
+          ctx.fillStyle = isHero ? '#f5cb52' : (isAtk ? '#e04e3e' : '#3ec874'); ctx.fillRect(-bw * 0.5, -bh * 0.5, 2.5, bh);
+          ctx.strokeStyle = isSel ? '#ffe26a' : (isHero ? '#f5d268' : 'rgba(196,182,136,0.62)'); ctx.lineWidth = (isSel || isHero) ? 1.5 : 0.75; ctx.strokeRect(-bw * 0.5, -bh * 0.5, bw, bh);
           const mFrac = Math.max(0, Math.min(1, sq.morale / 100));
-          ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(-bw * 0.5 + 3.2, bh * 0.5 - 2.6, bw - 4.2, 2.0);
-          ctx.fillStyle = isHero ? '#ffd95e' : (mFrac > 0.45 ? '#58db8e' : '#f4a024'); ctx.fillRect(-bw * 0.5 + 3.2, bh * 0.5 - 2.6, (bw - 4.2) * mFrac, 2.0);
-          ctx.fillStyle = isHero ? '#fff3c4' : '#f8f4e8'; ctx.font = 'bold 6.8px sans-serif'; ctx.textAlign = 'center';
-          ctx.fillText(isHero ? `★${sq.short}` : `${sq.short[0]}${sq.alive}`, 1.2, 1.4);
+          ctx.fillStyle = 'rgba(0,0,0,0.48)'; ctx.fillRect(-bw * 0.5 + 3.0, bh * 0.5 - 2.3, bw - 3.8, 1.8);
+          ctx.fillStyle = isHero ? '#ffd95e' : (mFrac > 0.45 ? '#58db8e' : '#f4a024'); ctx.fillRect(-bw * 0.5 + 3.0, bh * 0.5 - 2.3, (bw - 3.8) * mFrac, 1.8);
+          ctx.fillStyle = isHero ? '#fff3c4' : '#f8f4e8'; ctx.font = 'bold 6.4px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(isHero ? `★${sq.short}` : `${sq.short[0]}${sq.alive}`, 1.2, 1.2);
         }
         ctx.restore();
-        this._bannerRects.push({ squadId: sq.id, x: bx - 26 * invScale, z: bz - 16 * invScale, w: 52 * invScale, h: 32 * invScale });
+        this._bannerRects.push({ squadId: sq.id, x: bx - 24 * invScale, z: bz - 15 * invScale, w: 48 * invScale, h: 30 * invScale });
       }
     }
 
-    _drawBattleDialogues(ctx, sim) {
+    // ==================== 螢幕空間防破框自動換行對話氣泡（永遠不切邊！） ====================
+    _drawBattleDialoguesScreen(ctx, sim) {
       const bubbles = sim.dialogueBubbles; if (!bubbles || bubbles.length === 0) return;
-      const invScale = Math.max(0.65, Math.min(1.45, 1.05 / this.cam.zoom));
+      const vw = this.viewW, vh = this.viewH;
+      const maxBoxW = Math.min(208, vw - 24);
+      const padX = 8, lineH = 14;
       ctx.save();
+      ctx.textAlign = 'left';
       for (let i = 0; i < bubbles.length; i++) {
-        const b = bubbles[i], alpha = Math.min(1, b.life / 0.8);
-        ctx.save(); ctx.globalAlpha = alpha; ctx.translate(b.x, b.z - 26 * invScale); ctx.scale(invScale, invScale);
-        ctx.font = b.isHero ? 'bold 8.5px "Noto Sans TC", sans-serif' : '7.8px "Noto Sans TC", sans-serif';
-        const full = `${b.speaker}：「${b.text}」`, tw = Math.min(240, ctx.measureText(full).width + 14);
-        ctx.fillStyle = b.isHero ? 'rgba(26, 22, 12, 0.94)' : 'rgba(16, 22, 26, 0.88)'; ctx.fillRect(-tw * 0.5, -15, tw, 18);
-        ctx.strokeStyle = b.isHero ? '#f2c852' : (b.mood === 'despair' ? '#8ca8c4' : '#66d496'); ctx.lineWidth = b.isHero ? 1.5 : 1.0; ctx.strokeRect(-tw * 0.5, -15, tw, 18);
-        ctx.fillStyle = b.isHero ? '#ffe9a3' : '#ecf2f0'; ctx.textAlign = 'center'; ctx.fillText(full, 0, -3);
-        ctx.restore();
+        const b = bubbles[i], alpha = Math.min(1, b.life / 0.75);
+        const sc = this.worldToScreen(b.x, b.z);
+        ctx.font = b.isHero ? '700 11px -apple-system,"Noto Sans TC",sans-serif' : '500 10.5px -apple-system,"Noto Sans TC",sans-serif';
+        const fullText = `${b.speaker}：「${b.text}」`;
+
+        // 自動中文斷行（最多 2 行，絕不破框！）
+        const lines = [];
+        let cur = '';
+        for (let ci = 0; ci < fullText.length; ci++) {
+          const nxt = cur + fullText[ci];
+          if (ctx.measureText(nxt).width > maxBoxW - padX * 2 && cur.length > 0) {
+            lines.push(cur);
+            cur = fullText[ci];
+            if (lines.length === 1) {
+              // 第 2 行若太長自動截斷加省略號
+              let rest = fullText.slice(ci);
+              while (rest.length > 4 && ctx.measureText(rest + '…').width > maxBoxW - padX * 2) rest = rest.slice(0, -1);
+              cur = rest.length < fullText.slice(ci).length ? (rest + '…') : rest;
+              break;
+            }
+          } else {
+            cur = nxt;
+          }
+        }
+        if (cur) lines.push(cur);
+
+        let boxW = 0;
+        for (let l = 0; l < lines.length; l++) boxW = Math.max(boxW, ctx.measureText(lines[l]).width);
+        boxW = Math.min(maxBoxW, Math.ceil(boxW + padX * 2));
+        const boxH = lines.length * lineH + 8;
+
+        // 嚴格夾限在螢幕安全區內，絕不跑出左右邊界或蓋住頂部按鈕！
+        let bx = Math.max(10, Math.min(vw - boxW - 10, sc.x - boxW * 0.5));
+        let by = Math.max(46, Math.min(vh - boxH - 46, sc.y - boxH - 22 - i * 4));
+
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = b.isHero ? 'rgba(24, 20, 12, 0.90)' : 'rgba(14, 19, 25, 0.84)';
+        ctx.strokeStyle = b.isHero ? 'rgba(242, 200, 82, 0.85)' : (b.mood === 'despair' ? 'rgba(140, 168, 196, 0.65)' : 'rgba(102, 212, 150, 0.68)');
+        ctx.lineWidth = b.isHero ? 1.3 : 1.0;
+        this._roundRect(ctx, bx, by, boxW, boxH, 6);
+        ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = b.isHero ? '#ffe9a8' : '#eaf2f0';
+        for (let l = 0; l < lines.length; l++) {
+          ctx.fillText(lines[l], bx + padX, by + 14 + l * lineH);
+        }
       }
       ctx.restore();
+    }
+
+    _roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
     }
 
     _drawAtmosphereScreen(ctx, lightState, dt) {
       const vw = this.viewW, vh = this.viewH;
       if (lightState.rainStrength > 0.05) {
-        ctx.save(); ctx.strokeStyle = `rgba(182, 206, 232, ${0.26 * lightState.rainStrength})`; ctx.lineWidth = 1.1; ctx.beginPath();
+        ctx.save(); ctx.strokeStyle = `rgba(176, 202, 228, ${0.22 * lightState.rainStrength})`; ctx.lineWidth = 1.0; ctx.beginPath();
         for (let i = 0; i < this.rainDrops.length; i++) {
           const r = this.rainDrops[i]; r.y += r.spd * dt; r.x -= r.spd * 0.16 * dt;
           if (r.y > 1) { r.y -= 1; r.x = Math.random(); } if (r.x < 0) r.x += 1;
-          ctx.moveTo(r.x * vw, r.y * vh); ctx.lineTo(r.x * vw - 5.5, r.y * vh + r.len);
+          ctx.moveTo(r.x * vw, r.y * vh); ctx.lineTo(r.x * vw - 5.2, r.y * vh + r.len);
         }
         ctx.stroke(); ctx.restore();
       }
       if (lightState.dawnGlow > 0.02) {
         ctx.save(); ctx.globalCompositeOperation = 'screen';
-        const g = ctx.createLinearGradient(vw, vh * 0.12, vw * 0.25, vh * 0.85);
-        g.addColorStop(0, `rgba(255, 244, 198, ${0.44 * lightState.dawnGlow})`); g.addColorStop(0.45, `rgba(255, 212, 128, ${0.18 * lightState.dawnGlow})`); g.addColorStop(1, 'rgba(255, 196, 98, 0.0)');
+        const g = ctx.createLinearGradient(vw, vh * 0.10, vw * 0.22, vh * 0.86);
+        g.addColorStop(0, `rgba(255, 240, 186, ${0.38 * lightState.dawnGlow})`);
+        g.addColorStop(0.45, `rgba(255, 204, 118, ${0.15 * lightState.dawnGlow})`);
+        g.addColorStop(1, 'rgba(255, 190, 92, 0.0)');
         ctx.fillStyle = g; ctx.fillRect(0, 0, vw, vh);
         for (let b = 0; b < 4; b++) {
-          const topX = vw * (0.76 + b * 0.08);
-          ctx.fillStyle = `rgba(255, 246, 212, ${(0.10 + (b % 2) * 0.04) * lightState.dawnGlow})`;
-          ctx.beginPath(); ctx.moveTo(topX, 0); ctx.lineTo(topX + vw * 0.09, 0); ctx.lineTo(topX - vw * 0.34, vh); ctx.lineTo(topX - vw * 0.48, vh); ctx.closePath(); ctx.fill();
+          const topX = vw * (0.74 + b * 0.085);
+          ctx.fillStyle = `rgba(255, 244, 206, ${(0.09 + (b % 2) * 0.035) * lightState.dawnGlow})`;
+          ctx.beginPath(); ctx.moveTo(topX, 0); ctx.lineTo(topX + vw * 0.085, 0); ctx.lineTo(topX - vw * 0.34, vh); ctx.lineTo(topX - vw * 0.46, vh); ctx.closePath(); ctx.fill();
         }
         ctx.restore();
       }
-      if (this.lightningFlash > 0.08) { ctx.save(); ctx.fillStyle = `rgba(218, 232, 255, ${this.lightningFlash * 0.22})`; ctx.fillRect(0, 0, vw, vh); ctx.restore(); }
+      if (this.lightningFlash > 0.08) { ctx.save(); ctx.fillStyle = `rgba(206, 224, 255, ${this.lightningFlash * 0.18})`; ctx.fillRect(0, 0, vw, vh); ctx.restore(); }
     }
 
     hitTestBanner(wx, wz) { for (let i = this._bannerRects.length - 1; i >= 0; i--) { const r = this._bannerRects[i]; if (wx >= r.x && wx <= r.x + r.w && wz >= r.z && wz <= r.z + r.h) return r.squadId; } return -1; }
@@ -6350,8 +6983,8 @@ body {
       const sx = mw / MAP.WORLD_W, sz = mh / MAP.WORLD_H;
       for (let i = 0; i < sim.squads.length; i++) {
         const sq = sim.squads[i]; if (sq.alive <= 0) continue;
-        mctx.fillStyle = sq.isTorchbearer ? '#ff5418' : (sq.isHero ? '#ffe052' : (sq.fCode === 0 ? '#d84038' : '#42c878'));
-        mctx.beginPath(); mctx.arc(sq.cx * sx, sq.cz * sz, sq.isHero || sq.isTorchbearer ? 4.2 : 3.0, 0, Math.PI * 2); mctx.fill();
+        mctx.fillStyle = sq.isTorchbearer ? '#ff5418' : (sq.isHero ? '#ffe052' : (sq.fCode === 0 ? '#e04e3e' : '#42d478'));
+        mctx.beginPath(); mctx.arc(sq.cx * sx, sq.cz * sz, sq.isHero || sq.isTorchbearer ? 4.0 : 2.8, 0, Math.PI * 2); mctx.fill();
       }
       const tl = this.screenToWorld(0, 0), br = this.screenToWorld(this.viewW, this.viewH);
       mctx.strokeStyle = '#ffe066'; mctx.lineWidth = 1.4;
@@ -6371,7 +7004,7 @@ body {
 (function (global) {
   'use strict';
 
-  const APP_VERSION = '1.0.1';
+  const APP_VERSION = '1.1.0';
   const GITHUB_REPO = 'KPOUadmchecker/Game-develop';
   const GITHUB_RAW_VERSION = `https://raw.githubusercontent.com/${GITHUB_REPO}/main/version.json`;
   const GITHUB_RAW_HTML = `https://raw.githubusercontent.com/${GITHUB_REPO}/main/game_develop.html`;
@@ -6433,14 +7066,14 @@ body {
     }
     function assert(cond, msg) { if (!cond) throw new Error(msg || '斷言失敗'); }
 
-    check('1. 聖盔谷拓撲', '3層峽谷要塞、5道門／斜道／排水道、5高台與6箭塔層級 100% 連通', () => {
-      assert(MAP.WALLS.length >= 20 && MAP.RAMPS.length === 5 && MAP.TOWERS_DEF.length === 6, '要塞工事數量異常');
+    check('1. 聖盔谷拓撲', '3層峽谷要塞、5道門／斜道／排水道、3露台與6箭塔層級 100% 連通', () => {
+      assert(MAP.WALLS.length >= 20 && MAP.RAMPS.length === 3 && MAP.TOWERS_DEF.length === 6, '要塞工事數量異常');
       for (let i = 0; i < MAP.GATES_DEF.length; i++) {
         const g = MAP.GATES_DEF[i];
         assert(MAP.getTierAt(g.x, g.z + 16) === g.tierFrom && MAP.getTierAt(g.x, g.z - 16) === g.tierTo, `${g.name} 層級錯位`);
       }
-      assert(MAP.getTierAt(496, 206) === 3, '閃耀洞穴佔領點層級異常');
-      return `${MAP.WALLS.length} 段石牆 / 5 門道 / 5 高台 / 6 防衛塔全數通過幾何驗證`;
+      assert(MAP.getTierAt(576, 212) === 3, '閃耀洞穴佔領點層級異常');
+      return `${MAP.WALLS.length} 段石牆 / 5 門道 / 3 露台 / 6 防衛塔全數通過幾何驗證`;
     });
 
     check('2. 排水道炸牆缺口', '火把狂戰士爆破後即時炸開 48m 缺口並重建流場、強獸人可順暢湧入', () => {
@@ -6449,7 +7082,7 @@ body {
       assert(!NAV.isGatePassableFor(bg, 'attacker'), '未炸前缺口不可通行');
       w.triggerCulvertExplosion(null);
       assert(MAP.dynamicState.culvertBreached && bg.state === 'BREACHED' && NAV.isGatePassableFor(bg, 'attacker'), '爆破後缺口未開啟');
-      const r = NAV.buildMacroRoute(276, 540, 276, 400, 'attacker', w.gates, w.corpseGrid);
+      const r = NAV.buildMacroRoute(266, 540, 266, 400, 'attacker', w.gates, w.corpseGrid);
       assert(!r.blockedByGateId && r.waypoints.length >= 2, '炸開後尋路未連通');
       MAP.resetDynamicTopology();
       return '爆破前封鎖 → 爆破後 48m 永久缺口即時連通流場';
@@ -6557,14 +7190,14 @@ body {
     check('12. 遠程精靈行為樹 (BT)', '精靈弓手射程內停步齊射並優先集火火把狂戰士', () => {
       const w = new SIM.SimWorld({ seed: 202611, scale: 'standard', playerFaction: 'defender' });
       const elf = w.squads.find(s => s.typeId === 'elven_archers');
-      const tb = w._spawnSquad('attacker', 'torchbearer', 276, 535, -Math.PI / 2, 10, { isTorchbearer: true });
+      const tb = w._spawnSquad('attacker', 'torchbearer', 266, 535, -Math.PI / 2, 10, { isTorchbearer: true });
       const initAmmo = elf.ammo; elf.reloadTimer = 0.05;
       for (let t = 0; t < 20; t++) w.step();
       assert(elf.ammo < initAmmo, '精靈弓手未對射程內火把狂戰士開火');
       return `精靈弓手自動攔截齊射（彈藥 ${initAmmo} → ${elf.ammo}，目標 HP ${Math.round(w.sHp[tb.startIdx])}）`;
     });
 
-    check('13. PBR 法線光影與著色器', 'WebGL2 法線動態光照、日夜交替參數與 12×8 中土精靈圖集', () => {
+    check('13. PBR 法線光影與著色器', 'WebGL2 Filmic 色調映射法線光照、動態排水道斷牆與 12×8 高對比精靈圖集', () => {
       const r = controllerRef && controllerRef.renderer;
       assert(r && r.normalCanvas && r.atlasCanvas.height === 768, '法線圖或 12 行精靈圖集異常');
       const lNight = r._computeDayNightLighting({ dayProgress: 0.0 }), lDawn = r._computeDayNightLighting({ dayProgress: 1.0 });
@@ -6572,11 +7205,11 @@ body {
       return `WebGL2=${r.useWebGL ? 'ON' : '2D-Fallback'}｜法線 900×760｜圖集 512×768｜黑夜→破曉色溫過渡正常`;
     });
 
-    check('14. 4 樂章交響 BGM 與擬音', '零依賴 Web Audio 四階段配樂切換與暴雨/號角/爆破事件掛載', () => {
+    check('14. 電影級深沉氛圍配樂與暴雨音景', '零依賴 Web Audio 四階段配樂切換與暴雨/號角/爆破事件掛載', () => {
       const a = controllerRef && controllerRef.sfx;
       assert(a && global.HELMS_DEEP_AUDIO && Object.keys(global.HELMS_DEEP_AUDIO.SCORES).length === 4, '配樂樂章不完整');
       a.setMood('dawn_charge'); assert(a.mood === 'dawn_charge', 'BGM 情緒切換失敗');
-      return '4 樂章管弦音序器 (calm_storm / siege_combat / desperate_breach / dawn_charge) 就緒';
+      return '4 階段溫暖低頻弦樂長音與粉紅噪音暴雨音場就緒（零刺耳8-bit方波）';
     });
 
     check('15. 確定性同步驗證', '相同種子雙沙盒獨立推進 60 幀，世界狀態雜湊值完全一致', () => {
@@ -6948,28 +7581,28 @@ body {
       for (let i = 0; i < this.sim.squads.length; i++) { if (this.sim.squads[i].faction === 'attacker') atkAlive += this.sim.squads[i].alive; else defAlive += this.sim.squads[i].alive; }
       const atkTotalRem = atkAlive + this.sim.attackerReservePool;
       const ratioAtk = document.getElementById('ratioAtk'); if (ratioAtk) ratioAtk.style.width = `${Math.min(96, Math.max(4, (atkAlive / Math.max(1, atkAlive + defAlive)) * 100))}%`;
-      const counts = document.getElementById('troopCounts'); if (counts) counts.textContent = `守 ${defAlive} vs 艾辛格 ${atkTotalRem} (場上${atkAlive})`;
+      const counts = document.getElementById('troopCounts'); if (counts) counts.textContent = `守 ${defAlive} vs 攻 ${atkTotalRem}`;
 
       const timerEl = document.getElementById('battleTimer');
       if (timerEl) {
-        if (this.sim.dawnTriggered) { timerEl.textContent = '🌅 第五日黎明・鐵騎衝鋒!'; timerEl.classList.add('dawn'); }
-        else { const rem = Math.max(0, Math.ceil(this.sim.dawnTime - this.sim.time)); timerEl.textContent = `${this.sim.dayProgress > 0.72 ? '🌄' : '🌧'} 黎明 ${String(Math.floor(rem / 60)).padStart(2, '0')}:${String(rem % 60).padStart(2, '0')}`; timerEl.classList.remove('dawn'); }
+        if (this.sim.dawnTriggered) { timerEl.textContent = '🌅 破曉鐵騎!'; timerEl.classList.add('dawn'); }
+        else { const rem = Math.max(0, Math.ceil(this.sim.dawnTime - this.sim.time)); timerEl.textContent = `${this.sim.dayProgress > 0.72 ? '🌄' : '🌧'}${String(Math.floor(rem / 60)).padStart(2, '0')}:${String(rem % 60).padStart(2, '0')}`; timerEl.classList.remove('dawn'); }
       }
       const capEl = document.getElementById('honmaruStatus');
-      if (capEl) { const pct = Math.round((this.sim.honmaruCapture / MAP.GLITTERING_CAVES.captureDuration) * 100); capEl.textContent = pct > 0 ? `洞穴危急 ${pct}%` : (this.sim.culvertBreached ? '溪谷牆已破' : '閃耀洞穴安泰'); capEl.classList.toggle('danger', pct > 0 || this.sim.culvertBreached); }
+      if (capEl) { const pct = Math.round((this.sim.honmaruCapture / MAP.GLITTERING_CAVES.captureDuration) * 100); capEl.textContent = pct > 0 ? `洞穴 ${pct}%` : (this.sim.culvertBreached ? '缺口已破' : '洞穴安泰'); capEl.classList.toggle('danger', pct > 0 || this.sim.culvertBreached); }
 
       const perfEl = document.getElementById('menuCorpseStatus');
       if (perfEl) { const tm = this.renderer.getCorpseTelemetry(); perfEl.textContent = `幀率 ${tm.fps} FPS｜屍骸 ${tm.activeCorpses}/${tm.corpseCap}｜波次 #${this.sim.waveNumber}｜日夜 ${Math.round(this.sim.dayProgress * 100)}%`; }
 
       document.querySelectorAll('[data-action="set-speed"]').forEach(btn => { const spd = parseFloat(btn.dataset.speed || '1'); btn.classList.toggle('active', (spd === 0 && this.paused) || (!this.paused && Math.abs(this.speed - spd) < 0.05)); });
-      const bgmBtn = document.getElementById('btnBgm'); if (bgmBtn) { bgmBtn.classList.toggle('active', this.sfx.bgmEnabled); bgmBtn.textContent = this.sfx.bgmEnabled ? '🎵 BGM:開' : '🎵 BGM:關'; }
-      const sfxBtn = document.getElementById('btnSfx'); if (sfxBtn) { sfxBtn.classList.toggle('active', this.sfx.sfxEnabled); sfxBtn.textContent = this.sfx.sfxEnabled ? '🔊 音效' : '🔇 靜音'; }
-      const multiBtn = document.getElementById('btnMultiLock'); if (multiBtn) { multiBtn.classList.toggle('active', this.lockMultiMode); multiBtn.textContent = this.lockMultiMode ? '連操:鎖定' : '連操/多選'; }
+      const bgmBtn = document.getElementById('btnBgm'); if (bgmBtn) { bgmBtn.classList.toggle('active', this.sfx.bgmEnabled); bgmBtn.textContent = this.sfx.bgmEnabled ? '🎵配樂:開' : '🎵配樂:關'; }
+      const sfxBtn = document.getElementById('btnSfx'); if (sfxBtn) { sfxBtn.classList.toggle('active', this.sfx.sfxEnabled); sfxBtn.textContent = this.sfx.sfxEnabled ? '🔊' : '🔇'; }
+      const multiBtn = document.getElementById('btnMultiLock'); if (multiBtn) { multiBtn.classList.toggle('active', this.lockMultiMode); multiBtn.textContent = this.lockMultiMode ? '連操:鎖' : '連操'; }
       const hornBtn = document.getElementById('btnHorn');
       if (hornBtn) {
         const cd = Math.ceil(this.sim.hornCd[this.sim.playerFaction]), locked = this.sim.playerFaction === 'defender' && !this.sim.hornUnlocked && this.sim.time < 45;
         hornBtn.disabled = cd > 0 || locked; hornBtn.classList.toggle('active', this.sim.hornBuffTimer[this.sim.playerFaction] > 0);
-        hornBtn.textContent = cd > 0 ? `📯 號角 ${cd}s` : (locked ? '📯 蓄勢中' : '📯 聖盔號角');
+        hornBtn.textContent = cd > 0 ? `📯 ${cd}s` : (locked ? '📯 蓄勢' : '📯 號角');
       }
 
       const heroStrip = document.getElementById('heroStrip');
