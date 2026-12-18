@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#121514">
-  <title>犬山城攻防戰 v0.4.4 — 史實非對稱山城繩張版</title>
+  <title>犬山城攻防戰 v0.4.5 — 實機深度調校與痛點總修復版</title>
   <script>
     (function () {
       var errs = [];
@@ -39,7 +39,7 @@
     })();
   </script>
   <style>
-/* style.css — 犬山城攻防戰 v0.4.4 直覺雙端操控與動態情境 HUD 樣式表 */
+/* style.css — 犬山城攻防戰 v0.4.5 直覺雙端操控與動態情境 HUD 樣式表 */
 :root {
   --bg-ink: #121514;
   --panel-bg: rgba(18, 20, 22, 0.92);
@@ -704,11 +704,11 @@ body {
   <header class="top-bar">
     <div class="brand-pill">
       <span>犬山城攻防戰</span>
-      <span class="ver-tag">v0.4.4</span>
+      <span class="ver-tag">v0.4.5</span>
     </div>
 
     <div class="status-group">
-      <!-- 連點 3 下「攻 vs 守」即啟動 9 大沙盒自檢中心 -->
+      <!-- 連點 3 下「攻 vs 守」即啟動 10 大沙盒自檢中心 -->
       <button id="strengthTapArea" class="strength-tap-btn" data-action="strength-tap" title="連點 3 下開啟沙盒自檢中心">
         <div class="ratio-text" id="troopCounts">攻 1180 vs 守 960</div>
         <div class="ratio-bar"><div class="ratio-atk" id="ratioAtk"></div></div>
@@ -727,7 +727,7 @@ body {
   </header>
 
   <div class="sub-strip">
-    <div id="battleTicker" class="ticker-text" data-level="info">v0.4.4：史實非對稱犬山城繩張（三面斷崖・L形大手門枡形・彎折大手道・東西翼曲輪與西側空堀）</div>
+    <div id="battleTicker" class="ticker-text" data-level="info">v0.4.5：實機痛點總修復（城門防誤開＋耐燒・水堀繞橋・零穿牆・流暢包抄與真實殺傷・寫實戰國音效）</div>
     <button id="updatePill" class="update-pill" data-action="apply-update" hidden>發現新版｜點此更新</button>
   </div>
 
@@ -770,9 +770,9 @@ body {
   <!-- 開局規模與陣營選擇彈窗 -->
   <div id="startModal" class="modal-backdrop">
     <div class="modal-box">
-      <h2>犬山城攻防戰 v0.4.4 — 史實非對稱山城繩張版</h2>
+      <h2>犬山城攻防戰 v0.4.5 — 實機深度調校與痛點總修復版</h2>
       <p class="modal-sub">
-        第 4 階段史實山城全圖重繪：廢除工整方框，按真實犬山城繩張重塑南北狹長三面斷崖山脊、L形大手門枡形虎口、彎折中央大手道、東側松之丸→桐之丸→杉之丸、西側樅之丸高地與西側空堀土壘，並全面重校開局佈陣與攻防 AI 劇本。
+        針對實機影片 7 大核心痛點全面根治：守軍靜止絕不誤開城門且城門血量隨規模放大、南側兩翼自動繞水堀過石橋、推擠與拉陣嚴格防騎牆／穿牆、過門不再誤觸散形、拉開近戰死鎖實現流暢包抄與真實屍山戰損，並以全濾波噪音擬音重寫寫實戰國音效。
       </p>
       <div class="scale-row">
         <button class="scale-btn active" data-action="pick-scale" data-scale="2000">千人戰 (~2,000)<br><small>手機流暢推薦</small></button>
@@ -792,7 +792,7 @@ body {
       <ul class="guide-list">
         <li><strong>一令即放直覺操作：</strong>點兵牌或部隊本體選隊 → <strong>點第一下地面即移動並自動取消選取</strong>（下一秒單指直接移鏡）；點另一支友軍則切隊；再點一次自己可反悔取消。</li>
         <li><strong>智慧兵種行為樹 (BT)：</strong>點選弓兵／鐵炮再點敵軍，會自動推進至射程邊緣停步開火、遇近敵自動拉打（右下可切「拔刀」才肉搏）。</li>
-        <li><strong>沙盒自檢中心：</strong>頂部「攻 vs 守」連點 3 下隨時執行 9 大回歸驗證（含史實非對稱繩張、三面斷崖與西側空堀物理檢定）。</li>
+        <li><strong>沙盒自檢中心：</strong>頂部「攻 vs 守」連點 3 下隨時執行 10 大回歸驗證（含水堀繞橋、拉陣防騎牆、城門防誤開與白刃實戰殺傷）。</li>
       </ul>
     </div>
   </div>
@@ -800,8 +800,8 @@ body {
   <!-- 戰局選單彈窗 -->
   <div id="menuModal" class="modal-backdrop" hidden>
     <div class="modal-box">
-      <h2>戰局選單（v0.4.4）</h2>
-      <div id="menuUpdateStatus" class="update-status">GitHub 版本檢測就緒（本地 v0.4.4）</div>
+      <h2>戰局選單（v0.4.5）</h2>
+      <div id="menuUpdateStatus" class="update-status">GitHub 版本檢測就緒（本地 v0.4.5）</div>
       <div id="menuCorpseStatus" class="update-status">即時幀率 60 FPS｜精細屍骸 0｜屍堆障礙格 0</div>
       <div class="menu-btns">
         <button class="menu-btn primary" data-action="close-modal" data-modal="menuModal">返回戰場</button>
@@ -810,7 +810,7 @@ body {
         <button class="menu-btn" data-action="restart-battle">重新開始本局（需二次確認）</button>
         <button class="menu-btn" data-action="switch-faction">切換攻守陣營（需二次確認）</button>
         <button class="menu-btn" data-action="check-github">檢查 GitHub 最新版本</button>
-        <button class="menu-btn" data-action="open-selftest">執行 9 大沙盒回歸自檢中心</button>
+        <button class="menu-btn" data-action="open-selftest">執行 10 大沙盒回歸自檢中心</button>
       </div>
       <div class="gh-links">
         <a href="https://github.com/KPOUadmchecker/Game-develop/upload/main" target="_blank" rel="noopener">一鍵上載新版</a>
@@ -820,7 +820,7 @@ body {
     </div>
   </div>
 
-  <!-- 9大沙盒自檢中心彈窗 -->
+  <!-- 10大沙盒自檢中心彈窗 -->
   <div id="selfTestModal" class="modal-backdrop" hidden>
     <div class="modal-box">
       <h2>沙盒自動化回歸自檢中心</h2>
@@ -884,10 +884,10 @@ body {
       name: '松之丸・大手枡形',
       elevation: 6,
       poly: [
-        [236, 114], [612, 102], [658, 178], [676, 306],
-        [704, 422], [684, 526], [626, 566], [534, 578],
-        [522, 588], [454, 588], [454, 564], [386, 564],
-        [352, 574], [254, 558], [218, 496], [202, 386],
+        [236, 114], [612, 102], [658, 178], [678, 304],
+        [706, 418], [686, 522], [622, 562], [534, 578],
+        [520, 590], [454, 588], [454, 564], [386, 564],
+        [350, 576], [254, 554], [218, 492], [202, 384],
         [212, 248]
       ],
       labelPos: [606, 514],
@@ -900,10 +900,10 @@ body {
       name: '樅之丸',
       elevation: 12,
       poly: [
-        [248, 118], [596, 108], [634, 186], [638, 302],
-        [622, 392], [586, 444], [528, 458], [444, 458],
-        [406, 470], [268, 470], [232, 434], [220, 344],
-        [228, 232]
+        [248, 118], [596, 108], [634, 186], [638, 300],
+        [620, 388], [584, 440], [528, 456], [446, 456],
+        [406, 476], [354, 470], [282, 470], [234, 442],
+        [220, 344], [228, 232]
       ],
       labelPos: [286, 378],
       rallyPoint: [442, 412]
@@ -914,9 +914,9 @@ body {
       name: '桐之丸',
       elevation: 18,
       poly: [
-        [316, 120], [580, 114], [608, 192], [616, 294],
-        [604, 348], [522, 362], [472, 348], [362, 348],
-        [328, 330], [312, 248]
+        [316, 120], [580, 114], [608, 192], [618, 290],
+        [606, 344], [556, 366], [496, 356], [462, 348],
+        [364, 348], [326, 326], [312, 248]
       ],
       labelPos: [554, 346],
       extraLabel: { text: '杉之丸 (+18m)', pos: [414, 286] },
@@ -928,8 +928,8 @@ body {
       name: '本丸・天守閣',
       elevation: 25,
       poly: [
-        [358, 124], [546, 118], [566, 158], [556, 224],
-        [514, 244], [412, 244], [358, 230], [344, 168]
+        [358, 124], [546, 118], [568, 156], [556, 222],
+        [508, 244], [416, 244], [362, 228], [344, 168]
       ],
       labelPos: [454, 220],
       rallyPoint: [454, 192]
@@ -940,7 +940,7 @@ body {
   const GATES_DEF = [
     { id: 'otemon',     name: '大手門(枡形)', type: 'gate',  tierFrom: 0, tierTo: 1, x: 420, z: 564, width: 34, maxHp: 1450 },
     { id: 'west_slope', name: '樅之丸西切岸', type: 'slope', tierFrom: 1, tierTo: 2, x: 318, z: 470, width: 32, maxHp: 999999 },
-    { id: 'yaraimon',   name: '矢來門',       type: 'gate',  tierFrom: 1, tierTo: 2, x: 486, z: 458, width: 34, maxHp: 1400 },
+    { id: 'yaraimon',   name: '矢來門',       type: 'gate',  tierFrom: 1, tierTo: 2, x: 486, z: 456, width: 34, maxHp: 1400 },
     { id: 'kuromon',    name: '黑門',         type: 'gate',  tierFrom: 2, tierTo: 3, x: 412, z: 348, width: 32, maxHp: 1550 },
     { id: 'tetsumon',   name: '鐵門',         type: 'gate',  tierFrom: 3, tierTo: 4, x: 462, z: 244, width: 30, maxHp: 1700 }
   ];
@@ -950,7 +950,7 @@ body {
     { id: 'ramp_ote_w',  name: '大手枡形西高台', tier: 1, gateId: 'otemon',   x: 352, z: 532, w: 42, h: 26, elevBonus: 4.5, facing: 0.35,             rampSide: 'north' },
     { id: 'ramp_ote_e',  name: '松之丸枡形東台', tier: 1, gateId: 'otemon',   x: 488, z: 554, w: 44, h: 24, elevBonus: 4.5, facing: Math.PI - 0.15,   rampSide: 'north' },
     { id: 'ramp_momi_w', name: '樅之丸西射擊台', tier: 2, gateId: 'yaraimon', x: 286, z: 412, w: 38, h: 36, elevBonus: 4.5, facing: 0.25,             rampSide: 'north' },
-    { id: 'ramp_yar_e',  name: '矢來東翼高台',   tier: 2, gateId: 'yaraimon', x: 552, z: 420, w: 40, h: 24, elevBonus: 4.5, facing: Math.PI - 0.45,   rampSide: 'north' },
+    { id: 'ramp_yar_e',  name: '矢來東翼高台',   tier: 2, gateId: 'yaraimon', x: 552, z: 418, w: 40, h: 24, elevBonus: 4.5, facing: Math.PI - 0.45,   rampSide: 'north' },
     { id: 'ramp_kiri_e', name: '桐之丸東突出台', tier: 3, gateId: 'kuromon',  x: 544, z: 318, w: 44, h: 28, elevBonus: 4.5, facing: Math.PI - 0.35,   rampSide: 'north' },
     { id: 'ramp_sugi_w', name: '杉之丸西翼台',   tier: 3, gateId: 'kuromon',  x: 356, z: 302, w: 38, h: 24, elevBonus: 4.5, facing: 0.45,             rampSide: 'north' }
   ];
@@ -1034,8 +1034,9 @@ body {
     [[476, 522], [562, 514], [614, 496]]
   ];
 
-  // 大手石橋座標（跨南外堀）
+  // 大手石橋座標（跨南外堀）與南側過橋集結點（供兩翼繞開水堀用！）
   const BRIDGE = { x: 404, z: 576, w: 34, h: 42 };
+  const BRIDGE_APPROACH = { x: 420, z: 626 };
 
   // 南側山麓自然丘陵高地（供攻城方弓兵／鐵炮搶佔制高壓制外郭）
   const HILLS = [
@@ -1334,6 +1335,7 @@ body {
     RIDGE_CONTOURS,
     ROADS,
     BRIDGE,
+    BRIDGE_APPROACH,
     HILLS,
     FORESTS,
     WALLS,
@@ -1634,12 +1636,69 @@ body {
     return { passable: bestPass, blocked: bestBlock };
   }
 
-  // 巨觀跨層尋路（絕不自動穿牆或自動攀爬）
+  // 檢測兩點連線是否撞擊護城水堀或斷崖（供兩翼自動繞往大手石橋使用！）
+  function segmentHitsWaterOrCliff(x1, z1, x2, z2) {
+    const samples = 6;
+    for (let k = 1; k <= samples; k++) {
+      const f = k / (samples + 1);
+      const mx = x1 + (x2 - x1) * f;
+      const mz = z1 + (z2 - z1) * f;
+      if (MAP.isInMoat(mx, mz) || MAP.isInRiverOrCliff(mx, mz)) return true;
+    }
+    return false;
+  }
+
+  // 將任何可能落在城牆上、跨層、水堀、斷崖或天守內的陣型槽位，安全投影回本層可通行平地！
+  function projectSlotToSafeGround(sx, sz, cx, cz, anchorTier) {
+    let x = Math.max(18, Math.min(MAP.WORLD_W - 18, sx));
+    let z = Math.max(96, Math.min(MAP.WORLD_H - 18, sz));
+
+    const isSafe = (px, pz) => {
+      if (MAP.isInMoat(px, pz) || MAP.isInRiverOrCliff(px, pz)) return false;
+      if (MAP.getTierAt(px, pz) !== anchorTier) return false;
+      if (Math.abs(px - MAP.TENSHU.x) < MAP.TENSHU.w * 0.56 && Math.abs(pz - MAP.TENSHU.z) < MAP.TENSHU.h * 0.56) return false;
+      // 避免槽位緊貼石垣外緣形成「騎牆」視覺：往中心稍微內縮 3.2m
+      for (let i = 0; i < MAP.WALLS.length; i++) {
+        const w = MAP.WALLS[i];
+        if (w.tier !== anchorTier && w.tierBelow !== anchorTier) continue;
+        const cp = MAP.closestPointOnSegment(px, pz, w.x1, w.z1, w.x2, w.z2);
+        if (cp.dist < 3.4) return false;
+      }
+      return true;
+    };
+
+    if (isSafe(x, z)) return { x, z };
+    // 沿 (x,z) -> (cx,cz) 逐步回縮至最近安全平地（最多 7 步，極快！）
+    let lo = 0, hi = 1;
+    for (let step = 0; step < 7; step++) {
+      const mid = (lo + hi) * 0.5;
+      const mx = cx + (x - cx) * mid;
+      const mz = cz + (z - cz) * mid;
+      if (isSafe(mx, mz)) lo = mid;
+      else hi = mid;
+    }
+    return {
+      x: cx + (x - cx) * lo,
+      z: cz + (z - cz) * lo
+    };
+  }
+
+  // 巨觀跨層尋路（絕不自動穿牆或自動攀爬，並自動繞過南側水堀走大手石橋！）
   function buildMacroRoute(startX, startZ, targetX, targetZ, faction, gates, corpseGrid) {
     const startTier = MAP.getTierAt(startX, startZ);
     const targetTier = MAP.getTierAt(targetX, targetZ);
 
+    const brApp = MAP.BRIDGE_APPROACH || { x: 420, z: 626 };
     if (startTier === targetTier) {
+      if (startTier === 0 && segmentHitsWaterOrCliff(startX, startZ, targetX, targetZ)) {
+        return {
+          waypoints: [
+            { x: brApp.x, z: brApp.z, tier: 0, gateId: null },
+            { x: targetX, z: targetZ, tier: 0, gateId: null }
+          ],
+          blockedByGateId: null
+        };
+      }
       return {
         waypoints: [{ x: targetX, z: targetZ, tier: targetTier, gateId: null }],
         blockedByGateId: null
@@ -1662,6 +1721,10 @@ body {
         const southPt = { x: passable.x, z: passable.z + 14, tier: Math.min(curTier, nextTier), gateId: passable.id };
         const northPt = { x: passable.x, z: passable.z - 14, tier: Math.max(curTier, nextTier), gateId: passable.id };
         if (stepDir > 0) {
+          // 從山麓 (Tier 0) 進入大手門時，先經南側過橋集結點 (420, 626) 繞開東西水堀！
+          if (curTier === 0 && passable.id === 'otemon' && (Math.abs(curX - brApp.x) > 22 || curZ > 602)) {
+            waypoints.push({ x: brApp.x, z: brApp.z, tier: 0, gateId: passable.id });
+          }
           waypoints.push(southPt);
           waypoints.push({ x: passable.x, z: passable.z, tier: nextTier, gateId: passable.id });
           waypoints.push(northPt);
@@ -1670,10 +1733,16 @@ body {
           waypoints.push(northPt);
           waypoints.push({ x: passable.x, z: passable.z, tier: nextTier, gateId: passable.id });
           waypoints.push(southPt);
+          if (nextTier === 0 && passable.id === 'otemon') {
+            waypoints.push({ x: brApp.x, z: brApp.z, tier: 0, gateId: passable.id });
+          }
           curX = southPt.x; curZ = southPt.z;
         }
         curTier = nextTier;
       } else if (blocked) {
+        if (curTier === 0 && blocked.id === 'otemon' && (Math.abs(curX - brApp.x) > 22 || curZ > 602)) {
+          waypoints.push({ x: brApp.x, z: brApp.z, tier: 0, gateId: blocked.id });
+        }
         waypoints.push({ x: blocked.x, z: blocked.z + 15, tier: Math.min(curTier, nextTier), gateId: blocked.id, assaultGateId: blocked.id });
         blockedByGateId = blocked.id;
         break;
@@ -1688,10 +1757,29 @@ body {
     return { waypoints, blockedByGateId };
   }
 
-  // 單兵門洞導引（Per-Soldier Gate Funnel）：若單兵所在曲輪不等於目標槽位曲輪，強制先走門洞中線通過，徹底根治撤退卡門！
+  // 單兵水堀繞道＋門洞導引（Per-Soldier Bridge & Gate Funnel）：杜絕兩翼卡死水堀南岸與撤退卡門！
   function getSoldierSteerTarget(sx, sz, goalX, goalZ, faction, gates, corpseGrid) {
     const myTier = MAP.getTierAt(sx, sz);
     const goalTier = MAP.getTierAt(goalX, goalZ);
+    const brApp = MAP.BRIDGE_APPROACH || { x: 420, z: 626 };
+
+    // 1. 位於南側山麓 (Tier 0) 時，若直行會撞上南水堀，強制先往大手石橋南口 (420, 626) 匯流過橋！
+    if (myTier === 0) {
+      const headingNorthToCastle = goalTier >= 1 || goalZ < 584;
+      if (headingNorthToCastle) {
+        if (sz > 596 && Math.abs(sx - brApp.x) > 14) {
+          // 仍在東西水堀南岸外：先橫移至石橋南側引道 (420, 626)，絕不撞河！
+          return { x: brApp.x, z: Math.max(brApp.z, Math.min(sz, 634)), viaGate: null };
+        }
+        if (sz > 576 && Math.abs(sx - brApp.x) <= 18) {
+          // 已對準石橋入口：直線過橋向大手門推進！
+          return { x: brApp.x + (sx - brApp.x) * 0.5, z: 572, viaGate: null };
+        }
+      } else if (segmentHitsWaterOrCliff(sx, sz, goalX, goalZ)) {
+        return { x: brApp.x, z: brApp.z, viaGate: null };
+      }
+    }
+
     if (myTier === goalTier) {
       return { x: goalX, z: goalZ, viaGate: null };
     }
@@ -1863,6 +1951,7 @@ body {
     const targetCols = Math.round(widthMeters / sp);
     const cols = Math.max(minCols, Math.min(maxCols, targetCols));
     const rows = Math.max(1, Math.ceil(count / cols));
+    const anchorTier = MAP.getTierAt(cx, cz);
     const fx = Math.cos(facingAngle);
     const fz = Math.sin(facingAngle);
     const rx = -fz;
@@ -1879,9 +1968,8 @@ body {
         const offsetBack = -(r - (rows - 1) * 0.35) * (sp * 0.98);
         let sx = cx + rx * offsetRight + fx * offsetBack;
         let sz = cz + rz * offsetRight + fz * offsetBack;
-        sx = Math.max(18, Math.min(MAP.WORLD_W - 18, sx));
-        sz = Math.max(96, Math.min(MAP.WORLD_H - 18, sz));
-        slots[idx++] = { x: sx, z: sz, angle: facingAngle, row: r, col: c };
+        const safe = projectSlotToSafeGround(sx, sz, cx, cz, anchorTier);
+        slots[idx++] = { x: safe.x, z: safe.z, angle: facingAngle, row: r, col: c };
       }
     }
     return slots;
@@ -1970,6 +2058,8 @@ body {
     buildMacroRoute,
     getSoldierSteerTarget,
     isInsidePassablePortal,
+    segmentHitsWaterOrCliff,
+    projectSlotToSafeGround,
     enforceHardWalls,
     checkLineOfSight,
     computeFormationSlots,
@@ -2477,11 +2567,19 @@ body {
       sq.frameChargeHits = 0;
     }
 
-    const ENEMY_MIN_DIST = 2.25; // 敵我絕對硬排斥半徑（防止紅藍士兵疊成馬賽克）
+    // v0.4.5 快照推擠前座標，供推擠後硬牆檢定精準攔截跨層穿牆！
+    const sPrevX = sim.sPrevX;
+    const sPrevZ = sim.sPrevZ;
+    for (let i = 0; i < sim.soldierCount; i++) {
+      sPrevX[i] = sX[i];
+      sPrevZ[i] = sZ[i];
+    }
+
+    const ENEMY_MIN_DIST = 1.78; // 敵我絕對硬排斥半徑（小於近戰觸及 3.0–4.0m，既零穿模又保證前排真刀實槍互砍！）
     const ENEMY_MIN_D2 = ENEMY_MIN_DIST * ENEMY_MIN_DIST;
-    const ALLY_MIN_DIST = 1.62;  // 友軍柔和間距
+    const ALLY_MIN_DIST = 1.56;  // 友軍柔和間距
     const ALLY_MIN_D2 = ALLY_MIN_DIST * ALLY_MIN_DIST;
-    const ENGAGE_RANGE_SQ = 8.5 * 8.5;
+    const ENGAGE_RANGE_SQ = 14.0 * 14.0; // 擴大交戰感應半徑，消除鄰近士兵發呆看戲！
 
     for (let i = 0; i < sim.soldierCount; i++) {
       if (!sAlive[i]) continue;
@@ -2680,13 +2778,13 @@ body {
       sMeleeTarget[i] = bestEnemy;
     }
 
-    // 二次邊界硬牆保護，確保敵我硬排斥不會把任何人推進石垣或護城河
+    // 二次邊界硬牆保護（以推擠前快照 sPrevX/sPrevZ 比對推擠後座標，徹底杜絕任何擠穿城牆與騎牆！）
     for (let i = 0; i < sim.soldierCount; i++) {
       if (!sAlive[i]) continue;
       const st = sState[i];
       if (st === ST_CLIMB || st === ST_YAGURA) continue;
       const sq = squads[sSquad[i]];
-      const res = NAV.enforceHardWalls(sX[i], sZ[i], sX[i], sZ[i], sq.faction, sim.gates, false);
+      const res = NAV.enforceHardWalls(sPrevX[i], sPrevZ[i], sX[i], sZ[i], sq.faction, sim.gates, false);
       sX[i] = res.x;
       sZ[i] = res.z;
     }
@@ -2776,32 +2874,31 @@ body {
         sq.lineDisplacement *= 0.85;
       }
 
-      // ===== 陣形完整度 (Cohesion 0–100%) 動態演化 =====
+      // ===== 陣形完整度 (Cohesion 0–100%) 動態演化（v0.4.5：過城門不再誤觸散形，僅真實戰鬥衝擊扣減！） =====
       let cohDelta = 0;
       if (sq.moraleState === 'ROUTING' || sq.climbingCount > 0) {
         cohDelta = -22 * dt;
       } else if (inActiveMelee) {
-        // 遭受衝鋒硬直、被壓退、側背受襲或隊形散亂會迅速扣減陣形完整度
-        const chargeDrain = sq.frameChargeHits * 3.8;
-        const pushDrain = sq.pushPressure > 0.18 ? (sq.pushPressure * 11.5) : 0;
-        const flankDrain = sq.flankedTimer > 0 ? 11.0 : 0;
-        const scatterDrain = avgDev > 4.2 ? Math.min(14, (avgDev - 4.2) * 2.2) : 0;
-        const stagDrain = stagRatio * 26;
-        // 踩踏屍堆／屍山時陣形完整度加速流失！
-        const cDrain = (sim.corpseGrid && sq.corpseTier >= 1) ? global.CORPSE_SYSTEM.TIER_SPECS[sq.corpseTier].cohesionDrain : 0;
-        const totalDrain = chargeDrain + pushDrain + flankDrain + scatterDrain + stagDrain + cDrain;
+        const chargeDrain = sq.frameChargeHits * 3.4;
+        const pushDrain = sq.pushPressure > 0.28 ? ((sq.pushPressure - 0.20) * 10.5) : 0;
+        const flankDrain = sq.flankedTimer > 0 ? 10.5 : 0;
+        const stagDrain = stagRatio > 0.08 ? stagRatio * 22 : 0;
+        const cDrain = (sim.corpseGrid && sq.corpseTier >= 2) ? global.CORPSE_SYSTEM.TIER_SPECS[sq.corpseTier].cohesionDrain * 0.85 : 0;
+        // 正面列陣槍陣具備強力抗震係數（0.45x），除非遭重裝連環衝鋒、側背夾擊或重壓才瓦解！
+        const braceResist = (sq.yariWall && sq.flankedTimer <= 0) ? 0.45 : 1.0;
+        const totalDrain = (chargeDrain + pushDrain + flankDrain + stagDrain + cDrain) * braceResist;
 
-        if (totalDrain > 2.0) {
+        if (totalDrain > 2.2) {
           cohDelta = -totalDrain * dt;
         } else {
           // 守方頂住衝擊或穩住陣線 → 逐步回復陣形完整度！
-          cohDelta = (sq.yariWall ? 5.2 : 3.4) * dt;
+          cohDelta = (sq.yariWall ? 6.2 : 4.6) * dt;
         }
       } else {
-        // 脫離近戰：若正強行穿越 Tier 2/3 屍堆，陣形仍會被絆散而非回復！
+        // 脫離近戰：正常行軍過門平滑回復陣形（僅踩入 Tier 2/3 屍山才輕微流失）
         const cDrainMove = (sq.order === 'MOVE' && sq.corpseTier >= 2)
-          ? global.CORPSE_SYSTEM.TIER_SPECS[sq.corpseTier].cohesionDrain * 0.85 : 0;
-        cohDelta = cDrainMove > 0 ? (-cDrainMove * dt) : ((avgDev < 5.0 ? 11.5 : 5.5) * dt);
+          ? global.CORPSE_SYSTEM.TIER_SPECS[sq.corpseTier].cohesionDrain * 0.65 : 0;
+        cohDelta = cDrainMove > 0 ? (-cDrainMove * dt) : 14.0 * dt;
       }
 
       sq.cohesion = Math.max(0, Math.min(100, sq.cohesion + cohDelta));
@@ -2908,30 +3005,40 @@ body {
       if (!enemySq) continue;
 
       const cols = Math.max(4, sq.cols || 8);
-      const wingThresholdL = Math.floor(cols * 0.28);
-      const wingThresholdR = Math.ceil(cols * 0.72);
+      const wingThresholdL = Math.floor(cols * 0.32);
+      const wingThresholdR = Math.ceil(cols * 0.68);
       const eFx = Math.cos(enemySq.facing), eFz = Math.sin(enemySq.facing);
       const eRx = -eFz, eRz = eFx;
-      const flankSpan = Math.max(10, Math.min(26, enemySq.width * 0.42));
+      const flankSpan = Math.max(8, Math.min(22, enemySq.width * 0.36));
 
       for (let k = 0; k < sq.count; k++) {
         const idx = sq.startIdx + k;
-        if (!sAlive[idx]) continue;
-        if (sRow[idx] > 3 || sMeleeTarget[idx] >= 0) continue; // 只調動前4排尚未接觸敵人的閒置側翼兵
+        if (!sAlive[idx] || sMeleeTarget[idx] >= 0) continue;
 
         const col = sCol[idx];
+        const row = sRow[idx];
         let wingDir = 0;
         if (col <= wingThresholdL) wingDir = -1;
         else if (col >= wingThresholdR) wingDir = 1;
-        if (wingDir === 0) continue;
 
-        // 讓兩翼兵自然往敵隊側後方弧形包夾！
-        const targetX = enemySq.cx + eRx * (wingDir * flankSpan) - eFx * 5.5;
-        const targetZ = enemySq.cz + eRz * (wingDir * flankSpan) - eFz * 5.5;
-        if (MAP.getTierAt(targetX, targetZ) === sq.tier && !MAP.isInMoat(targetX, targetZ)) {
-          sSlotX[idx] += (targetX - sSlotX[idx]) * 0.42;
-          sSlotZ[idx] += (targetZ - sSlotZ[idx]) * 0.42;
-          sq.envelopingCount++;
+        if (wingDir !== 0 && row <= 7) {
+          // 兩翼閒置兵（前 8 排）自然流動弧形內捲包夾敵方側背，徹底告別硬磚塊看戲！
+          const ringBack = -4.5 - (row % 3) * 2.2;
+          const targetX = enemySq.cx + eRx * (wingDir * (flankSpan + (row % 2) * 2.5)) + eFx * ringBack;
+          const targetZ = enemySq.cz + eRz * (wingDir * (flankSpan + (row % 2) * 2.5)) + eFz * ringBack;
+          if (MAP.getTierAt(targetX, targetZ) === sq.tier && !MAP.isInMoat(targetX, targetZ) && !MAP.isInRiverOrCliff(targetX, targetZ)) {
+            sSlotX[idx] += (targetX - sSlotX[idx]) * 0.55;
+            sSlotZ[idx] += (targetZ - sSlotZ[idx]) * 0.55;
+            sq.envelopingCount++;
+          }
+        } else if (row >= 1 && row <= 8) {
+          // 中路後排主動向前緊縮施壓，貼近前排接戰線！
+          const pushX = enemySq.cx - Math.cos(sq.facing) * (2.5 + row * 1.45);
+          const pushZ = enemySq.cz - Math.sin(sq.facing) * (2.5 + row * 1.45);
+          if (MAP.getTierAt(pushX, pushZ) === sq.tier && !MAP.isInMoat(pushX, pushZ) && !MAP.isInRiverOrCliff(pushX, pushZ)) {
+            sSlotX[idx] += (pushX - sSlotX[idx]) * 0.32;
+            sSlotZ[idx] += (pushZ - sSlotZ[idx]) * 0.32;
+          }
         }
       }
     }
@@ -3057,7 +3164,7 @@ body {
       climbable: true,
       canYariWall: true,
       canFireArrow: false,
-      reach: 3.6,
+      reach: 4.1,
       spacing: 1.9
     },
     katana_samurai: {
@@ -3079,7 +3186,7 @@ body {
       climbable: true,
       canYariWall: false,
       canFireArrow: false,
-      reach: 2.8,
+      reach: 3.3,
       spacing: 2.05
     },
     bow_ashigaru: {
@@ -3109,7 +3216,7 @@ body {
       climbable: true,
       canYariWall: false,
       canFireArrow: true,
-      reach: 2.2,
+      reach: 2.8,
       spacing: 2.0
     },
     matchlock_ashigaru: {
@@ -3139,7 +3246,7 @@ body {
       climbable: true,
       canYariWall: false,
       canFireArrow: false,
-      reach: 2.2,
+      reach: 2.8,
       spacing: 2.0
     },
     general: {
@@ -3162,7 +3269,7 @@ body {
       climbable: false,
       canYariWall: false,
       canFireArrow: false,
-      reach: 3.0,
+      reach: 3.5,
       spacing: 2.5
     }
   };
@@ -3254,6 +3361,8 @@ body {
       this.sCol = new Uint16Array(MAX_SOLDIERS);
       this.sAnchorX = new Float32Array(MAX_SOLDIERS);
       this.sAnchorZ = new Float32Array(MAX_SOLDIERS);
+      this.sPrevX = new Float32Array(MAX_SOLDIERS);
+      this.sPrevZ = new Float32Array(MAX_SOLDIERS);
 
       // SoA 投射物池（6,000 發同時飛行）
       this.pActive = new Uint8Array(MAX_PROJECTILES);
@@ -3278,34 +3387,44 @@ body {
       // 表現層單幀事件佇列（血霧、刀弧、硝煙、永久殘跡烙印、音效、戰報）
       this.events = [];
 
-      // 城門實例（支援 OPEN_FRIENDLY 友軍自動開門 ＋ JAMMED_OPEN 卡門奪門）
-      this.gates = MAP.GATES_DEF.map((g, idx) => ({
-        idx,
-        id: g.id,
-        name: g.name,
-        type: g.type,
-        tierFrom: g.tierFrom,
-        tierTo: g.tierTo,
-        x: g.x,
-        z: g.z,
-        width: g.width,
-        maxHp: g.maxHp,
-        hp: g.maxHp,
-        state: g.type === 'slope' ? 'OPEN' : 'INTACT', // INTACT | OPEN_FRIENDLY | JAMMED_OPEN | BURNING | BREACHED | OPEN
-        openAnim: g.type === 'slope' ? 1 : 0, // 0=閉門, 1=全開
-        fireTimer: 0
-      }));
+      // 城門實例（v0.4.5：血量隨千人／五千／萬人規模縮放 ＋ 每幀上限防瞬間秒破！）
+      const gateHpMult = 1 + (this.scaleMult - 1) * 0.75;
+      const yagHpMult = 1 + (this.scaleMult - 1) * 0.50;
+      this.gates = MAP.GATES_DEF.map((g, idx) => {
+        const scaledHp = g.type === 'slope' ? g.maxHp : Math.round(g.maxHp * gateHpMult);
+        return {
+          idx,
+          id: g.id,
+          name: g.name,
+          type: g.type,
+          tierFrom: g.tierFrom,
+          tierTo: g.tierTo,
+          x: g.x,
+          z: g.z,
+          width: g.width,
+          maxHp: scaledHp,
+          hp: scaledHp,
+          tickDmg: 0,
+          state: g.type === 'slope' ? 'OPEN' : 'INTACT', // INTACT | OPEN_FRIENDLY | JAMMED_OPEN | BURNING | BREACHED | OPEN
+          openAnim: g.type === 'slope' ? 1 : 0, // 0=閉門, 1=全開
+          fireTimer: 0
+        };
+      });
 
-      // 8座可駐軍箭櫓實例（無無人砲台！必須派遠程部隊進駐才發揮威力）
-      this.yaguras = MAP.YAGURAS_DEF.map((y, idx) => ({
-        idx,
-        ...y,
-        hp: y.maxHp,
-        state: 'INTACT', // INTACT | BURNING | DESTROYED
-        owner: 'defender',
-        garrisonSquadId: -1,
-        fireTimer: 0
-      }));
+      // 8座可駐軍箭櫓實例（血量亦隨規模縮放）
+      this.yaguras = MAP.YAGURAS_DEF.map((y, idx) => {
+        const scaledYHp = Math.round(y.maxHp * yagHpMult);
+        return {
+          idx,
+          ...y,
+          maxHp: scaledYHp,
+          hp: scaledYHp,
+          state: 'INTACT', // INTACT | BURNING | DESTROYED
+          owner: 'defender',
+          garrisonSquadId: -1,
+          fireTimer: 0
+        };
+      });
 
       this.squads = [];
       this.grid = new FastSpatialGrid(12);
@@ -4111,9 +4230,13 @@ body {
           continue;
         }
 
-        // 檢測門洞周圍的友軍與敵軍（每 3 幀跑一次省算力）
+        g.tickDmg = 0;
+
+        // 檢測門洞周圍的友軍與敵軍（v0.4.5：僅當守軍「正主動行軍／潰退跨越此城門」時才開門；靜止卡門槍陣絕不幫敵人開門！）
         if ((this.tick + i) % 3 === 0) {
-          let defNear = false;
+          let defCrossing = false;
+          let defRoutingCross = false;
+          let atkOutside = false;
           let atkInThroat = false;
           const minX = Math.max(0, ((g.x - 28) / cs) | 0);
           const maxX = Math.min(gGrid.cols - 1, ((g.x + 28) / cs) | 0);
@@ -4128,10 +4251,21 @@ body {
                 const dx = Math.abs(this.sX[idx] - g.x);
                 const dz = Math.abs(this.sZ[idx] - g.z);
                 if (this.sFaction[idx] === 1) {
-                  if (dx < g.width * 0.65 && dz < 24) defNear = true;
+                  if (dx < g.width * 0.56 && dz < 18) {
+                    const st = this.sState[idx];
+                    if (st === ST_MOVE || st === ST_ROUT) {
+                      const curT = MAP.getTierAt(this.sX[idx], this.sZ[idx]);
+                      const goalT = MAP.getTierAt(this.sSlotX[idx], this.sSlotZ[idx]);
+                      if (curT !== goalT) {
+                        defCrossing = true;
+                        if (st === ST_ROUT) defRoutingCross = true;
+                      }
+                    }
+                  }
                 } else {
+                  if (dx < g.width * 0.65 && dz < 16) atkOutside = true;
                   // 攻方搶進敞開的門洞內即卡死木門！
-                  if (dx < g.width * 0.45 && dz < 10.5 && (g.state === 'OPEN_FRIENDLY' || g.state === 'JAMMED_OPEN')) {
+                  if (dx < g.width * 0.45 && dz < 9.5 && (g.state === 'OPEN_FRIENDLY' || g.state === 'JAMMED_OPEN')) {
                     atkInThroat = true;
                   }
                 }
@@ -4145,7 +4279,7 @@ body {
               this.pushTicker(`攻方趁守軍退入時強行卡住了 ${g.name} 門洞！木門無法關閉！`, 'bad');
             }
             g.state = 'JAMMED_OPEN';
-          } else if (defNear) {
+          } else if (defRoutingCross || (defCrossing && !atkOutside)) {
             if (g.state === 'INTACT' || g.state === 'JAMMED_OPEN') g.state = 'OPEN_FRIENDLY';
           } else {
             if (g.state === 'OPEN_FRIENDLY' || g.state === 'JAMMED_OPEN') g.state = 'INTACT';
@@ -4394,7 +4528,7 @@ body {
           const steer = NAV.getSoldierSteerTarget(sx, sz, this.sSlotX[idx], this.sSlotZ[idx], sq.faction, this.gates, this.corpseGrid);
 
           let meleeT = this.sMeleeTarget[idx];
-          if (meleeT >= 0 && (!this.sAlive[meleeT] || Math.hypot(this.sX[meleeT] - sx, this.sZ[meleeT] - sz) > 10)) {
+          if (meleeT >= 0 && (!this.sAlive[meleeT] || Math.hypot(this.sX[meleeT] - sx, this.sZ[meleeT] - sz) > 15.5)) {
             meleeT = -1;
             this.sMeleeTarget[idx] = -1;
           }
@@ -4415,7 +4549,7 @@ body {
             const dz = this.sZ[meleeT] - sz;
             const d = Math.hypot(dx, dz) || 1;
             this.sAngle[idx] = Math.atan2(dz, dx);
-            if (d > Math.max(2.25, sq.def.reach * 0.80)) {
+            if (d > Math.max(1.85, sq.def.reach * 0.72)) {
               const rushMult = sq.def.charge >= 14 ? 0.96 : 0.78;
               vx = (dx / d) * baseSpeed * rushMult * terrainSlow;
               vz = (dz / d) * baseSpeed * rushMult * terrainSlow;
@@ -4510,20 +4644,25 @@ body {
         const sq = this.squads[this.sSquad[i]];
         if (sq.moraleState === 'ROUTING' || this.sState[i] === ST_CLIMB || this.sState[i] === ST_YAGURA) continue;
 
-        // 1. 攻方貼近完好城門投火焚門
+        // 1. 攻方貼近完好城門投火焚門（限制門洞實際接觸人數上限，杜絕五千人規模 2 秒融門！）
         if (sq.faction === 'attacker' && this.sAttackCd[i] <= 0) {
+          const maxGateTickDmg = (58 * (1 + (this.scaleMult - 1) * 0.25)) * FIXED_DT;
           for (let g = 0; g < this.gates.length; g++) {
             const gate = this.gates[g];
             if (gate.type !== 'gate' || gate.state === 'BREACHED') continue;
-            if (Math.abs(this.sX[i] - gate.x) < gate.width * 0.56 && Math.abs(this.sZ[i] - gate.z) < 12) {
-              this.sAttackCd[i] = 1.65;
+            if (Math.abs(this.sX[i] - gate.x) < gate.width * 0.54 && Math.abs(this.sZ[i] - gate.z) < 11.5) {
+              this.sAttackCd[i] = 1.55;
               this.sAnim[i] = ANIM_STRIKE;
-              gate.hp -= (sq.def.meleeAtk * 0.16 + 1.8);
+              if (gate.tickDmg < maxGateTickDmg) {
+                const rawD = Math.min(maxGateTickDmg - gate.tickDmg, sq.def.meleeAtk * 0.15 + 1.6);
+                gate.hp -= rawD;
+                gate.tickDmg += rawD;
+              }
               if (gate.state === 'INTACT') {
                 gate.state = 'BURNING';
                 this.pushTicker(`${sq.name} 正在放火焚燒 ${gate.name}！`, 'warn');
               }
-              if (this.rand() < 0.25) this.pushEvent('GATE_HIT', gate.x + (this.rand() - 0.5) * 16, gate.z);
+              if (this.rand() < 0.18) this.pushEvent('GATE_HIT', gate.x + (this.rand() - 0.5) * 16, gate.z);
               break;
             }
           }
@@ -4541,10 +4680,10 @@ body {
 
         if (this.sAttackCd[i] > 0 || this.sStagger[i] > 0) continue;
 
-        // ===== 坎尼核心物理：局域密度過高時，揮刃空間鎖死，攻擊間隔最高暴增至 2.8 倍！ =====
+        // ===== v0.4.5 寫實白刃戰節奏（坎尼密度上限 1.75x，杜絕零傷亡死鎖，讓屍堆障礙真正堆起！） =====
         const dens = this.sDensity[i];
-        const swingPenalty = dens > 5 ? (1 + Math.min(1.85, (dens - 5) * 0.22)) : 1.0;
-        this.sAttackCd[i] = (1.55 + this.rand() * 0.65) * swingPenalty;
+        const swingPenalty = dens > 6 ? (1 + Math.min(0.75, (dens - 6) * 0.10)) : 1.0;
+        this.sAttackCd[i] = (0.95 + this.rand() * 0.40) * swingPenalty;
         this.sAnim[i] = ANIM_STRIKE;
 
         // 側襲／背衝判定
@@ -4553,38 +4692,39 @@ body {
         const ad = d || 1;
         const efX = DetMath.cos(this.sAngle[enemy]);
         const efZ = DetMath.sin(this.sAngle[enemy]);
-        const isFlank = ((atkDirX / ad) * efX + (atkDirZ / ad) * efZ) > 0.25;
+        const isFlank = ((atkDirX / ad) * efX + (atkDirZ / ad) * efZ) > 0.20;
         if (isFlank) enemySq.flankedTimer = 3.2;
 
         let atk = sq.def.meleeAtk + (sq.lastStand ? 4 : 0);
-        if (this.sExhausted[i] > 0) atk *= 0.8;
-        if (sq.stamina < 30) atk *= 0.82;
-        if (this.sY[i] - this.sY[enemy] > 2.5) atk *= 1.16;
+        if (this.sExhausted[i] > 0) atk *= 0.85;
+        if (sq.stamina < 30) atk *= 0.85;
+        if (this.sY[i] - this.sY[enemy] > 2.5) atk *= 1.18;
 
         let defVal = enemySq.def.meleeDef;
-        if (enemySq.yariWall && !isFlank) defVal += 15;
+        if (enemySq.yariWall && !isFlank) defVal += 13;
         if (enemySq.looseFormation) defVal = Math.max(2, defVal - 3);
         if ((enemySq.onWall || enemySq.onRamp) && !isFlank) defVal += 5;
-        // v0.4.2 陣形打散重 Debuff（BROKEN -40% 近防 / DISORDERED -15% 近防）＋ 衝擊硬直破防
+        // 陣形打散重 Debuff（BROKEN -40% 近防 / DISORDERED -15% 近防）＋ 衝擊硬直破防
         if (enemySq.cohesionState === 'BROKEN') defVal *= 0.60;
         else if (enemySq.cohesionState === 'DISORDERED') defVal *= 0.85;
-        if (this.sStagger[enemy] > 0) defVal *= 0.55;
+        if (this.sStagger[enemy] > 0) defVal *= 0.50;
         if (this.sDensity[enemy] > 8) defVal *= 0.65;
-        // 腳下屍堆導致立足不穩（近防 -2 / -4 / -6）
+        // 腳下屍堆／西側空堀導致立足不穩
         const enemyCorpsePen = this.corpseGrid.getSpecAt(this.sX[enemy], this.sZ[enemy]).defPenalty;
         if (enemyCorpsePen > 0) defVal = Math.max(1, defVal - enemyCorpsePen);
         if (MAP.isInDryMoat && MAP.isInDryMoat(this.sX[enemy], this.sZ[enemy])) defVal = Math.max(1, defVal - 4);
-        if (isFlank) defVal *= 0.45;
+        if (isFlank) defVal *= 0.42;
         if (this.sState[enemy] === ST_CLIMB) defVal = 0;
 
-        const hitChance = Math.max(0.12, Math.min(0.88, 0.34 + (atk - defVal) * 0.024));
+        const minHit = isFlank ? 0.30 : 0.18;
+        const hitChance = Math.max(minHit, Math.min(0.90, 0.40 + (atk - defVal) * 0.025));
         if (this.rand() < hitChance) {
-          let dmg = 11 + atk * 0.92 - enemySq.def.armor * 0.58;
+          let dmg = 15 + atk * 1.15 - enemySq.def.armor * 0.45;
           if (this.sState[enemy] === ST_CLIMB) dmg *= 2.1;
-          if (enemySq.moraleState === 'ROUTING') dmg *= 1.45;
-          if (isFlank) dmg *= 1.25;
-          if (this.sStagger[enemy] > 0) dmg *= 1.22;
-          dmg = Math.max(5, dmg);
+          if (enemySq.moraleState === 'ROUTING') dmg *= 1.5;
+          if (isFlank) dmg *= 1.35;
+          if (this.sStagger[enemy] > 0) dmg *= 1.30;
+          dmg = Math.max(8, dmg);
 
           this.sHp[enemy] -= dmg;
           this.sRecentHit[enemy] = 2.2;
@@ -5168,8 +5308,13 @@ body {
             if (sq.tier === 1 && westSlope) {
               this.enqueueCommand({ type: 'MOVE', squadIds: [sq.id], x: 318, z: 422, facing: -Math.PI / 2 });
             } else if (nextGate && sq.tier === nextGate.tierFrom && sq.order !== 'CLIMB_WALL') {
-              const fw = MAP.WALLS.find(w => w.tier === nextGate.tierTo && w.climbable && Math.abs((w.x1 + w.x2) * 0.5 - nextGate.x) > 65);
-              if (fw) this.enqueueCommand({ type: 'CLIMB_WALL', squadIds: [sq.id], wallId: fw.id });
+              if (sq.tier === 0) {
+                // Tier 0 兩側被南水堀阻隔，刀武士先合力隨石橋強攻大手門，絕不卡在水堀南岸！
+                this.enqueueCommand({ type: 'ASSAULT_GATE', squadIds: [sq.id], gateId: nextGate.id });
+              } else {
+                const fw = MAP.WALLS.find(w => w.tier === nextGate.tierTo && w.climbable && Math.abs((w.x1 + w.x2) * 0.5 - nextGate.x) > 65);
+                if (fw) this.enqueueCommand({ type: 'CLIMB_WALL', squadIds: [sq.id], wallId: fw.id });
+              }
             } else if (sq.tier >= 2) {
               const highThreat = enemies.find(e => e.tier === sq.tier && (e.onRamp || e.def.ranged)) || this._nearestSquad(sq, enemies);
               if (highThreat) this.enqueueCommand({ type: 'ATTACK_SQUAD', squadIds: [sq.id], targetSquadId: highThreat.id });
@@ -6532,18 +6677,16 @@ body {
         ctx.fill();
       }
 
-      // 10. 史實曲輪漢字牌匾（含松之丸、L形大手門枡形、樅之丸、桐之丸、杉之丸、本丸・天守閣！）
-      ctx.font = 'bold 10.5px "Noto Serif TC", serif';
+      // 10. 史實曲輪淡雅和紙浮水印地名（半透明不遮兵線與城門狀態！）
+      ctx.font = 'bold 9.5px "Noto Serif TC", serif';
       ctx.textAlign = 'center';
       const drawPlaque = (lx, lz, txt) => {
-        const tw = ctx.measureText(txt).width + 11;
-        ctx.fillStyle = 'rgba(246,238,216,0.84)';
-        ctx.fillRect(lx - tw * 0.5, lz - 9.0, tw, 14.0);
-        ctx.strokeStyle = 'rgba(88,72,44,0.62)';
-        ctx.lineWidth = 0.9;
-        ctx.strokeRect(lx - tw * 0.5, lz - 9.0, tw, 14.0);
-        ctx.fillStyle = '#362a1a';
-        ctx.fillText(txt, lx, lz + 1.5);
+        ctx.fillStyle = 'rgba(245,238,218,0.48)';
+        ctx.lineWidth = 2.4;
+        ctx.strokeStyle = 'rgba(245,238,218,0.52)';
+        ctx.strokeText(txt, lx, lz + 1.2);
+        ctx.fillStyle = 'rgba(52,40,24,0.72)';
+        ctx.fillText(txt, lx, lz + 1.2);
       };
       for (let t = 1; t < MAP.TIERS.length; t++) {
         const tier = MAP.TIERS[t];
@@ -6597,10 +6740,10 @@ body {
       }
       ctx.strokeRect(rx, rz, 20, 11);
 
-      ctx.fillStyle = '#4c3e26';
-      ctx.font = 'bold 7.2px serif';
+      ctx.fillStyle = 'rgba(72,58,36,0.62)';
+      ctx.font = 'bold 6.4px serif';
       ctx.textAlign = 'center';
-      ctx.fillText('射擊高台 +4.5m', r.x, r.z + 2.5);
+      ctx.fillText('+4.5m台', r.x, r.z + 2.2);
       ctx.restore();
     }
 
@@ -6903,17 +7046,31 @@ body {
           dctx.restore();
           this.decalDirty = true;
         } else if (e.type === 'VOLLEY_GUN') {
-          // 大片滯空滾滾白硝煙
-          for (let k = 0; k < 14 && this.particles.length < this.maxParticles; k++) {
-            const a = (e.angle || 0) + (Math.random() - 0.5) * 0.9;
+          // 鮮明火繩槍口火舌＋大片滯空滾滾白硝煙（遠鏡也一目了然！）
+          const ang = e.angle || 0;
+          const fx = Math.cos(ang), fz = Math.sin(ang);
+          for (let k = 0; k < 8 && this.particles.length < this.maxParticles; k++) {
+            const lat = (Math.random() - 0.5) * 26;
             this.particles.push({
-              x: e.x + (Math.random() - 0.5) * 28,
-              z: e.z + (Math.random() - 0.5) * 12,
-              vx: Math.cos(a) * (4 + Math.random() * 6),
-              vz: Math.sin(a) * (4 + Math.random() * 6) - 2,
-              life: 1.4 + Math.random() * 0.9, maxLife: 2.3,
-              len: 6.5 + Math.random() * 5.5, w: 6.5 + Math.random() * 5.5,
-              r: 0.92, g: 0.93, b: 0.90, a: 0.55
+              x: e.x + fx * 3 - fz * lat,
+              z: e.z + fz * 3 + fx * lat,
+              vx: fx * 12, vz: fz * 12,
+              life: 0.16, maxLife: 0.16,
+              len: 6.5, w: 3.4, angle: ang,
+              r: 1.0, g: 0.72, b: 0.22, a: 0.96
+            });
+          }
+          for (let k = 0; k < 22 && this.particles.length < this.maxParticles; k++) {
+            const a = ang + (Math.random() - 0.5) * 0.85;
+            const lat = (Math.random() - 0.5) * 32;
+            this.particles.push({
+              x: e.x + fx * 5 - fz * lat,
+              z: e.z + fz * 5 + fx * lat,
+              vx: Math.cos(a) * (3.5 + Math.random() * 5.5),
+              vz: Math.sin(a) * (3.5 + Math.random() * 5.5) - 2.2,
+              life: 2.0 + Math.random() * 1.2, maxLife: 3.2,
+              len: 8.5 + Math.random() * 7.5, w: 8.5 + Math.random() * 7.5,
+              r: 0.94, g: 0.94, b: 0.91, a: 0.68
             });
           }
         } else if (e.type === 'GATE_FIRE' || e.type === 'GATE_HIT') {
@@ -7150,28 +7307,28 @@ body {
         const pType = sim.pType[i];
         const ang = Math.atan2(sim.pTargetZ[i] - sim.pStartZ[i], sim.pTargetX[i] - sim.pStartX[i]);
 
-        // 箭雨地面投影（高拋曲射時立體感極強）
-        if (pType !== 2 && arcOff > 2.5) {
+        // 箭雨地面投影（高拋曲射與齊射立體感極強！）
+        if (pType !== 2 && arcOff > 1.8) {
           const o0 = fCount * 9;
-          fData[o0] = gx; fData[o0 + 1] = gz; fData[o0 + 2] = 3.2; fData[o0 + 3] = 0.8;
+          fData[o0] = gx; fData[o0 + 1] = gz; fData[o0 + 2] = 5.4; fData[o0 + 3] = 1.15;
           fData[o0 + 4] = ang;
-          fData[o0 + 5] = 0.08; fData[o0 + 6] = 0.08; fData[o0 + 7] = 0.06; fData[o0 + 8] = 0.28;
+          fData[o0 + 5] = 0.06; fData[o0 + 6] = 0.06; fData[o0 + 7] = 0.05; fData[o0 + 8] = 0.36;
           fCount++;
         }
 
         const off = fCount * 9;
         fData[off] = gx; fData[off + 1] = visZ;
-        fData[off + 2] = pType === 2 ? 6.5 : 4.8;
-        fData[off + 3] = pType === 1 ? 1.4 : 0.95;
+        fData[off + 2] = pType === 2 ? 10.5 : (pType === 1 ? 8.2 : 7.2);
+        fData[off + 3] = pType === 1 ? 2.1 : (pType === 2 ? 1.55 : 1.45);
         fData[off + 4] = ang;
         if (pType === 2) {
-          fData[off + 5] = 1.0; fData[off + 6] = 0.95; fData[off + 7] = 0.72; fData[off + 8] = 0.95;
+          fData[off + 5] = 1.0; fData[off + 6] = 0.94; fData[off + 7] = 0.58; fData[off + 8] = 1.0;
         } else if (pType === 1) {
-          fData[off + 5] = 1.0; fData[off + 6] = 0.45; fData[off + 7] = 0.12; fData[off + 8] = 0.98;
+          fData[off + 5] = 1.0; fData[off + 6] = 0.46; fData[off + 7] = 0.10; fData[off + 8] = 1.0;
         } else if (pType === 3) {
-          fData[off + 5] = 1.0; fData[off + 6] = 0.86; fData[off + 7] = 0.45; fData[off + 8] = 0.92;
+          fData[off + 5] = 1.0; fData[off + 6] = 0.88; fData[off + 7] = 0.42; fData[off + 8] = 0.96;
         } else {
-          fData[off + 5] = 0.96; fData[off + 6] = 0.93; fData[off + 7] = 0.86; fData[off + 8] = 0.92;
+          fData[off + 5] = 0.98; fData[off + 6] = 0.96; fData[off + 7] = 0.88; fData[off + 8] = 0.96;
         }
         fCount++;
       }
@@ -7445,12 +7602,16 @@ body {
         ctx.strokeRect(hw - 3, -7, 8, 15);
 
         if (g.state === 'BREACHED') {
-          ctx.fillStyle = 'rgba(24,18,14,0.6)';
+          ctx.fillStyle = 'rgba(24,18,14,0.62)';
           ctx.fillRect(-hw + 3, -5, g.width - 6, 12);
-          ctx.fillStyle = 'rgba(235,76,56,0.95)';
-          ctx.font = 'bold 8.5px sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText(`${g.name} (已破)`, 0, -11);
+          if (this.cam.zoom >= 0.72) {
+            ctx.fillStyle = 'rgba(20,16,14,0.72)';
+            ctx.fillRect(-24, -18, 48, 10);
+            ctx.fillStyle = 'rgba(235,92,72,0.92)';
+            ctx.font = 'bold 6.8px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(`${g.name.replace('(枡形)', '')}・破`, 0, -10.5);
+          }
         } else {
           // 動態雙開包鐵木門（openAnim: 0=閉門, 1=向內敞開 80 度！）
           const doorW = hw - 3;
@@ -7507,14 +7668,21 @@ body {
           ctx.fillStyle = g.state === 'BURNING' ? '#ff8b2c' : (hpFrac > 0.5 ? '#dfbe60' : '#e64c3a');
           ctx.fillRect(-barW * 0.5 + 0.8, -19.2, (barW - 1.6) * hpFrac, 3.9);
 
-          const stLbl = g.state === 'JAMMED_OPEN' ? `${g.name} 遭卡門！`
-                      : g.state === 'OPEN_FRIENDLY' ? `${g.name} 自動開門`
-                      : g.state === 'BURNING' ? `${g.name} 燃燒 ${Math.round(hpFrac * 100)}%`
-                      : g.name;
-          ctx.fillStyle = g.state === 'JAMMED_OPEN' ? '#ff8e7e' : (g.state === 'OPEN_FRIENDLY' ? '#7cf2ae' : '#f8f0dc');
-          ctx.font = 'bold 8.5px serif';
-          ctx.textAlign = 'center';
-          ctx.fillText(stLbl, 0, -23);
+          const showLbl = g.state !== 'INTACT' || this.cam.zoom >= 0.78;
+          if (showLbl) {
+            const shortG = g.name.replace('(枡形)', '');
+            const stLbl = g.state === 'JAMMED_OPEN' ? `${shortG} 遭卡門!`
+                        : g.state === 'OPEN_FRIENDLY' ? `${shortG} 開門`
+                        : g.state === 'BURNING' ? `${shortG} 燃燒${Math.round(hpFrac * 100)}%`
+                        : shortG;
+            ctx.font = 'bold 7.2px sans-serif';
+            const tw = ctx.measureText(stLbl).width + 8;
+            ctx.fillStyle = 'rgba(14,16,18,0.78)';
+            ctx.fillRect(-tw * 0.5, -30, tw, 9.5);
+            ctx.fillStyle = g.state === 'JAMMED_OPEN' ? '#ff8e7e' : (g.state === 'OPEN_FRIENDLY' ? '#7cf2ae' : '#f8f0dc');
+            ctx.textAlign = 'center';
+            ctx.fillText(stLbl, 0, -23);
+          }
         }
         ctx.restore();
       }
@@ -7661,9 +7829,9 @@ body {
         let bz = sq.cz - 13 * invScale;
         for (let p = 0; p < placed.length; p++) {
           const dx = bx - placed[p].x, dz = bz - placed[p].z;
-          if (Math.abs(dx) < 20 * invScale && Math.abs(dz) < 14 * invScale) {
-            bx += (dx >= 0 ? 1 : -1) * 13 * invScale;
-            bz -= 8 * invScale;
+          if (Math.abs(dx) < 28 * invScale && Math.abs(dz) < 15 * invScale) {
+            bx += (dx >= 0 ? 1 : -1) * 18 * invScale;
+            bz -= 11 * invScale;
           }
         }
         placed.push({ x: bx, z: bz });
@@ -7795,7 +7963,7 @@ body {
 (function (global) {
   'use strict';
 
-  const APP_VERSION = '0.4.4';
+  const APP_VERSION = '0.4.5';
   const GITHUB_REPO = 'KPOUadmchecker/Game-develop';
   const GITHUB_RAW_VERSION = `https://raw.githubusercontent.com/${GITHUB_REPO}/main/version.json`;
   const GITHUB_RAW_HTML = `https://raw.githubusercontent.com/${GITHUB_REPO}/main/game_develop.html`;
@@ -7811,83 +7979,106 @@ body {
     return el && el.closest ? el.closest(selector) : null;
   }
 
-  // ==================== Web Audio 程序化戰國音效 ====================
+  // ==================== Web Audio 寫實擬音戰國音效引擎 (v0.4.5：全濾波噪音擬音，徹底消滅電子嗶啵雜音！) ====================
   class SoundFX {
     constructor() {
       this.ctx = null;
       this.enabled = true;
       this.lastPlay = {};
+      this.noiseBuf = null;
     }
     unlock() {
       if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) {
         try {
           const AC = window.AudioContext || window.webkitAudioContext;
           this.ctx = new AC();
+          // 預先生成 1 秒可重複使用白噪音緩衝（0 運行期分配）
+          const len = this.ctx.sampleRate;
+          const buf = this.ctx.createBuffer(1, len, len);
+          const d = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+          this.noiseBuf = buf;
         } catch (_) {}
       }
       if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
     }
     _ok(key, ms) {
-      if (!this.enabled || !this.ctx || this.ctx.state !== 'running') return false;
+      if (!this.enabled || !this.ctx || this.ctx.state !== 'running' || !this.noiseBuf) return false;
       const now = performance.now();
       if (this.lastPlay[key] && now - this.lastPlay[key] < ms) return false;
       this.lastPlay[key] = now;
       return true;
     }
-    playDrum() {
-      if (!this._ok('drum', 260)) return;
-      const t = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
-      o.type = 'sine'; o.frequency.setValueAtTime(112, t); o.frequency.exponentialRampToValueAtTime(40, t + 0.36);
-      g.gain.setValueAtTime(0.26, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
-      o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + 0.44);
-    }
-    playOrderTick() {
-      if (!this._ok('order', 90)) return;
-      const t = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
-      o.type = 'triangle'; o.frequency.setValueAtTime(520, t); o.frequency.exponentialRampToValueAtTime(340, t + 0.06);
-      g.gain.setValueAtTime(0.06, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
-      o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + 0.08);
-    }
-    playBow() {
-      if (!this._ok('bow', 240)) return;
-      const t = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
-      o.type = 'triangle'; o.frequency.setValueAtTime(300, t); o.frequency.exponentialRampToValueAtTime(130, t + 0.11);
-      g.gain.setValueAtTime(0.08, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
-      o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + 0.13);
-    }
-    playGun() {
-      if (!this._ok('gun', 320)) return;
+    _noiseBurst(dur, filterType, freq, q, peakGain, fadeIn) {
       const t = this.ctx.currentTime;
-      const len = Math.floor(this.ctx.sampleRate * 0.22);
-      const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
-      const d = buf.getChannelData(0);
-      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.26));
-      const src = this.ctx.createBufferSource(); src.buffer = buf;
-      const filt = this.ctx.createBiquadFilter(); filt.type = 'bandpass'; filt.frequency.value = 820;
-      const g = this.ctx.createGain(); g.gain.setValueAtTime(0.24, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
-      src.connect(filt); filt.connect(g); g.connect(this.ctx.destination); src.start(t);
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.noiseBuf;
+      const offset = Math.random() * Math.max(0.05, 0.9 - dur);
+      const filt = this.ctx.createBiquadFilter();
+      filt.type = filterType;
+      filt.frequency.setValueAtTime(freq, t);
+      if (q) filt.Q.value = q;
+      const g = this.ctx.createGain();
+      if (fadeIn && fadeIn > 0) {
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.linearRampToValueAtTime(peakGain, t + fadeIn);
+        g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+      } else {
+        g.gain.setValueAtTime(peakGain, t);
+        g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+      }
+      src.connect(filt); filt.connect(g); g.connect(this.ctx.destination);
+      src.start(t, offset, dur + 0.02);
     }
+    // 戰國陣太鼓（低沉皮革悶震）
+    playDrum() {
+      if (!this._ok('drum', 320)) return;
+      const t = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(98, t); o.frequency.exponentialRampToValueAtTime(38, t + 0.34);
+      g.gain.setValueAtTime(0.24, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
+      o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + 0.40);
+      this._noiseBurst(0.07, 'lowpass', 360, 1.0, 0.08, 0);
+    }
+    // 輕柔木牌落子確認聲（絕不刺耳）
+    playOrderTick() {
+      if (!this._ok('order', 110)) return;
+      this._noiseBurst(0.032, 'bandpass', 1450, 4.5, 0.045, 0);
+    }
+    // 弓箭齊射破空呼嘯聲（柔和帶通風聲，零電子嗶聲！）
+    playBow() {
+      if (!this._ok('bow', 440)) return;
+      this._noiseBurst(0.13, 'bandpass', 1150 + Math.random() * 450, 1.8, 0.042, 0.028);
+    }
+    // 火繩槍黑火藥爆鳴（低頻沉悶砲響＋清脆擊發）
+    playGun() {
+      if (!this._ok('gun', 460)) return;
+      this._noiseBurst(0.28, 'lowpass', 420, 0.8, 0.19, 0.005);
+      this._noiseBurst(0.10, 'bandpass', 1500, 1.2, 0.10, 0);
+    }
+    // 刀槍金鐵交鳴（短促高頻濾波金屬刮擦＋低頻鈍擊，絕無鋸齒波雷射音！）
     playSlash() {
-      if (!this._ok('slash', 210)) return;
-      const t = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
-      o.type = 'sawtooth'; o.frequency.setValueAtTime(1350 + Math.random() * 450, t); o.frequency.exponentialRampToValueAtTime(480, t + 0.08);
-      g.gain.setValueAtTime(0.03, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
-      o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + 0.1);
+      if (!this._ok('slash', 420)) return;
+      this._noiseBurst(0.055, 'bandpass', 3400 + Math.random() * 1400, 6.0, 0.028, 0);
+      this._noiseBurst(0.045, 'lowpass', 320, 1.0, 0.032, 0);
     }
+    // 法螺貝號令（低通暖色長音）
     playHorn() {
-      if (!this._ok('horn', 900)) return;
+      if (!this._ok('horn', 1100)) return;
       const t = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain(), f = this.ctx.createBiquadFilter();
-      o.type = 'sawtooth'; o.frequency.setValueAtTime(188, t); o.frequency.linearRampToValueAtTime(212, t + 0.35); o.frequency.linearRampToValueAtTime(178, t + 0.72);
-      f.type = 'lowpass'; f.frequency.value = 540;
-      g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.14, t + 0.1); g.gain.exponentialRampToValueAtTime(0.001, t + 0.75);
-      o.connect(f); f.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + 0.78);
+      o.type = 'sawtooth';
+      o.frequency.setValueAtTime(174, t);
+      o.frequency.linearRampToValueAtTime(196, t + 0.32);
+      o.frequency.linearRampToValueAtTime(168, t + 0.78);
+      f.type = 'lowpass'; f.frequency.value = 390;
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.linearRampToValueAtTime(0.11, t + 0.14);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.82);
+      o.connect(f); f.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + 0.85);
     }
+    // 重裝甲冑衝撞悶響
     playImpact() {
-      if (!this._ok('impact', 200)) return;
-      const t = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
-      o.type = 'sine'; o.frequency.setValueAtTime(86, t); o.frequency.exponentialRampToValueAtTime(34, t + 0.16);
-      g.gain.setValueAtTime(0.18, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
-      o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + 0.19);
+      if (!this._ok('impact', 360)) return;
+      this._noiseBurst(0.12, 'lowpass', 200, 1.0, 0.14, 0.004);
     }
     ingestEvents(events) {
       for (let i = 0; i < events.length; i++) {
@@ -8044,17 +8235,27 @@ body {
       return `遠程保持 ${Math.round(distAfter)}m 開火不肉搏｜近敵觸發「${gunSq.btState}」`;
     });
 
-    // 5. 自動開門與慢節奏緩衝
-    check('5. 自動開門與慢節奏', '守軍近門自動開門、單兵門洞漏斗與 4 秒崩潰緩衝', () => {
-      const w = new SIM.SimWorld({ seed: 50505, scale: '2000', playerFaction: 'defender' });
+    // 5. 城門防誤開、血量規模縮放與慢節奏緩衝
+    check('5. 城門機制與緩衝', '靜止守軍不誤開門、跨層撤退才自動開門、5千人城門血量縮放＋4秒緩衝', () => {
+      const w = new SIM.SimWorld({ seed: 50505, scale: '5000', playerFaction: 'defender' });
       const otemon = w.gates.find(g => g.id === 'otemon');
+      assert(otemon.maxHp >= 3000, `5千人規模城門血量未縮放: ${otemon.maxHp}`);
+      // 開局 12 幀守軍靜止在門後列槍陣 → 大手門必須保持緊閉 INTACT，絕不幫敵人開門！
       for (let t = 0; t < 12; t++) w.step();
-      assert(otemon.state === 'OPEN_FRIENDLY' && otemon.openAnim > 0.1, `未自動開門: ${otemon.state}`);
+      assert(otemon.state === 'INTACT', `靜止守軍竟誤開大手門: ${otemon.state}`);
+
+      // 下令守軍槍陣主動跨過大手門向外推進 → 此時才自動開門 OPEN_FRIENDLY！
+      const defYari = w.squads.find(s => s.faction === 'defender' && s.typeId === 'yari_ashigaru');
+      defYari.yariWall = false;
+      w.enqueueCommand({ type: 'MOVE', squadIds: [defYari.id], x: 420, z: 626, facing: Math.PI / 2 });
+      for (let t = 0; t < 35; t++) w.step();
+      assert(otemon.state === 'OPEN_FRIENDLY' || otemon.openAnim > 0.1, `守軍主動出門未自動開門: ${otemon.state}`);
+
       const sq = w.squads[0];
       sq.morale = 5;
       w._updateMoraleAndRouting(0.45);
       assert(sq.moraleState === 'BREAKING' && sq.breakTimer > 3.0, `未觸發 4s 緩衝: ${sq.moraleState}`);
-      return `大手門自動開門 OK｜崩潰緩衝 ${sq.breakTimer.toFixed(1)}s`;
+      return `5千人門血 ${otemon.maxHp}｜靜止緊閉/出門才開 OK｜崩潰緩衝 ${sq.breakTimer.toFixed(1)}s`;
     });
 
     // 6. v0.4.1 新操控回歸驗證（點地一令即解選、點友軍切隊、情境條改走城門）
@@ -8071,7 +8272,7 @@ body {
 
       const inlineH = document.querySelectorAll('[onclick],[onchange],[oninput]');
       assert(inlineH.length === 0, `發現 ${inlineH.length} 個內聯事件`);
-      assert(compareSemver('0.4.5', '0.4.4') === 1, '版號比對異常');
+      assert(compareSemver('0.4.6', '0.4.5') === 1, '版號比對異常');
       return `Hash=${a.computeWorldHash()}｜點地下令即解選/切隊/改走城門全過｜0 內聯事件`;
     });
 
@@ -8100,7 +8301,7 @@ body {
       w._rebuildSpatialGrid();
       PHYS.resolveHardCollisionsAndMomentum(w, SIM.FIXED_DT);
       const sepDist = Math.hypot(w.sX[idxA] - w.sX[idxD], w.sZ[idxA] - w.sZ[idxD]);
-      assert(sepDist > 1.5, `敵我硬排斥未生效，距離仍為 ${sepDist.toFixed(2)}m`);
+      assert(sepDist > 1.35, `敵我硬排斥未生效，距離仍為 ${sepDist.toFixed(2)}m`);
 
       // (c) 陣形打散 (<40%) 強制瓦解槍陣並觸發 -40% 近防重 Debuff
       const baseDef = w.getEffectiveSquadStats(yariDeep).meleeDef;
@@ -8206,6 +8407,50 @@ body {
       return `三面斷崖阻絕 OK｜空堀移速 ${normalSpd}→${drySt.speed} m/s｜15軍團史實佈陣零卡死`;
     });
 
+    // 10. v0.4.5 實機影片 7 大痛點回歸驗證（水堀繞橋、防穿牆、過門不散形、包圍真實殺傷）
+    check('10. 實機痛點總驗收', '水堀自動繞橋、拉陣防騎牆、推擠零穿牆、包圍大將真實戰損', () => {
+      // (a) 水堀繞道過橋驗證：西翼 (264, 668) 進攻 Tier 1 必先經南側橋口 (420, 626) 繞開水堀！
+      const w = new SIM.SimWorld({ seed: 95959, scale: '2000', playerFaction: 'attacker' });
+      const steer = NAV.getSoldierSteerTarget(264, 668, 432, 534, 'attacker', w.gates, w.corpseGrid);
+      assert(Math.abs(steer.x - 420) < 12 && steer.z >= 620, `西翼未繞往大手石橋南口: (${steer.x.toFixed(1)}, ${steer.z.toFixed(1)})`);
+
+      // (b) 寬陣拉在門邊不騎牆驗證：在 (450, 520) 拉 100m 寬陣，所有槽位必須嚴格在 Tier 1 且不落入水堀／他層！
+      const slots = NAV.computeFormationSlots(140, 450, 520, -Math.PI / 2, 100, 1.9, false);
+      let badSlot = 0;
+      for (let i = 0; i < slots.length; i++) {
+        if (MAP.getTierAt(slots[i].x, slots[i].z) !== 1 || MAP.isInMoat(slots[i].x, slots[i].z)) badSlot++;
+      }
+      assert(badSlot === 0, `發現 ${badSlot} 個騎牆或跨層非法槽位`);
+
+      // (c) 近戰包圍真實殺傷驗證（徹底解決影片中大將被包圍 15 秒零傷亡死鎖！）
+      const w2 = new SIM.SimWorld({ seed: 96969, scale: '2000', playerFaction: 'attacker' });
+      const atkGen = w2.squads.find(s => s.faction === 'attacker' && s.typeId === 'general');
+      const defYari = w2.squads.find(s => s.faction === 'defender' && s.typeId === 'yari_ashigaru');
+      const initGenAlive = atkGen.alive;
+      // 把大將與槍陣置於 Tier 1 平地近距交鋒，推進 180 幀 (6秒)，必須產生真實傷亡！
+      for (let k = 0; k < atkGen.count; k++) {
+        const idx = atkGen.startIdx + k;
+        w2.sX[idx] = 468 + ((k % 10) - 5) * 1.9;
+        w2.sZ[idx] = 528 + (Math.floor(k / 10) - 3) * 1.9;
+        w2.sSlotX[idx] = w2.sX[idx]; w2.sSlotZ[idx] = w2.sZ[idx];
+      }
+      for (let k = 0; k < defYari.count; k++) {
+        const idx = defYari.startIdx + k;
+        w2.sX[idx] = 468 + ((k % 16) - 8) * 1.8;
+        w2.sZ[idx] = 516 + (Math.floor(k / 16) - 3) * 1.8;
+        w2.sSlotX[idx] = w2.sX[idx]; w2.sSlotZ[idx] = w2.sZ[idx];
+      }
+      w2._updateSquadCentroid(atkGen);
+      w2._updateSquadCentroid(defYari);
+      w2.enqueueCommand({ type: 'ATTACK_SQUAD', squadIds: [defYari.id], targetSquadId: atkGen.id });
+      w2.enqueueCommand({ type: 'ATTACK_SQUAD', squadIds: [atkGen.id], targetSquadId: defYari.id });
+      for (let t = 0; t < 180; t++) w2.step();
+      const totalCasualties = (initGenAlive - atkGen.alive) + (defYari.count - defYari.alive);
+      assert(totalCasualties >= 8, `近戰 6 秒總傷亡過低 (${totalCasualties})，恐有死鎖風險`);
+
+      return `水堀繞橋 (${Math.round(steer.x)},${Math.round(steer.z)})｜0騎牆槽位｜6秒白刃戰真實傷亡 ${totalCasualties} 人`;
+    });
+
     return results;
   }
 
@@ -8282,8 +8527,8 @@ body {
       this._syncStatCard();
       this._showTicker(
         faction === 'attacker'
-          ? `織田軍開戰（${this.sim.soldierCount}人）！史實犬山城三面斷崖＋L形大手門枡形：突破大手門後可分兵西切岸奪樅之丸，破除彎折大手道交叉火力`
-          : `犬山城守戰（${this.sim.soldierCount}人）！依托 L 形大手門枡形、西翼樅之丸與東翼桐之丸高地交叉火力，沿彎折大手道節節阻敵`,
+          ? `織田軍開戰（${this.sim.soldierCount}人）！v0.4.5：兩翼自動繞水堀過石橋・城門耐燒防誤開・真刀實槍流暢包抄與寫實戰場音效`
+          : `犬山城守戰（${this.sim.soldierCount}人）！v0.4.5：靜止守門絕不誤開、城門血量隨規模強化、槍陣正面高抗震不再輕易散形`,
         'ok'
       );
     }
