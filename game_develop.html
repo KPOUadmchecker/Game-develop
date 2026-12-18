@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#121514">
-  <title>犬山城攻防戰 v0.4.7 — 實機深度調校與痛點總修復版</title>
+  <title>犬山城攻防戰 v0.4.9 — 鎖編增隊與戰國「備」軍團指揮版</title>
   <script>
     (function () {
       var errs = [];
@@ -39,7 +39,7 @@
     })();
   </script>
   <style>
-/* style.css — 犬山城攻防戰 v0.4.7 直覺雙端操控與動態情境 HUD 樣式表 */
+/* style.css — 犬山城攻防戰 v0.4.9 直覺雙端操控與動態情境 HUD 樣式表 */
 :root {
   --bg-ink: #121514;
   --panel-bg: rgba(18, 20, 22, 0.92);
@@ -704,11 +704,11 @@ body {
   <header class="top-bar">
     <div class="brand-pill">
       <span>犬山城攻防戰</span>
-      <span class="ver-tag">v0.4.7</span>
+      <span class="ver-tag">v0.4.9</span>
     </div>
 
     <div class="status-group">
-      <!-- 連點 3 下「攻 vs 守」即啟動 10 大沙盒自檢中心 -->
+      <!-- 連點 3 下「攻 vs 守」即啟動 13 大沙盒自檢中心 -->
       <button id="strengthTapArea" class="strength-tap-btn" data-action="strength-tap" title="連點 3 下開啟沙盒自檢中心">
         <div class="ratio-text" id="troopCounts">攻 1180 vs 守 960</div>
         <div class="ratio-bar"><div class="ratio-atk" id="ratioAtk"></div></div>
@@ -727,7 +727,7 @@ body {
   </header>
 
   <div class="sub-strip">
-    <div id="battleTicker" class="ticker-text" data-level="info">v0.4.7：實機痛點總修復（城門防誤開＋耐燒・水堀繞橋・零穿牆・流暢包抄與真實殺傷・寫實戰國音效）</div>
+    <div id="battleTicker" class="ticker-text" data-level="info">v0.4.9：鎖死標準單隊人數(70–180人)＋增隊擴編（五千36隊／萬人70隊）＋「備」軍團大旗與2D梯隊指揮</div>
     <button id="updatePill" class="update-pill" data-action="apply-update" hidden>發現新版｜點此更新</button>
   </div>
 
@@ -738,6 +738,7 @@ body {
     <!-- 左上精簡全局小列（徹底清空右翼遮擋！） -->
     <div class="top-left-tools">
       <button id="btnHorn" class="mini-tool-btn horn" data-action="general-horn">法螺鼓舞</button>
+      <button id="btnSonaeMode" class="mini-tool-btn" data-action="toggle-sonae-mode">備・軍團</button>
       <button id="btnMultiLock" class="mini-tool-btn" data-action="toggle-multi">連操/多選</button>
       <button class="mini-tool-btn" data-action="select-all">全選</button>
     </div>
@@ -770,14 +771,14 @@ body {
   <!-- 開局規模與陣營選擇彈窗 -->
   <div id="startModal" class="modal-backdrop">
     <div class="modal-box">
-      <h2>犬山城攻防戰 v0.4.7 — 實機深度調校與痛點總修復版</h2>
+      <h2>犬山城攻防戰 v0.4.9 — 鎖編增隊與戰國「備」軍團指揮版</h2>
       <p class="modal-sub">
-        針對實機影片 7 大核心痛點全面根治：守軍靜止絕不誤開城門且城門血量隨規模放大、南側兩翼自動繞水堀過石橋、推擠與拉陣嚴格防騎牆／穿牆、過門不再誤觸散形、拉開近戰死鎖實現流暢包抄與真實屍山戰損，並以全濾波噪音擬音重寫寫實戰國音效。
+        徹底廢除超模巨無霸單隊！所有規模嚴格鎖死標準戰國中隊人數（槍180／刀140／弓150／鐵炮120／大將70），改以增加隊伍數呈現五千（36隊）與萬人（70隊・雙大將齊全）史詩攻城；導入戰國「備（軍團）」分組兵牌、拉遠自動聚合軍團大旗、拉近單隊微操與 2D 梯隊展開。
       </p>
       <div class="scale-row">
-        <button class="scale-btn active" data-action="pick-scale" data-scale="2000">千人戰 (~2,000)<br><small>手機流暢推薦</small></button>
-        <button class="scale-btn" data-action="pick-scale" data-scale="5000">五千合戰 (~5,000)<br><small>高規手機/桌機</small></button>
-        <button class="scale-btn" data-action="pick-scale" data-scale="10000">萬人史詩 (10,000)<br><small>WebGL2 滿編</small></button>
+        <button class="scale-btn active" data-action="pick-scale" data-scale="2000">千人戰 (~2,120)<br><small>15隊・標準隊編</small></button>
+        <button class="scale-btn" data-action="pick-scale" data-scale="5000">五千合戰 (~5,310)<br><small>36隊・6備指揮</small></button>
+        <button class="scale-btn" data-action="pick-scale" data-scale="10000">萬人史詩 (10,480)<br><small>70隊・全同屏軍團</small></button>
       </div>
       <div class="faction-grid">
         <button class="faction-btn atk" data-action="start-attacker">
@@ -792,7 +793,7 @@ body {
       <ul class="guide-list">
         <li><strong>一令即放直覺操作：</strong>點兵牌或部隊本體選隊 → <strong>點第一下地面即移動並自動取消選取</strong>（下一秒單指直接移鏡）；點另一支友軍則切隊；再點一次自己可反悔取消。</li>
         <li><strong>智慧兵種行為樹 (BT)：</strong>點選弓兵／鐵炮再點敵軍，會自動推進至射程邊緣停步開火、遇近敵自動拉打（右下可切「拔刀」才肉搏）。</li>
-        <li><strong>沙盒自檢中心：</strong>頂部「攻 vs 守」連點 3 下隨時執行 10 大回歸驗證（含水堀繞橋、拉陣防騎牆、城門防誤開與白刃實戰殺傷）。</li>
+        <li><strong>沙盒自檢中心：</strong>頂部「攻 vs 守」連點 3 下隨時執行 13 大回歸驗證（含水堀繞橋、拉陣防騎牆、城門防誤開與白刃實戰殺傷）。</li>
       </ul>
     </div>
   </div>
@@ -800,8 +801,8 @@ body {
   <!-- 戰局選單彈窗 -->
   <div id="menuModal" class="modal-backdrop" hidden>
     <div class="modal-box">
-      <h2>戰局選單（v0.4.7）</h2>
-      <div id="menuUpdateStatus" class="update-status">GitHub 版本檢測就緒（本地 v0.4.7）</div>
+      <h2>戰局選單（v0.4.9）</h2>
+      <div id="menuUpdateStatus" class="update-status">GitHub 版本檢測就緒（本地 v0.4.9）</div>
       <div id="menuCorpseStatus" class="update-status">即時幀率 60 FPS｜精細屍骸 0｜屍堆障礙格 0</div>
       <div class="menu-btns">
         <button class="menu-btn primary" data-action="close-modal" data-modal="menuModal">返回戰場</button>
@@ -810,7 +811,7 @@ body {
         <button class="menu-btn" data-action="restart-battle">重新開始本局（需二次確認）</button>
         <button class="menu-btn" data-action="switch-faction">切換攻守陣營（需二次確認）</button>
         <button class="menu-btn" data-action="check-github">檢查 GitHub 最新版本</button>
-        <button class="menu-btn" data-action="open-selftest">執行 10 大沙盒回歸自檢中心</button>
+        <button class="menu-btn" data-action="open-selftest">執行 13 大沙盒回歸自檢中心</button>
       </div>
       <div class="gh-links">
         <a href="https://github.com/KPOUadmchecker/Game-develop/upload/main" target="_blank" rel="noopener">一鍵上載新版</a>
@@ -820,7 +821,7 @@ body {
     </div>
   </div>
 
-  <!-- 10大沙盒自檢中心彈窗 -->
+  <!-- 13大沙盒自檢中心彈窗 -->
   <div id="selfTestModal" class="modal-backdrop" hidden>
     <div class="modal-box">
       <h2>沙盒自動化回歸自檢中心</h2>
@@ -1636,6 +1637,201 @@ body {
     return { passable: bestPass, blocked: bestBlock };
   }
 
+  // 檢查座標是否落入城內殿舍長屋建築內部（含微幅緩衝）
+  function isInBuilding(x, z, pad) {
+    const p = pad || 0;
+    for (let i = 0; i < MAP.BUILDINGS.length; i++) {
+      const b = MAP.BUILDINGS[i];
+      if (Math.abs(x - b.x) < b.w * 0.5 + p && Math.abs(z - b.z) < b.h * 0.5 + p) return b;
+    }
+    return null;
+  }
+
+  // ==================== 原生零依賴 10m×10m TypedArray 流場尋路引擎 (v0.4.8) ====================
+  const FF_CELL = 10;
+  const FF_COLS = Math.ceil(MAP.WORLD_W / FF_CELL); // 90
+  const FF_ROWS = Math.ceil(MAP.WORLD_H / FF_CELL); // 76
+  const FF_N = FF_COLS * FF_ROWS;                   // 6,840 cells
+  const FF_TIER = new Uint8Array(FF_N);
+  const FF_BASE_BLOCK = new Uint8Array(FF_N);
+  const FF_DRY = new Uint8Array(FF_N);
+
+  for (let r = 0; r < FF_ROWS; r++) {
+    const cz = (r + 0.5) * FF_CELL;
+    for (let c = 0; c < FF_COLS; c++) {
+      const cx = (c + 0.5) * FF_CELL;
+      const idx = r * FF_COLS + c;
+      FF_TIER[idx] = MAP.getTierAt(cx, cz);
+      const inTenshu = Math.abs(cx - MAP.TENSHU.x) < MAP.TENSHU.w * 0.50 && Math.abs(cz - MAP.TENSHU.z) < MAP.TENSHU.h * 0.50;
+      const blocked = MAP.isInRiverOrCliff(cx, cz) || MAP.isInMoat(cx, cz) || inTenshu || !!isInBuilding(cx, cz, 1.0);
+      FF_BASE_BLOCK[idx] = blocked ? 1 : 0;
+      FF_DRY[idx] = (MAP.isInDryMoat && MAP.isInDryMoat(cx, cz)) ? 1 : 0;
+    }
+  }
+
+  const FF_DX = [1, -1, 0, 0, 1, -1, 1, -1];
+  const FF_DZ = [0, 0, 1, -1, 1, 1, -1, -1];
+  const FF_STEP = [10, 10, 10, 10, 14, 14, 14, 14];
+
+  const _ffCache = new Map();
+  const _ffQueue = new Int32Array(FF_N * 4);
+
+  function _gateStateMask(gates, faction) {
+    let mask = faction === 'defender' ? 1 : 0;
+    for (let i = 0; i < gates.length; i++) {
+      if (isGatePassableFor(gates[i], faction)) mask |= (1 << (i + 1));
+    }
+    return mask;
+  }
+
+  function _computeFlowField(goalC, goalR, faction, gates, corpseGrid) {
+    const dist = new Int32Array(FF_N);
+    dist.fill(0x3fffffff);
+    const dirX = new Float32Array(FF_N);
+    const dirZ = new Float32Array(FF_N);
+
+    const gIdx = goalR * FF_COLS + goalC;
+    dist[gIdx] = 0;
+    let qHead = 0, qTail = 0;
+    _ffQueue[qTail++] = gIdx;
+    const qMask = _ffQueue.length - 1;
+
+    while (qHead !== qTail) {
+      const cur = _ffQueue[qHead];
+      qHead = (qHead + 1) % _ffQueue.length;
+      const curD = dist[cur];
+      const cc = cur % FF_COLS;
+      const cr = (cur / FF_COLS) | 0;
+      const curTier = FF_TIER[cur];
+      const curX = (cc + 0.5) * FF_CELL;
+      const curZ = (cr + 0.5) * FF_CELL;
+
+      for (let d = 0; d < 8; d++) {
+        const nc = cc + FF_DX[d];
+        const nr = cr + FF_DZ[d];
+        if (nc < 0 || nc >= FF_COLS || nr < 0 || nr >= FF_ROWS) continue;
+        const nIdx = nr * FF_COLS + nc;
+        if (FF_BASE_BLOCK[nIdx]) continue;
+
+        const nTier = FF_TIER[nIdx];
+        if (nTier !== curTier) {
+          const nx = (nc + 0.5) * FF_CELL;
+          const nz = (nr + 0.5) * FF_CELL;
+          const mx = (curX + nx) * 0.5;
+          const mz = (curZ + nz) * 0.5;
+          if (!isInsidePassablePortal(mx, mz, curTier, nTier, faction, gates) &&
+              !isInsidePassablePortal(nx, nz, curTier, nTier, faction, gates) &&
+              !isInsidePassablePortal(curX, curZ, curTier, nTier, faction, gates)) {
+            continue;
+          }
+        }
+
+        let stepCost = FF_STEP[d];
+        if (FF_DRY[nIdx]) stepCost += 14;
+        if (corpseGrid) {
+          const cTier = corpseGrid.getTierAt((nc + 0.5) * FF_CELL, (nr + 0.5) * FF_CELL);
+          if (cTier === 2) stepCost += 12;
+          else if (cTier >= 3) stepCost += 28;
+        }
+
+        const nd = curD + stepCost;
+        if (nd < dist[nIdx]) {
+          dist[nIdx] = nd;
+          _ffQueue[qTail] = nIdx;
+          qTail = (qTail + 1) % _ffQueue.length;
+          if (qTail === qHead) break; // safety guard
+        }
+      }
+    }
+
+    // 依距離梯度建立平滑流向向量場
+    for (let r = 0; r < FF_ROWS; r++) {
+      for (let c = 0; c < FF_COLS; c++) {
+        const idx = r * FF_COLS + c;
+        const myD = dist[idx];
+        if (myD === 0 || myD >= 0x3fffffff) continue;
+        const myTier = FF_TIER[idx];
+        const myX = (c + 0.5) * FF_CELL;
+        const myZ = (r + 0.5) * FF_CELL;
+        let bestD = myD;
+        let vx = 0, vz = 0;
+        for (let d = 0; d < 8; d++) {
+          const nc = c + FF_DX[d];
+          const nr = r + FF_DZ[d];
+          if (nc < 0 || nc >= FF_COLS || nr < 0 || nr >= FF_ROWS) continue;
+          const nIdx = nr * FF_COLS + nc;
+          const nd = dist[nIdx];
+          if (nd < bestD) {
+            if (FF_TIER[nIdx] !== myTier) {
+              const mx = myX + FF_DX[d] * FF_CELL * 0.5;
+              const mz = myZ + FF_DZ[d] * FF_CELL * 0.5;
+              if (!isInsidePassablePortal(mx, mz, myTier, FF_TIER[nIdx], faction, gates) &&
+                  !isInsidePassablePortal(myX, myZ, myTier, FF_TIER[nIdx], faction, gates)) {
+                continue;
+              }
+            }
+            bestD = nd;
+            vx = FF_DX[d];
+            vz = FF_DZ[d];
+          }
+        }
+        const len = Math.hypot(vx, vz) || 1;
+        dirX[idx] = vx / len;
+        dirZ[idx] = vz / len;
+      }
+    }
+    return { dist, dirX, dirZ, stamp: Date.now() };
+  }
+
+  function getFlowSteer(sx, sz, goalX, goalZ, faction, gates, corpseGrid) {
+    let gc = Math.max(0, Math.min(FF_COLS - 1, (goalX / FF_CELL) | 0));
+    let gr = Math.max(0, Math.min(FF_ROWS - 1, (goalZ / FF_CELL) | 0));
+    // 若目標格正好在建築或水堀內，微調至鄰近安全格
+    if (FF_BASE_BLOCK[gr * FF_COLS + gc]) {
+      outer: for (let rad = 1; rad <= 3; rad++) {
+        for (let dz = -rad; dz <= rad; dz++) {
+          for (let dx = -rad; dx <= rad; dx++) {
+            const nc = gc + dx, nr = gr + dz;
+            if (nc >= 0 && nc < FF_COLS && nr >= 0 && nr < FF_ROWS && !FF_BASE_BLOCK[nr * FF_COLS + nc]) {
+              gc = nc; gr = nr; break outer;
+            }
+          }
+        }
+      }
+    }
+    const mask = _gateStateMask(gates, faction);
+    const key = `${gc}_${gr}_${mask}`;
+    let ff = _ffCache.get(key);
+    const now = Date.now();
+    if (!ff || now - ff.stamp > 1800) {
+      if (_ffCache.size > 20) _ffCache.clear();
+      ff = _computeFlowField(gc, gr, faction, gates, corpseGrid);
+      _ffCache.set(key, ff);
+    }
+
+    const sc = Math.max(0, Math.min(FF_COLS - 1, (sx / FF_CELL) | 0));
+    const sr = Math.max(0, Math.min(FF_ROWS - 1, (sz / FF_CELL) | 0));
+    const sIdx = sr * FF_COLS + sc;
+    if (ff.dist[sIdx] >= 0x3fffffff) return null;
+    const dx = ff.dirX[sIdx];
+    const dz = ff.dirZ[sIdx];
+    if (dx === 0 && dz === 0) return { x: goalX, z: goalZ };
+    return { x: sx + dx * 16, z: sz + dz * 16 };
+  }
+
+  // 檢測兩點連線是否撞擊護城水堀、斷崖或殿舍長屋建築
+  function segmentHitsObstacle(x1, z1, x2, z2) {
+    const samples = 5;
+    for (let k = 1; k <= samples; k++) {
+      const f = k / (samples + 1);
+      const mx = x1 + (x2 - x1) * f;
+      const mz = z1 + (z2 - z1) * f;
+      if (MAP.isInMoat(mx, mz) || MAP.isInRiverOrCliff(mx, mz) || isInBuilding(mx, mz, 1.5)) return true;
+      if (Math.abs(mx - MAP.TENSHU.x) < MAP.TENSHU.w * 0.52 && Math.abs(mz - MAP.TENSHU.z) < MAP.TENSHU.h * 0.52) return true;
+    }
+    return false;
+  }
+
   // 檢測兩點連線是否撞擊護城水堀或斷崖（供兩翼自動繞往大手石橋使用！）
   function segmentHitsWaterOrCliff(x1, z1, x2, z2) {
     const samples = 6;
@@ -1657,6 +1853,7 @@ body {
       if (MAP.isInMoat(px, pz) || MAP.isInRiverOrCliff(px, pz)) return false;
       if (MAP.getTierAt(px, pz) !== anchorTier) return false;
       if (Math.abs(px - MAP.TENSHU.x) < MAP.TENSHU.w * 0.56 && Math.abs(pz - MAP.TENSHU.z) < MAP.TENSHU.h * 0.56) return false;
+      if (isInBuilding(px, pz, 1.5)) return false;
       // 避免槽位緊貼石垣外緣形成「騎牆」視覺：往中心稍微內縮 3.2m
       for (let i = 0; i < MAP.WALLS.length; i++) {
         const w = MAP.WALLS[i];
@@ -1781,7 +1978,17 @@ body {
     }
 
     if (myTier === goalTier) {
+      if (!segmentHitsObstacle(sx, sz, goalX, goalZ)) {
+        return { x: goalX, z: goalZ, viaGate: null };
+      }
+      const fl = getFlowSteer(sx, sz, goalX, goalZ, faction, gates, corpseGrid);
+      if (fl) return { x: fl.x, z: fl.z, viaGate: null };
       return { x: goalX, z: goalZ, viaGate: null };
+    }
+    // 跨層優先採用流場繞過城牆、長屋與屍堆，若到達封閉門則退回門洞導引
+    const crossFl = getFlowSteer(sx, sz, goalX, goalZ, faction, gates, corpseGrid);
+    if (crossFl) {
+      return { x: crossFl.x, z: crossFl.z, viaGate: null };
     }
     const nextTier = goalTier > myTier ? myTier + 1 : myTier - 1;
     const { passable, blocked } = findConnectingPortal(myTier, nextTier, sx, sz, goalX, goalZ, faction, gates, corpseGrid);
@@ -1807,7 +2014,7 @@ body {
     for (let i = 0; i < gates.length; i++) {
       const g = gates[i];
       if (g.tierFrom === low && g.tierTo === high && isGatePassableFor(g, faction)) {
-        if (Math.abs(x - g.x) <= g.width * 0.48 && Math.abs(z - g.z) <= 16) {
+        if (Math.abs(x - g.x) <= g.width * 0.42 && Math.abs(z - g.z) <= 15) {
           return true;
         }
       }
@@ -1860,10 +2067,42 @@ body {
       }
     }
 
-    // 建築實體防穿模（避開天守閣與長屋）
+    // 建築實體防穿模（天守閣 ＋ 全數 6 座史實殿舍長屋，杜絕部隊踩過屋頂！）
     if (Math.abs(x - MAP.TENSHU.x) < MAP.TENSHU.w * 0.52 && Math.abs(z - MAP.TENSHU.z) < MAP.TENSHU.h * 0.52) {
       if (Math.abs(prevX - MAP.TENSHU.x) >= MAP.TENSHU.w * 0.52) x = prevX;
       else z = prevZ;
+    }
+    for (let i = 0; i < MAP.BUILDINGS.length; i++) {
+      const b = MAP.BUILDINGS[i];
+      const hw = b.w * 0.50 + 1.0, hh = b.h * 0.50 + 1.0;
+      if (Math.abs(x - b.x) < hw && Math.abs(z - b.z) < hh) {
+        if (Math.abs(prevX - b.x) >= hw) x = prevX;
+        else if (Math.abs(prevZ - b.z) >= hh) z = prevZ;
+        else {
+          // 若原本就誤入內部，往最近外緣彈出
+          const dxE = hw - Math.abs(x - b.x);
+          const dzE = hh - Math.abs(z - b.z);
+          if (dxE < dzE) x = x >= b.x ? (b.x + hw) : (b.x - hw);
+          else z = z >= b.z ? (b.z + hh) : (b.z - hh);
+        }
+      }
+    }
+    // 箭櫓實體基座（非駐守塔內之士兵環繞基座攻防，不直接疊進塔頂內部！）
+    if (MAP.YAGURAS_DEF) {
+      for (let i = 0; i < MAP.YAGURAS_DEF.length; i++) {
+        const y = MAP.YAGURAS_DEF[i];
+        const dx = x - y.x, dz = z - y.z;
+        const d2 = dx * dx + dz * dz;
+        const minR = 9.5;
+        if (d2 < minR * minR && d2 > 0.001) {
+          const pd2 = (prevX - y.x) * (prevX - y.x) + (prevZ - y.z) * (prevZ - y.z);
+          if (pd2 >= minR * minR * 0.85) {
+            const d = Math.sqrt(d2);
+            x = y.x + (dx / d) * minR;
+            z = y.z + (dz / d) * minR;
+          }
+        }
+      }
     }
 
     return { x, z, blocked: false };
@@ -2001,20 +2240,34 @@ body {
   }
 
   function computeWallGarrisonSlots(count, wall) {
-    const baseSlots = wall.slots;
-    const perRow = Math.max(1, baseSlots.length);
+    const margin = Math.min(5.0, wall.len * 0.12);
+    const usable = Math.max(8, wall.len - margin * 2);
+    const perRow = Math.max(6, Math.min(count, Math.floor(usable / 1.85) + 1));
     const rows = Math.max(1, Math.ceil(count / perRow));
+    const ux = (wall.x2 - wall.x1) / (wall.len || 1);
+    const uz = (wall.z2 - wall.z1) / (wall.len || 1);
+    const anchorX = (wall.x1 + wall.x2) * 0.5 - wall.nx * 7.5;
+    const anchorZ = (wall.z1 + wall.z2) * 0.5 - wall.nz * 7.5;
+
     const result = new Array(count);
     result.cols = perRow;
     result.rows = rows;
     for (let i = 0; i < count; i++) {
       const rank = Math.floor(i / perRow);
       const col = i % perRow;
-      const base = baseSlots[col];
-      const backDist = rank * 2.1;
+      const frac = perRow === 1 ? 0.5 : col / (perRow - 1);
+      const along = margin + frac * usable;
+      const backDist = 4.6 + Math.min(rank, 5) * 1.85;
+      let sx = wall.x1 + ux * along - wall.nx * backDist;
+      let sz = wall.z1 + uz * along - wall.nz * backDist;
+      if (MAP.getTierAt(sx, sz) !== wall.tier || MAP.isInMoat(sx, sz) || MAP.isInRiverOrCliff(sx, sz) || isInBuilding(sx, sz, 1.0)) {
+        // 往牆內中心回縮至安全本層
+        sx = anchorX + (sx - anchorX) * 0.35;
+        sz = anchorZ + (sz - anchorZ) * 0.35;
+      }
       result[i] = {
-        x: base.x - wall.nx * backDist,
-        z: base.z - wall.nz * backDist,
+        x: sx,
+        z: sz,
         angle: wall.facingAngle,
         row: rank,
         col: col
@@ -2058,6 +2311,8 @@ body {
     buildMacroRoute,
     getSoldierSteerTarget,
     isInsidePassablePortal,
+    isInBuilding,
+    getFlowSteer,
     segmentHitsWaterOrCliff,
     projectSlotToSafeGround,
     enforceHardWalls,
@@ -2171,7 +2426,7 @@ body {
   const RangedTree = Selector([
     // (A) 優先 1：保命拉打迴避（Skirmish）— 敵方近戰逼近 < 28m 且未開拔刀、未駐守牆/櫓/高台
     Sequence([
-      Condition(({ sq }) => sq.skirmishMode && !sq.meleeMode && !sq.inYagura && !sq.onWall && !sq.onRamp && sq.order !== 'MOVE' && sq.order !== 'CLIMB_WALL'),
+      Condition(({ sq }) => sq.skirmishMode && !sq.meleeMode && !sq.inYagura && !sq.yaguraId && !sq.onWall && !sq.wallId && !sq.onRamp && !sq.rampId && sq.order !== 'MOVE' && sq.order !== 'CLIMB_WALL'),
       Condition(({ sim, sq, bb }) => {
         const threat = findNearestEnemyMelee(sim, sq, 28);
         bb.threat = threat;
@@ -2318,24 +2573,28 @@ body {
       Condition(({ sq }) => sq.order === 'ATTACK' && sq.targetSquadId >= 0),
       Action(({ sim, sq }) => {
         const tgt = sim.squads[sq.targetSquadId];
-        if (!tgt || tgt.alive <= 0) { sq.order = 'IDLE'; sq.targetSquadId = -1; sq.chargeBurst = 0; return BT_FAILURE; }
+        if (!tgt || tgt.alive <= 0) { sq.order = 'IDLE'; sq.targetSquadId = -1; sq.chargeBurst = 1.0; sq.inMeleeFlow = false; return BT_FAILURE; }
         const dist = Math.hypot(tgt.cx - sq.cx, tgt.cz - sq.cz);
-        const route = NAV.buildMacroRoute(sq.cx, sq.cz, tgt.cx, tgt.cz, sq.faction, sim.gates);
-        sq.waypoints = route.waypoints;
         sq.facing = Math.atan2(tgt.cz - sq.cz, tgt.cx - sq.cx);
+        // 一旦進入同層近距肉搏流體態（dist <= 28 或已接戰），嚴禁重算僵硬矩形槽位，交由流體湧壓與兩翼包抄驅動！
+        if (tgt.tier === sq.tier && (dist <= 28 || sq.engagedCount >= 2)) {
+          sq.inMeleeFlow = true;
+          sq.waypoints = [];
+          sq.chargeBurst = dist >= 10 ? 1.24 : 1.0;
+          sq.btState = sq.envelopingCount >= 6 ? 'BT:兩翼流體包抄' : 'BT:白刃湧壓鏖戰';
+          return BT_RUNNING;
+        }
+        sq.inMeleeFlow = false;
+        const route = NAV.buildMacroRoute(sq.cx, sq.cz, tgt.cx, tgt.cz, sq.faction, sim.gates, sim.corpseGrid);
+        sq.waypoints = route.waypoints;
         if (route.blockedByGateId && sq.faction === 'attacker') {
           sq.order = 'ASSAULT_GATE'; sq.targetGateId = route.blockedByGateId;
           sq.btState = 'BT:轉往強攻城門';
           return BT_RUNNING;
         }
         sim._assignSlotsForFinalWaypoint(sq);
-        if (dist <= 38 && dist >= 8 && tgt.tier === sq.tier) {
-          sq.chargeBurst = 1.26;
-          sq.btState = 'BT:武士突擊衝鋒';
-        } else {
-          sq.chargeBurst = 1.0;
-          sq.btState = dist < 10 ? 'BT:白刃鏖戰' : 'BT:逼近接敵';
-        }
+        sq.chargeBurst = (dist <= 44 && tgt.tier === sq.tier) ? 1.26 : 1.0;
+        sq.btState = dist <= 44 ? 'BT:武士突擊衝鋒' : 'BT:逼近接敵';
         return BT_RUNNING;
       })
     ]),
@@ -2382,10 +2641,18 @@ body {
       Condition(({ sq }) => sq.order === 'ATTACK' && sq.targetSquadId >= 0),
       Action(({ sim, sq }) => {
         const tgt = sim.squads[sq.targetSquadId];
-        if (!tgt || tgt.alive <= 0) { sq.order = 'IDLE'; sq.targetSquadId = -1; return BT_FAILURE; }
-        const route = NAV.buildMacroRoute(sq.cx, sq.cz, tgt.cx, tgt.cz, sq.faction, sim.gates);
-        sq.waypoints = route.waypoints;
+        if (!tgt || tgt.alive <= 0) { sq.order = 'IDLE'; sq.targetSquadId = -1; sq.inMeleeFlow = false; return BT_FAILURE; }
+        const dist = Math.hypot(tgt.cx - sq.cx, tgt.cz - sq.cz);
         sq.facing = Math.atan2(tgt.cz - sq.cz, tgt.cx - sq.cx);
+        if (tgt.tier === sq.tier && (dist <= 26 || sq.engagedCount >= 2)) {
+          sq.inMeleeFlow = true;
+          sq.waypoints = [];
+          sq.btState = sq.yariWall ? 'BT:槍林推進刺殺' : 'BT:長槍湧壓交鋒';
+          return BT_RUNNING;
+        }
+        sq.inMeleeFlow = false;
+        const route = NAV.buildMacroRoute(sq.cx, sq.cz, tgt.cx, tgt.cz, sq.faction, sim.gates, sim.corpseGrid);
+        sq.waypoints = route.waypoints;
         if (route.blockedByGateId && sq.faction === 'attacker') {
           sq.order = 'ASSAULT_GATE'; sq.targetGateId = route.blockedByGateId;
         }
@@ -2411,9 +2678,17 @@ body {
       Action(({ sim, sq }) => {
         const tgt = sim.squads[sq.targetSquadId];
         if (!tgt || tgt.alive <= 0) { sq.order = 'IDLE'; sq.targetSquadId = -1; return BT_FAILURE; }
-        const route = NAV.buildMacroRoute(sq.cx, sq.cz, tgt.cx, tgt.cz, sq.faction, sim.gates);
-        sq.waypoints = route.waypoints;
+        const dist = Math.hypot(tgt.cx - sq.cx, tgt.cz - sq.cz);
         sq.facing = Math.atan2(tgt.cz - sq.cz, tgt.cx - sq.cx);
+        if (tgt.tier === sq.tier && (dist <= 26 || sq.engagedCount >= 2)) {
+          sq.inMeleeFlow = true;
+          sq.waypoints = [];
+          sq.btState = 'BT:大將斬陣鏖戰';
+          return BT_RUNNING;
+        }
+        sq.inMeleeFlow = false;
+        const route = NAV.buildMacroRoute(sq.cx, sq.cz, tgt.cx, tgt.cz, sq.faction, sim.gates, sim.corpseGrid);
+        sq.waypoints = route.waypoints;
         sim._assignSlotsForFinalWaypoint(sq);
         sq.btState = 'BT:大將親自衝陣';
         return BT_RUNNING;
@@ -2584,7 +2859,8 @@ body {
     const ENEMY_MIN_D2 = ENEMY_MIN_DIST * ENEMY_MIN_DIST;
     const ALLY_MIN_DIST = 1.56;  // 友軍柔和間距
     const ALLY_MIN_D2 = ALLY_MIN_DIST * ALLY_MIN_DIST;
-    const ENGAGE_RANGE_SQ = 14.0 * 14.0; // 擴大交戰感應半徑，消除鄰近士兵發呆看戲！
+    const ENGAGE_RANGE_SQ = 24.0 * 24.0; // v0.4.8 擴大交戰感應半徑至 24m，讓全隊主動湧壓接敵不發呆！
+    const PIKE_ZONE_D2 = 5.2 * 5.2;      // 戰國槍陣長柄正面物理拒止力場範圍 (5.2m)
 
     for (let i = 0; i < sim.soldierCount; i++) {
       if (!sAlive[i]) continue;
@@ -2602,8 +2878,9 @@ body {
 
       let density = 0;
       let bestEnemy = -1;
-      let bestED2 = ENGAGE_RANGE_SQ;
+      let bestScore = ENGAGE_RANGE_SQ;
       let visited = 0;
+      const prefTgtSq = sqI.order === 'ATTACK' ? sqI.targetSquadId : -1;
 
       const allyHead = facI === 0 ? headAtk : headDef;
       const enemyHead = facI === 0 ? headDef : headAtk;
@@ -2666,11 +2943,66 @@ body {
               const d2 = dx * dx + dz * dz;
 
               const oClimbTop = stO === ST_CLIMB && sim.sClimbProg[o] > 0.58;
-              if (d2 < bestED2 && sqI.moraleState !== 'ROUTING') {
+              if (d2 < ENGAGE_RANGE_SQ && sqI.moraleState !== 'ROUTING') {
                 const oTier = MAP.getTierAt(sX[o], sZ[o]);
                 if (myTier === oTier || oClimbTop) {
-                  bestED2 = d2;
-                  bestEnemy = o;
+                  const score = (prefTgtSq >= 0 && sSquad[o] === prefTgtSq) ? d2 * 0.42 : d2;
+                  if (score < bestScore) {
+                    bestScore = score;
+                    bestEnemy = o;
+                  }
+                }
+              }
+
+              // ===== v0.4.8 戰國槍陣正面物理拒止力場（2.0m–5.2m 長槍刺林阻擋敵軍推進＋反彈正面衝鋒！） =====
+              if (o > i && d2 >= ENEMY_MIN_D2 && d2 < PIKE_ZONE_D2 && stO !== ST_CLIMB) {
+                const sqO = squads[sSquad[o]];
+                const iHasPike = sqI.yariWall && sqI.cohesionState !== 'BROKEN' && sStagger[i] <= 0;
+                const oHasPike = sqO.yariWall && sqO.cohesionState !== 'BROKEN' && sStagger[o] <= 0;
+                if (iHasPike || oHasPike) {
+                  const oTier = MAP.getTierAt(sX[o], sZ[o]);
+                  if (myTier === oTier) {
+                    const d = Math.sqrt(d2) || 1;
+                    const nx = dx / d, nz = dz / d; // 由 o 指向 i
+                    if (iHasPike) {
+                      const fIx = Math.cos(sqI.facing), fIz = Math.sin(sqI.facing);
+                      // 敵人 o 必須在槍陣 i 正前方 60 度錐角內才會受長槍刺林阻擋（側背完全無效！）
+                      if ((fIx * (-nx) + fIz * (-nz)) > 0.45) {
+                        const vIntoI = sVx[o] * nx + sVz[o] * nz;
+                        if (vIntoI > 0.5) {
+                          const repel = Math.min(8.5, 2.2 + vIntoI * 0.65);
+                          sKbVx[o] -= nx * repel * 0.48;
+                          sKbVz[o] -= nz * repel * 0.48;
+                          // 正面盲目衝鋒撞上槍林 → 動量歸零並自吃硬直！
+                          if (sChargeReady[o] > 0.35) {
+                            sChargeReady[o] = 0;
+                            sStagger[o] = Math.max(sStagger[o], 0.38);
+                          }
+                        } else {
+                          sX[o] -= nx * 0.14;
+                          sZ[o] -= nz * 0.14;
+                        }
+                      }
+                    }
+                    if (oHasPike) {
+                      const fOx = Math.cos(sqO.facing), fOz = Math.sin(sqO.facing);
+                      if ((fOx * nx + fOz * nz) > 0.45) {
+                        const vIntoO = sVx[i] * (-nx) + sVz[i] * (-nz);
+                        if (vIntoO > 0.5) {
+                          const repel = Math.min(8.5, 2.2 + vIntoO * 0.65);
+                          sKbVx[i] += nx * repel * 0.48;
+                          sKbVz[i] += nz * repel * 0.48;
+                          if (sChargeReady[i] > 0.35) {
+                            sChargeReady[i] = 0;
+                            sStagger[i] = Math.max(sStagger[i], 0.38);
+                          }
+                        } else {
+                          sX[i] += nx * 0.14;
+                          sZ[i] += nz * 0.14;
+                        }
+                      }
+                    }
+                  }
                 }
               }
 
@@ -2909,7 +3241,7 @@ body {
         const stagDrain = stagRatio > 0.08 ? stagRatio * 22 : 0;
         const cDrain = (sim.corpseGrid && sq.corpseTier >= 2) ? global.CORPSE_SYSTEM.TIER_SPECS[sq.corpseTier].cohesionDrain * 0.85 : 0;
         // 正面列陣槍陣具備強力抗震係數（0.45x），除非遭重裝連環衝鋒、側背夾擊或重壓才瓦解！
-        const braceResist = (sq.yariWall && sq.flankedTimer <= 0) ? 0.45 : 1.0;
+        const braceResist = (sq.yariWall && sq.flankedTimer <= 0) ? 0.30 : 1.0;
         const totalDrain = (chargeDrain + pushDrain + flankDrain + stagDrain + cDrain) * braceResist;
 
         if (totalDrain > 2.2) {
@@ -3000,12 +3332,14 @@ body {
     }
   }
 
-  // 5. 側翼自然內捲包抄 (Dynamic Flank Envelopment)：寬陣兩翼沒敵人的士兵自動斜切包夾敵方側背！
+  // 5. v0.4.8 肉搏流體湧壓與水銀包抄系統 (Fluid Melee Press & Envelopment)：徹底消除後排站原地發呆！
   function applyDynamicFlankEnvelopment(sim) {
     const squads = sim.squads;
     const sAlive = sim.sAlive;
     const sRow = sim.sRow;
     const sCol = sim.sCol;
+    const sX = sim.sX;
+    const sZ = sim.sZ;
     const sSlotX = sim.sSlotX;
     const sSlotZ = sim.sSlotZ;
     const sMeleeTarget = sim.sMeleeTarget;
@@ -3013,31 +3347,64 @@ body {
     for (let s = 0; s < squads.length; s++) {
       const sq = squads[s];
       sq.envelopingCount = 0;
-      if (sq.alive < 20 || sq.engagedCount < 3) continue;
+      if (sq.alive < 8) continue;
       if (sq.def.ranged && !sq.meleeMode && sq.ammo > 0) continue;
-      if (sq.yariWall || sq.onWall || sq.onRamp || sq.inYagura || sq.moraleState === 'ROUTING' || sq.order === 'MOVE' || sq.order === 'CLIMB_WALL') continue;
+      if (sq.onWall || sq.onRamp || sq.inYagura || sq.moraleState === 'ROUTING' || sq.order === 'CLIMB_WALL') continue;
+      if (!sq.inMeleeFlow && sq.engagedCount < 2) continue;
 
-      // 找出距離本隊最近的正在交戰敵隊
+      // 優先追蹤玩家指定的目標敵隊；否則找同層最近交戰敵隊
       let enemySq = null;
-      let bestD = 75;
-      for (let j = 0; j < squads.length; j++) {
-        const o = squads[j];
-        if (o.alive <= 0 || o.faction === sq.faction || o.tier !== sq.tier) continue;
-        const d = Math.hypot(o.cx - sq.cx, o.cz - sq.cz);
-        if (d < bestD) { bestD = d; enemySq = o; }
+      if (sq.targetSquadId >= 0) {
+        const t = squads[sq.targetSquadId];
+        if (t && t.alive > 0 && t.tier === sq.tier && !t.inYagura) enemySq = t;
+      }
+      if (!enemySq) {
+        let bestD = 85;
+        for (let j = 0; j < squads.length; j++) {
+          const o = squads[j];
+          if (o.alive <= 0 || o.faction === sq.faction || o.tier !== sq.tier || o.inYagura) continue;
+          const d = Math.hypot(o.cx - sq.cx, o.cz - sq.cz);
+          if (d < bestD) { bestD = d; enemySq = o; }
+        }
       }
       if (!enemySq) continue;
 
       const cols = Math.max(4, sq.cols || 8);
-      const wingThresholdL = Math.floor(cols * 0.32);
-      const wingThresholdR = Math.ceil(cols * 0.68);
+      const fx = Math.cos(sq.facing), fz = Math.sin(sq.facing);
+      const rx = -fz, rz = fx;
+
+      // (A) 槍陣模式：維持嚴整正面刺林，並讓後排緊密向前貼齊（1.45m 縱距），確保前 3 排同時舉槍向前突刺！
+      if (sq.yariWall) {
+        for (let k = 0; k < sq.count; k++) {
+          const idx = sq.startIdx + k;
+          if (!sAlive[idx]) continue;
+          const row = sRow[idx];
+          if (row >= 1 && row <= 5) {
+            const colOff = (sCol[idx] - (cols - 1) * 0.5) * 1.75;
+            const px = sq.cx + rx * colOff + fx * (3.2 - row * 1.45);
+            const pz = sq.cz + rz * colOff + fz * (3.2 - row * 1.45);
+            if (MAP.getTierAt(px, pz) === sq.tier && !MAP.isInMoat(px, pz) && !MAP.isInRiverOrCliff(px, pz)) {
+              sSlotX[idx] += (px - sSlotX[idx]) * 0.45;
+              sSlotZ[idx] += (pz - sSlotZ[idx]) * 0.45;
+            }
+          }
+        }
+        continue;
+      }
+
+      // (B) 自由肉搏流體模式（刀武士／未開槍陣槍足／大將）：全隊所有未貼身士兵主動湧壓填縫＋兩翼水銀繞背！
+      const wingThresholdL = Math.floor(cols * 0.34);
+      const wingThresholdR = Math.ceil(cols * 0.66);
       const eFx = Math.cos(enemySq.facing), eFz = Math.sin(enemySq.facing);
       const eRx = -eFz, eRz = eFx;
-      const flankSpan = Math.max(8, Math.min(22, enemySq.width * 0.36));
+      const flankSpan = Math.max(7, Math.min(20, enemySq.width * 0.34));
 
       for (let k = 0; k < sq.count; k++) {
         const idx = sq.startIdx + k;
-        if (!sAlive[idx] || sMeleeTarget[idx] >= 0) continue;
+        if (!sAlive[idx]) continue;
+        // 若已緊貼敵兵在揮刃距離內，保留現場對決不硬拉
+        const mt = sMeleeTarget[idx];
+        if (mt >= 0 && Math.hypot(sX[mt] - sX[idx], sZ[mt] - sZ[idx]) <= sq.def.reach + 2.2) continue;
 
         const col = sCol[idx];
         const row = sRow[idx];
@@ -3045,23 +3412,26 @@ body {
         if (col <= wingThresholdL) wingDir = -1;
         else if (col >= wingThresholdR) wingDir = 1;
 
-        if (wingDir !== 0 && row <= 7) {
-          // 兩翼閒置兵（前 8 排）自然流動弧形內捲包夾敵方側背，徹底告別硬磚塊看戲！
-          const ringBack = -4.5 - (row % 3) * 2.2;
-          const targetX = enemySq.cx + eRx * (wingDir * (flankSpan + (row % 2) * 2.5)) + eFx * ringBack;
-          const targetZ = enemySq.cz + eRz * (wingDir * (flankSpan + (row % 2) * 2.5)) + eFz * ringBack;
-          if (MAP.getTierAt(targetX, targetZ) === sq.tier && !MAP.isInMoat(targetX, targetZ) && !MAP.isInRiverOrCliff(targetX, targetZ)) {
-            sSlotX[idx] += (targetX - sSlotX[idx]) * 0.55;
-            sSlotZ[idx] += (targetZ - sSlotZ[idx]) * 0.55;
+        if (wingDir !== 0) {
+          // 兩翼士兵（不限排數！）流體化弧形包抄敵軍側背
+          const ringDepth = (row % 4) * 2.0;
+          const wrapBack = -3.0 - (row % 3) * 2.6;
+          const targetX = enemySq.cx + eRx * (wingDir * (flankSpan + ringDepth)) + eFx * wrapBack;
+          const targetZ = enemySq.cz + eRz * (wingDir * (flankSpan + ringDepth)) + eFz * wrapBack;
+          if (MAP.getTierAt(targetX, targetZ) === sq.tier && !MAP.isInMoat(targetX, targetZ) && !MAP.isInRiverOrCliff(targetX, targetZ) && !(NAV.isInBuilding && NAV.isInBuilding(targetX, targetZ, 1.5))) {
+            sSlotX[idx] += (targetX - sSlotX[idx]) * 0.68;
+            sSlotZ[idx] += (targetZ - sSlotZ[idx]) * 0.68;
             sq.envelopingCount++;
           }
-        } else if (row >= 1 && row <= 8) {
-          // 中路後排主動向前緊縮施壓，貼近前排接戰線！
-          const pushX = enemySq.cx - Math.cos(sq.facing) * (2.5 + row * 1.45);
-          const pushZ = enemySq.cz - Math.sin(sq.facing) * (2.5 + row * 1.45);
-          if (MAP.getTierAt(pushX, pushZ) === sq.tier && !MAP.isInMoat(pushX, pushZ) && !MAP.isInRiverOrCliff(pushX, pushZ)) {
-            sSlotX[idx] += (pushX - sSlotX[idx]) * 0.32;
-            sSlotZ[idx] += (pushZ - sSlotZ[idx]) * 0.32;
+        } else {
+          // 中路後排持續向前湧壓至敵軍前緣空隙，哪裡有人倒下立刻填補！
+          const latJitter = ((col - cols * 0.5) * 1.45);
+          const pressBack = 1.6 + Math.min(row, 6) * 1.35;
+          const pushX = enemySq.cx + rx * latJitter - fx * pressBack;
+          const pushZ = enemySq.cz + rz * latJitter - fz * pressBack;
+          if (MAP.getTierAt(pushX, pushZ) === sq.tier && !MAP.isInMoat(pushX, pushZ) && !MAP.isInRiverOrCliff(pushX, pushZ) && !(NAV.isInBuilding && NAV.isInBuilding(pushX, pushZ, 1.5))) {
+            sSlotX[idx] += (pushX - sSlotX[idx]) * 0.58;
+            sSlotZ[idx] += (pushZ - sSlotZ[idx]) * 0.58;
           }
         }
       }
@@ -3096,7 +3466,7 @@ body {
   const PHYS = global.FORMATION_PHYSICS;
 
   const FIXED_DT = 1 / 30;
-  const MAX_SOLDIERS = 10500;
+  const MAX_SOLDIERS = 12000;
   const MAX_PROJECTILES = 6000;
   const MAX_EVENTS = 1024;
 
@@ -3127,11 +3497,11 @@ body {
     general: 4
   };
 
-  // 三檔兵力規模倍率（以 14 支軍團呈現千人／五千／萬人大會戰，維持簡潔操作量！）
+  // 三檔兵力規模：鎖死單隊標準編制 (70–180人/隊)，改以增加「中隊與備(軍團)」數目表現五千／萬人大會戰！
   const SCALE_PRESETS = {
-    '2000':  { label: '千人合戰 (~2,000人・手機推薦)', mult: 1.0 },
-    '5000':  { label: '五千大會戰 (~5,000人)',          mult: 2.5 },
-    '10000': { label: '萬人史詩戰 (~10,000人)',         mult: 5.0 }
+    '2000':  { label: '千人合戰 (15隊 / ~2,120人・手機推薦)', mult: 1.0 },
+    '5000':  { label: '五千大會戰 (36隊 / ~5,310人)',         mult: 2.5 },
+    '10000': { label: '萬人史詩戰 (70隊 / ~10,480人)',        mult: 5.0 }
   };
 
   // 確定性三角查表（跨瀏覽器零誤差，預留 PvP 鎖步同步）
@@ -3483,11 +3853,13 @@ body {
           state: 'INTACT', // INTACT | BURNING | DESTROYED
           owner: 'defender',
           garrisonSquadId: -1,
+          tickDmg: 0,
           fireTimer: 0
         };
       });
 
       this.squads = [];
+      this.sonaes = [];
       this.grid = new FastSpatialGrid(12);
       this.corpseGrid = new CORPSE.CorpseGrid();
       this.aiTimer = 0.8;
@@ -3512,12 +3884,17 @@ body {
     _spawnSquad(faction, typeId, cx, cz, facing, widthMeters, opts) {
       const def = UNIT_DEFS[typeId];
       const o = opts || {};
-      const count = Math.max(24, Math.min(1100, Math.round(def.baseCount * this.scaleMult)));
+      // v0.4.9 鎖死單隊標準編制人數（槍180 / 刀140 / 弓150 / 鐵炮120 / 大將70），徹底杜絕超模巨無霸方塊！
+      const count = def.baseCount;
       if (this.soldierCount + count > MAX_SOLDIERS) return null;
 
       const id = this.squads.length;
       const fCode = faction === 'attacker' ? 0 : 1;
       const effWidth = widthMeters || Math.max(28, Math.sqrt(count) * def.spacing * 2.1);
+      const sonaeId = o.sonaeId || (faction + '_' + typeId);
+      const sonaeName = o.sonaeName || ((faction === 'attacker' ? '織田・' : '犬山・') + def.name);
+      const unitNo = o.unitNo || 0;
+      const displayName = unitNo > 0 ? `${sonaeName}・第${unitNo}隊` : ((faction === 'attacker' ? '織田・' : '犬山・') + def.name);
 
       const sq = {
         id,
@@ -3525,7 +3902,9 @@ body {
         fCode,
         typeId,
         def,
-        name: (faction === 'attacker' ? '織田・' : '犬山・') + def.name,
+        sonaeId,
+        sonaeName,
+        name: displayName,
         short: def.short,
         startIdx: this.soldierCount,
         count,
@@ -3590,6 +3969,7 @@ body {
         frameEnemyContacts: 0,
         frameChargeHits: 0,
         envelopingCount: 0,
+        inMeleeFlow: false,
         corpseTier: 0,
         underfootCorpses: 0,
         climbingCount: 0,
@@ -3674,33 +4054,254 @@ body {
     }
 
     _spawnInitialArmies() {
-      // ===== 織田攻城軍（8大軍團：對準南外堀大手石橋 x=420 與兩側山麓丘陵展開） =====
       const N = -Math.PI / 2;
-      this._spawnSquad('attacker', 'yari_ashigaru',      366, 650, N, 52); // 左翼主力（直逼大手門與西切岸）
-      this._spawnSquad('attacker', 'yari_ashigaru',      478, 652, N, 52); // 右翼主力（牽制 L 形東側枡形堡壘）
-      this._spawnSquad('attacker', 'katana_samurai',     264, 668, N, 46); // 西翼突擊隊（可強越西空堀或攀松之丸西壁）
-      this._spawnSquad('attacker', 'katana_samurai',     594, 668, N, 46); // 東翼刀武士（壓向松之丸外郭）
-      this._spawnSquad('attacker', 'bow_ashigaru',       196, 694, N, 54); // 南西小丘（居高壓制大手西隅櫓）
-      this._spawnSquad('attacker', 'bow_ashigaru',       678, 688, N, 54); // 南東林丘（壓制松之丸東南櫓）
-      this._spawnSquad('attacker', 'matchlock_ashigaru', 422, 688, N, 50); // 中軍鐵炮（直指大手石橋與枡形）
-      this._spawnSquad('attacker', 'general',            422, 728, N, 40); // 織田本陣
-
-      // ===== 犬山城守軍（7大精銳軍團：依史實繩張構成 L 形枡形＋樅之丸＋桐之丸立體交叉火力網！） =====
       const S = Math.PI / 2;
-      // 1. 大手門 L 形枡形卡門槍陣（緊鎖東折彎口！）
-      this._spawnSquad('defender', 'yari_ashigaru',      432, 534, S, 34, { yariWall: true });
-      // 2. 松之丸枡形東台 — 鐵炮隊直角側射入橋敵軍！
-      this._spawnSquad('defender', 'matchlock_ashigaru', 488, 554, Math.PI - 0.15, 36, { rampId: 'ramp_ote_e' });
-      // 3. 大手枡形西高台 — 弓足輕雙翼交叉封鎖！
-      this._spawnSquad('defender', 'bow_ashigaru',       352, 532, 0.35, 36, { rampId: 'ramp_ote_w' });
-      // 4. 樅之丸南櫓 — 西側高地俯射中央大手道與西側空堀！
-      this._spawnSquad('defender', 'bow_ashigaru',       244, 424, Math.PI * 0.42, 24, { yaguraId: 'yag_momi_s' });
-      // 5. 矢來門中段大手道槍足輕
-      this._spawnSquad('defender', 'yari_ashigaru',      486, 426, S, 36, { yariWall: true });
-      // 6. 桐之丸東突出嘴機動刀武士（俯瞰黑門，隨時反衝側擊！）
-      this._spawnSquad('defender', 'katana_samurai',     524, 326, Math.PI * 0.75, 42);
-      // 7. 本丸天守閣大將本陣（北臨木曾川絕壁死守！）
-      this._spawnSquad('defender', 'general',            454, 192, S, 34, { lastStand: true });
+
+      const ROSTERS = {
+        '2000': {
+          attacker: [
+            ['yari_ashigaru',      366, 650, N, 44, { sonaeId: 'atk_yari',  sonaeName: '前軍槍備' }],
+            ['yari_ashigaru',      478, 652, N, 44, { sonaeId: 'atk_yari',  sonaeName: '前軍槍備' }],
+            ['katana_samurai',     264, 668, N, 40, { sonaeId: 'atk_left',  sonaeName: '左翼刀備' }],
+            ['katana_samurai',     594, 668, N, 40, { sonaeId: 'atk_right', sonaeName: '右翼刀備' }],
+            ['bow_ashigaru',       196, 694, N, 46, { sonaeId: 'atk_bow',   sonaeName: '弓箭備' }],
+            ['bow_ashigaru',       678, 688, N, 46, { sonaeId: 'atk_bow',   sonaeName: '弓箭備' }],
+            ['matchlock_ashigaru', 422, 688, N, 44, { sonaeId: 'atk_gun',   sonaeName: '鐵炮備' }],
+            ['general',            422, 728, N, 34, { sonaeId: 'atk_gen',   sonaeName: '織田本陣' }]
+          ],
+          defender: [
+            ['yari_ashigaru',      432, 534, S,               34, { yariWall: true, sonaeId: 'def_ote',   sonaeName: '大手槍備' }],
+            ['matchlock_ashigaru', 488, 554, Math.PI - 0.15,  36, { rampId: 'ramp_ote_e', sonaeId: 'def_gun', sonaeName: '鐵炮備' }],
+            ['bow_ashigaru',       352, 532, 0.35,            36, { rampId: 'ramp_ote_w', sonaeId: 'def_bow', sonaeName: '弓箭備' }],
+            ['bow_ashigaru',       244, 424, Math.PI * 0.42,  24, { yaguraId: 'yag_momi_s', sonaeId: 'def_bow', sonaeName: '弓箭備' }],
+            ['yari_ashigaru',      486, 426, S,               36, { yariWall: true, sonaeId: 'def_inner', sonaeName: '內城槍備' }],
+            ['katana_samurai',     524, 326, Math.PI * 0.75,  38, { sonaeId: 'def_sam',   sonaeName: '機動刀備' }],
+            ['general',            454, 192, S,               32, { lastStand: true, sonaeId: 'def_gen', sonaeName: '本丸本陣' }]
+          ]
+        },
+        '5000': {
+          attacker: [
+            // 前軍槍備 (5隊 = 900)
+            ['yari_ashigaru', 330, 646, N, 38, { sonaeId: 'atk_yari',  sonaeName: '前軍槍備' }],
+            ['yari_ashigaru', 390, 646, N, 38, { sonaeId: 'atk_yari',  sonaeName: '前軍槍備' }],
+            ['yari_ashigaru', 452, 646, N, 38, { sonaeId: 'atk_yari',  sonaeName: '前軍槍備' }],
+            ['yari_ashigaru', 514, 646, N, 38, { sonaeId: 'atk_yari',  sonaeName: '前軍槍備' }],
+            ['yari_ashigaru', 422, 672, N, 38, { sonaeId: 'atk_yari',  sonaeName: '前軍槍備' }],
+            // 左翼刀備 (3隊 = 420)
+            ['katana_samurai', 216, 650, N, 36, { sonaeId: 'atk_left',  sonaeName: '左翼刀備' }],
+            ['katana_samurai', 268, 656, N, 36, { sonaeId: 'atk_left',  sonaeName: '左翼刀備' }],
+            ['katana_samurai', 242, 682, N, 36, { sonaeId: 'atk_left',  sonaeName: '左翼刀備' }],
+            // 右翼刀備 (2隊 = 280)
+            ['katana_samurai', 588, 652, N, 36, { sonaeId: 'atk_right', sonaeName: '右翼刀備' }],
+            ['katana_samurai', 642, 658, N, 36, { sonaeId: 'atk_right', sonaeName: '右翼刀備' }],
+            // 弓箭備 (5隊 = 750)
+            ['bow_ashigaru', 132, 678, N, 40, { sonaeId: 'atk_bow',   sonaeName: '弓箭備' }],
+            ['bow_ashigaru', 184, 696, N, 40, { sonaeId: 'atk_bow',   sonaeName: '弓箭備' }],
+            ['bow_ashigaru', 298, 700, N, 40, { sonaeId: 'atk_bow',   sonaeName: '弓箭備' }],
+            ['bow_ashigaru', 686, 686, N, 40, { sonaeId: 'atk_bow',   sonaeName: '弓箭備' }],
+            ['bow_ashigaru', 752, 674, N, 40, { sonaeId: 'atk_bow',   sonaeName: '弓箭備' }],
+            // 鐵炮備 (3隊 = 360)
+            ['matchlock_ashigaru', 362, 698, N, 38, { sonaeId: 'atk_gun', sonaeName: '鐵炮備' }],
+            ['matchlock_ashigaru', 422, 698, N, 38, { sonaeId: 'atk_gun', sonaeName: '鐵炮備' }],
+            ['matchlock_ashigaru', 486, 698, N, 38, { sonaeId: 'atk_gun', sonaeName: '鐵炮備' }],
+            // 織田本陣 (1隊 = 70)
+            ['general', 422, 730, N, 34, { sonaeId: 'atk_gen', sonaeName: '織田本陣' }]
+          ],
+          defender: [
+            // 大手槍備 (3隊 = 540, Tier 1 松之丸＆大手枡形)
+            ['yari_ashigaru', 432, 534, S, 34, { yariWall: true, sonaeId: 'def_ote', sonaeName: '大手槍備' }],
+            ['yari_ashigaru', 540, 526, S, 36, { yariWall: true, sonaeId: 'def_ote', sonaeName: '大手槍備' }],
+            ['yari_ashigaru', 310, 522, S, 34, { yariWall: true, sonaeId: 'def_ote', sonaeName: '大手槍備' }],
+            // 內城槍備 (3隊 = 540, Tier 2/3)
+            ['yari_ashigaru', 486, 426, S, 34, { yariWall: true, sonaeId: 'def_inner', sonaeName: '內城槍備' }],
+            ['yari_ashigaru', 356, 424, S, 34, { yariWall: true, sonaeId: 'def_inner', sonaeName: '內城槍備' }],
+            ['yari_ashigaru', 416, 322, S, 34, { yariWall: true, sonaeId: 'def_inner', sonaeName: '內城槍備' }],
+            // 機動刀備 (3隊 = 420)
+            ['katana_samurai', 584, 514, S, 34, { sonaeId: 'def_sam', sonaeName: '機動刀備' }],
+            ['katana_samurai', 442, 396, S, 34, { sonaeId: 'def_sam', sonaeName: '機動刀備' }],
+            ['katana_samurai', 494, 316, Math.PI * 0.75, 34, { sonaeId: 'def_sam', sonaeName: '機動刀備' }],
+            // 鐵炮備 (3隊 = 360, 分駐三層東翼高台！)
+            ['matchlock_ashigaru', 488, 554, Math.PI - 0.15, 36, { rampId: 'ramp_ote_e',  sonaeId: 'def_gun', sonaeName: '鐵炮備' }],
+            ['matchlock_ashigaru', 552, 418, Math.PI - 0.45, 34, { rampId: 'ramp_yar_e',  sonaeId: 'def_gun', sonaeName: '鐵炮備' }],
+            ['matchlock_ashigaru', 544, 318, Math.PI - 0.35, 36, { rampId: 'ramp_kiri_e', sonaeId: 'def_gun', sonaeName: '鐵炮備' }],
+            // 弓箭備 (4隊 = 600, 分駐三層西翼高台＋樅之丸南櫓！)
+            ['bow_ashigaru', 352, 532, 0.35,           36, { rampId: 'ramp_ote_w',  sonaeId: 'def_bow', sonaeName: '弓箭備' }],
+            ['bow_ashigaru', 286, 412, 0.25,           34, { rampId: 'ramp_momi_w', sonaeId: 'def_bow', sonaeName: '弓箭備' }],
+            ['bow_ashigaru', 244, 424, Math.PI * 0.42, 24, { yaguraId: 'yag_momi_s', sonaeId: 'def_bow', sonaeName: '弓箭備' }],
+            ['bow_ashigaru', 356, 302, 0.45,           34, { rampId: 'ramp_sugi_w', sonaeId: 'def_bow', sonaeName: '弓箭備' }],
+            // 本丸本陣 (1隊 = 70)
+            ['general', 454, 192, S, 32, { lastStand: true, sonaeId: 'def_gen', sonaeName: '本丸本陣' }]
+          ]
+        },
+        '10000': {
+          attacker: [
+            // 先鋒槍備 (6隊 = 1,080)
+            ['yari_ashigaru', 300, 636, N, 36, { sonaeId: 'atk_van',   sonaeName: '先鋒槍備' }],
+            ['yari_ashigaru', 354, 636, N, 36, { sonaeId: 'atk_van',   sonaeName: '先鋒槍備' }],
+            ['yari_ashigaru', 408, 636, N, 36, { sonaeId: 'atk_van',   sonaeName: '先鋒槍備' }],
+            ['yari_ashigaru', 462, 636, N, 36, { sonaeId: 'atk_van',   sonaeName: '先鋒槍備' }],
+            ['yari_ashigaru', 516, 636, N, 36, { sonaeId: 'atk_van',   sonaeName: '先鋒槍備' }],
+            ['yari_ashigaru', 570, 636, N, 36, { sonaeId: 'atk_van',   sonaeName: '先鋒槍備' }],
+            // 中軍槍備 (5隊 = 900)
+            ['yari_ashigaru', 324, 664, N, 36, { sonaeId: 'atk_mid',   sonaeName: '中軍槍備' }],
+            ['yari_ashigaru', 378, 664, N, 36, { sonaeId: 'atk_mid',   sonaeName: '中軍槍備' }],
+            ['yari_ashigaru', 432, 664, N, 36, { sonaeId: 'atk_mid',   sonaeName: '中軍槍備' }],
+            ['yari_ashigaru', 486, 664, N, 36, { sonaeId: 'atk_mid',   sonaeName: '中軍槍備' }],
+            ['yari_ashigaru', 540, 664, N, 36, { sonaeId: 'atk_mid',   sonaeName: '中軍槍備' }],
+            // 左翼刀備 (5隊 = 700)
+            ['katana_samurai', 142, 634, N, 34, { sonaeId: 'atk_left',  sonaeName: '左翼刀備' }],
+            ['katana_samurai', 196, 636, N, 34, { sonaeId: 'atk_left',  sonaeName: '左翼刀備' }],
+            ['katana_samurai', 248, 642, N, 34, { sonaeId: 'atk_left',  sonaeName: '左翼刀備' }],
+            ['katana_samurai', 176, 666, N, 34, { sonaeId: 'atk_left',  sonaeName: '左翼刀備' }],
+            ['katana_samurai', 238, 670, N, 34, { sonaeId: 'atk_left',  sonaeName: '左翼刀備' }],
+            // 右翼刀備 (5隊 = 700)
+            ['katana_samurai', 626, 640, N, 34, { sonaeId: 'atk_right', sonaeName: '右翼刀備' }],
+            ['katana_samurai', 682, 638, N, 34, { sonaeId: 'atk_right', sonaeName: '右翼刀備' }],
+            ['katana_samurai', 738, 636, N, 34, { sonaeId: 'atk_right', sonaeName: '右翼刀備' }],
+            ['katana_samurai', 648, 668, N, 34, { sonaeId: 'atk_right', sonaeName: '右翼刀備' }],
+            ['katana_samurai', 710, 666, N, 34, { sonaeId: 'atk_right', sonaeName: '右翼刀備' }],
+            // 鐵炮備 (6隊 = 720)
+            ['matchlock_ashigaru', 300, 692, N, 36, { sonaeId: 'atk_gun', sonaeName: '鐵炮備' }],
+            ['matchlock_ashigaru', 356, 692, N, 36, { sonaeId: 'atk_gun', sonaeName: '鐵炮備' }],
+            ['matchlock_ashigaru', 412, 692, N, 36, { sonaeId: 'atk_gun', sonaeName: '鐵炮備' }],
+            ['matchlock_ashigaru', 468, 692, N, 36, { sonaeId: 'atk_gun', sonaeName: '鐵炮備' }],
+            ['matchlock_ashigaru', 524, 692, N, 36, { sonaeId: 'atk_gun', sonaeName: '鐵炮備' }],
+            ['matchlock_ashigaru', 580, 692, N, 36, { sonaeId: 'atk_gun', sonaeName: '鐵炮備' }],
+            // 弓箭備 (9隊 = 1,350)
+            ['bow_ashigaru', 100, 672, N, 36, { sonaeId: 'atk_bow', sonaeName: '弓箭備' }],
+            ['bow_ashigaru', 146, 696, N, 36, { sonaeId: 'atk_bow', sonaeName: '弓箭備' }],
+            ['bow_ashigaru', 206, 702, N, 36, { sonaeId: 'atk_bow', sonaeName: '弓箭備' }],
+            ['bow_ashigaru', 260, 718, N, 36, { sonaeId: 'atk_bow', sonaeName: '弓箭備' }],
+            ['bow_ashigaru', 330, 722, N, 36, { sonaeId: 'atk_bow', sonaeName: '弓箭備' }],
+            ['bow_ashigaru', 540, 722, N, 36, { sonaeId: 'atk_bow', sonaeName: '弓箭備' }],
+            ['bow_ashigaru', 626, 706, N, 36, { sonaeId: 'atk_bow', sonaeName: '弓箭備' }],
+            ['bow_ashigaru', 696, 702, N, 36, { sonaeId: 'atk_bow', sonaeName: '弓箭備' }],
+            ['bow_ashigaru', 776, 682, N, 36, { sonaeId: 'atk_bow', sonaeName: '弓箭備' }],
+            // 織田本陣 (1隊 = 70)
+            ['general', 432, 730, N, 34, { sonaeId: 'atk_gen', sonaeName: '織田本陣' }]
+          ],
+          defender: [
+            // 大手槍備 (5隊 = 900, Tier 1 松之丸)
+            ['yari_ashigaru', 432, 534, S, 34, { yariWall: true, sonaeId: 'def_ote', sonaeName: '大手槍備' }],
+            ['yari_ashigaru', 392, 520, S, 32, { yariWall: true, sonaeId: 'def_ote', sonaeName: '大手槍備' }],
+            ['yari_ashigaru', 534, 534, S, 34, { yariWall: true, sonaeId: 'def_ote', sonaeName: '大手槍備' }],
+            ['yari_ashigaru', 588, 526, S, 34, { yariWall: true, sonaeId: 'def_ote', sonaeName: '大手槍備' }],
+            ['yari_ashigaru', 310, 522, S, 32, { yariWall: true, sonaeId: 'def_ote', sonaeName: '大手槍備' }],
+            // 內城槍備 (6隊 = 1,080, Tier 2/3/4)
+            ['yari_ashigaru', 486, 426, S, 34, { yariWall: true, sonaeId: 'def_inner', sonaeName: '內城槍備' }],
+            ['yari_ashigaru', 430, 420, S, 34, { yariWall: true, sonaeId: 'def_inner', sonaeName: '內城槍備' }],
+            ['yari_ashigaru', 350, 428, S, 34, { yariWall: true, sonaeId: 'def_inner', sonaeName: '內城槍備' }],
+            ['yari_ashigaru', 416, 322, S, 34, { yariWall: true, sonaeId: 'def_inner', sonaeName: '內城槍備' }],
+            ['yari_ashigaru', 474, 314, S, 34, { yariWall: true, sonaeId: 'def_inner', sonaeName: '內城槍備' }],
+            ['yari_ashigaru', 462, 224, S, 32, { yariWall: true, sonaeId: 'def_inner', sonaeName: '內城槍備' }],
+            // 機動刀備 (6隊 = 840)
+            ['katana_samurai', 476, 512, S, 34, { sonaeId: 'def_sam', sonaeName: '機動刀備' }],
+            ['katana_samurai', 654, 488, S, 32, { sonaeId: 'def_sam', sonaeName: '機動刀備' }],
+            ['katana_samurai', 396, 392, S, 34, { sonaeId: 'def_sam', sonaeName: '機動刀備' }],
+            ['katana_samurai', 506, 384, S, 34, { sonaeId: 'def_sam', sonaeName: '機動刀備' }],
+            ['katana_samurai', 456, 286, S, 34, { sonaeId: 'def_sam', sonaeName: '機動刀備' }],
+            ['katana_samurai', 414, 206, S, 30, { sonaeId: 'def_sam', sonaeName: '機動刀備' }],
+            // 鐵炮備 (6隊 = 720, 全數進駐東翼高台與隅櫓！)
+            ['matchlock_ashigaru', 488, 554, Math.PI - 0.15, 36, { rampId: 'ramp_ote_e',  sonaeId: 'def_gun', sonaeName: '鐵炮備' }],
+            ['matchlock_ashigaru', 552, 418, Math.PI - 0.45, 34, { rampId: 'ramp_yar_e',  sonaeId: 'def_gun', sonaeName: '鐵炮備' }],
+            ['matchlock_ashigaru', 544, 318, Math.PI - 0.35, 36, { rampId: 'ramp_kiri_e', sonaeId: 'def_gun', sonaeName: '鐵炮備' }],
+            ['matchlock_ashigaru', 646, 524, Math.PI * 0.58, 24, { yaguraId: 'yag_mat_se', sonaeId: 'def_gun', sonaeName: '鐵炮備' }],
+            ['matchlock_ashigaru', 590, 324, Math.PI * 0.65, 24, { yaguraId: 'yag_kiri_e', sonaeId: 'def_gun', sonaeName: '鐵炮備' }],
+            ['matchlock_ashigaru', 372, 212, S,              24, { yaguraId: 'yag_hon_w',  sonaeId: 'def_gun', sonaeName: '鐵炮備' }],
+            // 弓箭備 (9隊 = 1,350, 全數進駐西翼高台、箭櫓與本丸！)
+            ['bow_ashigaru', 352, 532, 0.35,           36, { rampId: 'ramp_ote_w',  sonaeId: 'def_bow', sonaeName: '弓箭備' }],
+            ['bow_ashigaru', 286, 412, 0.25,           34, { rampId: 'ramp_momi_w', sonaeId: 'def_bow', sonaeName: '弓箭備' }],
+            ['bow_ashigaru', 356, 302, 0.45,           34, { rampId: 'ramp_sugi_w', sonaeId: 'def_bow', sonaeName: '弓箭備' }],
+            ['bow_ashigaru', 272, 542, S,              24, { yaguraId: 'yag_ote_sw', sonaeId: 'def_bow', sonaeName: '弓箭備' }],
+            ['bow_ashigaru', 244, 424, Math.PI * 0.42, 24, { yaguraId: 'yag_momi_s', sonaeId: 'def_bow', sonaeName: '弓箭備' }],
+            ['bow_ashigaru', 244, 276, 0.20,           24, { yaguraId: 'yag_momi_n', sonaeId: 'def_bow', sonaeName: '弓箭備' }],
+            ['bow_ashigaru', 332, 266, Math.PI * 0.45, 24, { yaguraId: 'yag_sugi_w', sonaeId: 'def_bow', sonaeName: '弓箭備' }],
+            ['bow_ashigaru', 532, 210, S,              24, { yaguraId: 'yag_hon_e',  sonaeId: 'def_bow', sonaeName: '弓箭備' }],
+            ['bow_ashigaru', 506, 200, S,              30, { sonaeId: 'def_bow', sonaeName: '弓箭備' }],
+            // 本丸本陣 (1隊 = 70)
+            ['general', 454, 192, S, 32, { lastStand: true, sonaeId: 'def_gen', sonaeName: '本丸本陣' }]
+          ]
+        }
+      };
+
+      const roster = ROSTERS[this.scaleKey] || ROSTERS['2000'];
+      const sonaeMap = new Map();
+
+      const spawnSide = (faction, entries) => {
+        // 先計算每個「備」的隊伍總數，多隊時依序標記 第1隊／第2隊...
+        const totals = {};
+        for (let i = 0; i < entries.length; i++) {
+          const sid = entries[i][5].sonaeId;
+          totals[sid] = (totals[sid] || 0) + 1;
+        }
+        const seen = {};
+        for (let i = 0; i < entries.length; i++) {
+          const [typeId, x, z, facing, w, opts] = entries[i];
+          const sid = opts.sonaeId;
+          seen[sid] = (seen[sid] || 0) + 1;
+          const unitNo = totals[sid] > 1 ? seen[sid] : 0;
+          const sq = this._spawnSquad(faction, typeId, x, z, facing, w, { ...opts, unitNo });
+          if (sq) {
+            if (!sonaeMap.has(sid)) {
+              const sObj = { id: sid, faction, name: sq.sonaeName, typeId, squadIds: [] };
+              sonaeMap.set(sid, sObj);
+              this.sonaes.push(sObj);
+            }
+            sonaeMap.get(sid).squadIds.push(sq.id);
+          }
+        }
+      };
+
+      spawnSide('attacker', roster.attacker);
+      spawnSide('defender', roster.defender);
+    }
+
+    getSonaeList(faction) {
+      return faction ? this.sonaes.filter(s => s.faction === faction) : this.sonaes;
+    }
+
+    getSonaeSummary(sonae) {
+      let alive = 0, maxCount = 0, aliveSquads = 0, totalSquads = sonae.squadIds.length;
+      let sumX = 0, sumZ = 0, sumMorale = 0, engaged = 0, breaking = 0, yariOn = 0, routing = 0, corpseMax = 0, envCnt = 0;
+      for (let i = 0; i < sonae.squadIds.length; i++) {
+        const sq = this.squads[sonae.squadIds[i]];
+        if (!sq) continue;
+        maxCount += sq.count;
+        if (sq.alive > 0) {
+          alive += sq.alive;
+          aliveSquads++;
+          sumX += sq.cx * sq.alive;
+          sumZ += sq.cz * sq.alive;
+          sumMorale += sq.morale * sq.alive;
+          if (sq.engagedCount > 0) engaged++;
+          if (sq.moraleState === 'BREAKING') breaking++;
+          if (sq.moraleState === 'ROUTING') routing++;
+          if (sq.yariWall) yariOn++;
+          if (sq.corpseTier > corpseMax) corpseMax = sq.corpseTier;
+          envCnt += sq.envelopingCount || 0;
+        }
+      }
+      const w = Math.max(1, alive);
+      return {
+        id: sonae.id,
+        faction: sonae.faction,
+        name: sonae.name,
+        typeId: sonae.typeId,
+        squadIds: sonae.squadIds,
+        alive,
+        maxCount,
+        aliveSquads,
+        totalSquads,
+        cx: alive > 0 ? sumX / w : 450,
+        cz: alive > 0 ? sumZ / w : 500,
+        morale: alive > 0 ? sumMorale / w : 0,
+        engaged,
+        breaking,
+        routing,
+        yariOn,
+        corpseMax,
+        envCnt
+      };
     }
 
     enqueueCommand(cmd) {
@@ -3859,8 +4460,13 @@ body {
           sq.onWall = false; sq.wallId = null;
           sq.onRamp = false; sq.rampId = null;
           sq.targetSquadId = -1; sq.targetGateId = null; sq.targetYaguraId = null;
-          const tx = cmd.x + (cmd.offsetX ? (cmd.offsetX[i] || 0) : 0);
-          const tz = cmd.z + (cmd.offsetZ ? (cmd.offsetZ[i] || 0) : 0);
+          let tx = cmd.x + (cmd.offsetX ? (cmd.offsetX[i] || 0) : 0);
+          let tz = cmd.z + (cmd.offsetZ ? (cmd.offsetZ[i] || 0) : 0);
+          if (ids.length > 1) {
+            const safeGoal = NAV.projectSlotToSafeGround(tx, tz, cmd.x, cmd.z, MAP.getTierAt(cmd.x, cmd.z));
+            tx = safeGoal.x;
+            tz = safeGoal.z;
+          }
           const route = NAV.buildMacroRoute(sq.cx, sq.cz, tx, tz, sq.faction, this.gates, this.corpseGrid);
           sq.waypoints = route.waypoints;
           sq.facing = cmd.facing != null ? cmd.facing : Math.atan2(tz - sq.cz, tx - sq.cx);
@@ -4263,7 +4869,7 @@ body {
 
       this.aiTimer -= dt;
       if (this.aiTimer <= 0) {
-        this.aiTimer = 1.4;
+        this.aiTimer = 1.0;
         this._updateAI();
       }
 
@@ -4324,9 +4930,9 @@ body {
                     }
                   }
                 } else {
-                  if (dx < g.width * 0.65 && dz < 16) atkOutside = true;
-                  // 攻方搶進敞開的門洞內即卡死木門！
-                  if (dx < g.width * 0.45 && dz < 9.5 && (g.state === 'OPEN_FRIENDLY' || g.state === 'JAMMED_OPEN')) {
+                  // v0.4.8 嚴格防連鎖卡門：只要門外 24m 內有敵軍壓境，絕不開門放敵軍直穿內城！
+                  if (dx < g.width * 0.72 && dz < 24) atkOutside = true;
+                  if (dx < g.width * 0.44 && dz < 9.0 && (g.state === 'OPEN_FRIENDLY' || g.state === 'JAMMED_OPEN')) {
                     atkInThroat = true;
                   }
                 }
@@ -4337,10 +4943,10 @@ body {
 
           if (atkInThroat) {
             if (g.state !== 'JAMMED_OPEN') {
-              this.pushTicker(`攻方趁守軍退入時強行卡住了 ${g.name} 門洞！木門無法關閉！`, 'bad');
+              this.pushTicker(`攻方趁守軍撤退搶進了 ${g.name} 門洞！木門遭卡死！`, 'bad');
             }
             g.state = 'JAMMED_OPEN';
-          } else if (defRoutingCross || (defCrossing && !atkOutside)) {
+          } else if (defCrossing && !atkOutside) {
             if (g.state === 'INTACT' || g.state === 'JAMMED_OPEN') g.state = 'OPEN_FRIENDLY';
           } else {
             if (g.state === 'OPEN_FRIENDLY' || g.state === 'JAMMED_OPEN') g.state = 'INTACT';
@@ -4378,9 +4984,10 @@ body {
       // 更新可駐軍箭櫓燃燒損毀
       for (let i = 0; i < this.yaguras.length; i++) {
         const y = this.yaguras[i];
+        y.tickDmg = 0;
         if (y.state === 'DESTROYED') continue;
         if (y.state === 'BURNING') {
-          y.hp -= 14 * dt;
+          y.hp -= 16 * dt;
           y.fireTimer += dt;
           if (y.fireTimer > 0.45) {
             y.fireTimer = 0;
@@ -4391,9 +4998,22 @@ body {
             y.state = 'DESTROYED';
             if (y.garrisonSquadId >= 0) {
               const gSq = this.squads[y.garrisonSquadId];
-              if (gSq) this._releaseYagura(gSq);
+              if (gSq) {
+                // 箭櫓崩塌對塔內殘存守軍造成灼傷墜落傷亡並強制撤出！
+                let killed = 0;
+                const targetLoss = Math.max(1, Math.floor(gSq.alive * 0.22));
+                for (let k = 0; k < gSq.count && killed < targetLoss; k++) {
+                  const id2 = gSq.startIdx + k;
+                  if (this.sAlive[id2]) {
+                    this._killSoldier(id2, -1, 'fire', this.rand() * Math.PI * 2);
+                    killed++;
+                  }
+                }
+                this._releaseYagura(gSq);
+              }
             }
-            this.pushTicker(`${y.name} 遭焚毀倒塌！守軍被迫撤出！`, 'bad');
+            this.pushEvent('GATE_BREACHED', y.x, y.z, {});
+            this.pushTicker(`${y.name} 遭焚毀倒塌！守軍蒙受灼傷被迫撤出！`, 'bad');
           }
         }
       }
@@ -4416,7 +5036,7 @@ body {
         if (this.sExhausted[idx] > 0) exhausted++;
         if (wall) {
           const cp = MAP.closestPointOnSegment(this.sX[idx], this.sZ[idx], wall.x1, wall.z1, wall.x2, wall.z2);
-          if (cp.dist <= 14) onWallCnt++;
+          if (cp.dist <= 22) onWallCnt++;
         }
         if (ramp) {
           if (Math.abs(this.sX[idx] - ramp.x) <= ramp.w * 0.58 && Math.abs(this.sZ[idx] - ramp.z) <= ramp.h * 0.58) {
@@ -4441,10 +5061,11 @@ body {
         const cMax = cCenter > cFront ? cCenter : cFront;
         sq.underfootCorpses = cMax;
         sq.corpseTier = (sq.inYagura || sq.onWall) ? 0 : CORPSE.countToTier(cMax);
-        sq.onWall = !!(wall && onWallCnt >= Math.max(1, alive * 0.30));
-        sq.onRamp = !!(ramp && onRampCnt >= Math.max(1, alive * 0.35));
-        if (yag && sq.order === 'GARRISON_YAGURA') {
-          sq.inYagura = Math.hypot(sq.cx - yag.x, sq.cz - yag.z) < 26;
+        sq.onWall = !!(wall && onWallCnt >= Math.max(1, alive * 0.18));
+        sq.onRamp = !!(ramp && onRampCnt >= Math.max(1, alive * 0.30));
+        // v0.4.8 修復：駐守箭櫓內點選敵軍集火 (order='ATTACK') 時，仍保持 inYagura=true，絕不誤觸受阻與自動拉打！
+        if (yag && sq.order !== 'MOVE' && sq.order !== 'ROUT' && sq.order !== 'CLIMB_WALL') {
+          sq.inYagura = Math.hypot(sq.cx - yag.x, sq.cz - yag.z) < 30;
         } else {
           sq.inYagura = false;
         }
@@ -4554,7 +5175,7 @@ body {
           const sz = this.sZ[idx];
 
           // 駐軍箭櫓：到達箭櫓後進入 ST_YAGURA
-          if (sq.order === 'GARRISON_YAGURA' && yag && Math.hypot(sx - yag.x, sz - yag.z) < 22) {
+          if (yag && (sq.order === 'GARRISON_YAGURA' || sq.order === 'ATTACK') && Math.hypot(sx - yag.x, sz - yag.z) < 24) {
             this.sState[idx] = ST_YAGURA;
             this.sX[idx] = this.sSlotX[idx];
             this.sZ[idx] = this.sSlotZ[idx];
@@ -4589,17 +5210,31 @@ body {
           const steer = NAV.getSoldierSteerTarget(sx, sz, this.sSlotX[idx], this.sSlotZ[idx], sq.faction, this.gates, this.corpseGrid);
 
           let meleeT = this.sMeleeTarget[idx];
-          if (meleeT >= 0 && (!this.sAlive[meleeT] || Math.hypot(this.sX[meleeT] - sx, this.sZ[meleeT] - sz) > 15.5)) {
-            meleeT = -1;
-            this.sMeleeTarget[idx] = -1;
+          let meleeD = 999;
+          if (meleeT >= 0) {
+            if (!this.sAlive[meleeT]) {
+              meleeT = -1;
+              this.sMeleeTarget[idx] = -1;
+            } else {
+              meleeD = Math.hypot(this.sX[meleeT] - sx, this.sZ[meleeT] - sz);
+              if (meleeD > 25.0) {
+                meleeT = -1;
+                this.sMeleeTarget[idx] = -1;
+              }
+            }
           }
 
           const staggered = this.sStagger[idx] > 0;
           let vx = 0, vz = 0;
           // 遠程部隊有彈藥且未開拔刀模式時，僅在敵人貼臉 (< 3.8m) 才被動自衛，絕不主動吸進近戰！
           const rangedHoldOff = sq.def.ranged && sq.ammo > 0 && !sq.meleeMode;
-          const allowMeleeEngage = meleeT >= 0 && sq.order !== 'MOVE' && sq.order !== 'CLIMB_WALL' && sq.moraleState !== 'ROUTING' &&
-                                   (!rangedHoldOff || Math.hypot(this.sX[meleeT] - sx, this.sZ[meleeT] - sz) <= 3.8);
+          // v0.4.8 解除 MOVE 撞敵發呆：行軍中遭敵人貼近 (< 5.8m) 立即自動迎戰；一般戰鬥態 24m 內主動湧壓接敵！
+          const moveSelfDef = sq.order === 'MOVE' && meleeD <= 5.8 && !rangedHoldOff;
+          const allowMeleeEngage = meleeT >= 0 && sq.order !== 'CLIMB_WALL' && sq.moraleState !== 'ROUTING' &&
+                                   (sq.order !== 'MOVE' || moveSelfDef) &&
+                                   (!rangedHoldOff || meleeD <= 3.8);
+
+          const effReach = sq.yariWall ? 5.6 : sq.def.reach;
 
           if (staggered) {
             // 遭重裝衝擊硬直：暫時失去重心無法主動推進或揮刃
@@ -4608,9 +5243,10 @@ body {
           } else if (allowMeleeEngage) {
             const dx = this.sX[meleeT] - sx;
             const dz = this.sZ[meleeT] - sz;
-            const d = Math.hypot(dx, dz) || 1;
+            const d = meleeD || 1;
             this.sAngle[idx] = Math.atan2(dz, dx);
-            if (d > Math.max(1.85, sq.def.reach * 0.72)) {
+            const standOffDist = sq.yariWall ? 3.8 : Math.max(1.80, effReach * 0.72);
+            if (d > standOffDist && !sq.yariWall) {
               const rushMult = sq.def.charge >= 14 ? 0.96 : 0.78;
               vx = (dx / d) * baseSpeed * rushMult * terrainSlow;
               vz = (dz / d) * baseSpeed * rushMult * terrainSlow;
@@ -4705,12 +5341,14 @@ body {
         const sq = this.squads[this.sSquad[i]];
         if (sq.moraleState === 'ROUTING' || this.sState[i] === ST_CLIMB || this.sState[i] === ST_YAGURA) continue;
 
-        // 1. 攻方貼近完好城門投火焚門（限制門洞實際接觸人數上限，杜絕五千人規模 2 秒融門！）
-        if (sq.faction === 'attacker' && this.sAttackCd[i] <= 0) {
+        const isRangedShooter = sq.def.ranged && sq.ammo > 0 && !sq.meleeMode;
+
+        // 1. 攻方近戰貼近同層完好城門投火焚門（遠程有彈藥不亂貼門；已入內層不回頭燒後方城門！）
+        if (sq.faction === 'attacker' && !isRangedShooter && this.sAttackCd[i] <= 0) {
           const maxGateTickDmg = (58 * (1 + (this.scaleMult - 1) * 0.25)) * FIXED_DT;
           for (let g = 0; g < this.gates.length; g++) {
             const gate = this.gates[g];
-            if (gate.type !== 'gate' || gate.state === 'BREACHED') continue;
+            if (gate.type !== 'gate' || gate.state === 'BREACHED' || gate.tierFrom !== sq.tier) continue;
             if (Math.abs(this.sX[i] - gate.x) < gate.width * 0.54 && Math.abs(this.sZ[i] - gate.z) < 11.5) {
               this.sAttackCd[i] = 1.55;
               this.sAnim[i] = ANIM_STRIKE;
@@ -4729,11 +5367,70 @@ body {
           }
         }
 
+        // 2. v0.4.8 近戰強攻與焚燒敵方駐守箭櫓（徹底根除箭櫓無敵黑洞：塔體扣血＋直接殺傷塔內守軍＋塔軍反擊！）
+        if (!isRangedShooter && this.sAttackCd[i] <= 0) {
+          const maxYagTickDmg = (52 * (1 + (this.scaleMult - 1) * 0.25)) * FIXED_DT;
+          let hitYag = false;
+          for (let y = 0; y < this.yaguras.length; y++) {
+            const yag = this.yaguras[y];
+            if (yag.state === 'DESTROYED' || yag.garrisonSquadId < 0 || yag.owner === sq.faction) continue;
+            if (yag.tier !== sq.tier) continue;
+            const dyD = Math.hypot(this.sX[i] - yag.x, this.sZ[i] - yag.z);
+            if (dyD <= yag.radius + 11.5) {
+              hitYag = true;
+              sq.engagedCount++;
+              this.sAttackCd[i] = 1.25 + this.rand() * 0.35;
+              this.sAnim[i] = ANIM_STRIKE;
+              this.sAngle[i] = Math.atan2(yag.z - this.sZ[i], yag.x - this.sX[i]);
+              if (yag.tickDmg < maxYagTickDmg) {
+                const yDmg = Math.min(maxYagTickDmg - yag.tickDmg, sq.def.meleeAtk * 0.18 + 2.0);
+                yag.hp -= yDmg;
+                yag.tickDmg += yDmg;
+              }
+              if (yag.state === 'INTACT') {
+                yag.state = 'BURNING';
+                this.pushTicker(`${sq.name} 正在強攻並放火焚燒 ${yag.name}！`, 'warn');
+              }
+              // 直接與塔內守軍交戰（守軍享箭櫓 +8 近防掩體優勢，但會持續承受真實傷亡！）
+              const garSq = this.squads[yag.garrisonSquadId];
+              if (garSq && garSq.alive > 0) {
+                garSq.engagedCount++;
+                const pickIdx = garSq.startIdx + Math.floor(this.rand() * garSq.count);
+                if (this.sAlive[pickIdx]) {
+                  const hitC = Math.max(0.22, Math.min(0.75, 0.34 + (sq.def.meleeAtk - (garSq.def.meleeDef + 8)) * 0.022));
+                  if (this.rand() < hitC) {
+                    const mDmg = Math.max(9, 13 + sq.def.meleeAtk * 0.95 - garSq.def.armor * 0.45);
+                    this.sHp[pickIdx] -= mDmg;
+                    this.sHitFlash[pickIdx] = 0.2;
+                    if (this.sHp[pickIdx] <= 0) {
+                      this._killSoldier(pickIdx, sq.id, 'melee', this.sAngle[i]);
+                    }
+                  }
+                  // 塔內守軍依托居高優勢反刺／投石還擊！
+                  if (this.rand() < 0.26) {
+                    const retDmg = Math.max(6, 10 + garSq.def.meleeAtk * 0.85 - sq.def.armor * 0.45);
+                    this.sHp[i] -= retDmg;
+                    this.sHitFlash[i] = 0.18;
+                    if (this.sHp[i] <= 0) {
+                      this._killSoldier(i, garSq.id, 'melee', this.sAngle[i] + Math.PI);
+                    }
+                  }
+                }
+              }
+              if (this.rand() < 0.22) this.pushEvent('GATE_HIT', yag.x + (this.rand() - 0.5) * 10, yag.z);
+              break;
+            }
+          }
+          if (hitYag) continue;
+        }
+
         const enemy = this.sMeleeTarget[i];
         if (enemy < 0 || !this.sAlive[enemy]) continue;
 
         const d = Math.hypot(this.sX[enemy] - this.sX[i], this.sZ[enemy] - this.sZ[i]);
-        if (d > sq.def.reach + 1.35) continue;
+        // v0.4.8 戰國長柄槍陣：有效正面突刺距離達 5.6m（前 3 排皆可同時越肩刺殺逼近的敵軍！）
+        const effReach = sq.yariWall ? 5.6 : sq.def.reach;
+        if (d > effReach + 1.15) continue;
 
         sq.engagedCount++;
         const enemySq = this.squads[this.sSquad[enemy]];
@@ -4741,7 +5438,6 @@ body {
 
         if (this.sAttackCd[i] > 0 || this.sStagger[i] > 0) continue;
 
-        // ===== v0.4.7 寫實白刃戰節奏（坎尼密度上限 1.75x，杜絕零傷亡死鎖，讓屍堆障礙真正堆起！） =====
         const dens = this.sDensity[i];
         const swingPenalty = dens > 6 ? (1 + Math.min(0.75, (dens - 6) * 0.10)) : 1.0;
         this.sAttackCd[i] = (0.95 + this.rand() * 0.40) * swingPenalty;
@@ -4756,42 +5452,47 @@ body {
         const isFlank = ((atkDirX / ad) * efX + (atkDirZ / ad) * efZ) > 0.20;
         if (isFlank) enemySq.flankedTimer = 3.2;
 
-        let atk = sq.def.meleeAtk + (sq.lastStand ? 4 : 0);
+        let atk = sq.def.meleeAtk + (sq.lastStand ? 4 : 0) + (sq.yariWall ? 2 : 0);
         if (this.sExhausted[i] > 0) atk *= 0.85;
         if (sq.stamina < 30) atk *= 0.85;
         if (this.sY[i] - this.sY[enemy] > 2.5) atk *= 1.18;
 
         let defVal = enemySq.def.meleeDef;
-        if (enemySq.yariWall && !isFlank) defVal += 13;
+        if (enemySq.yariWall && !isFlank) defVal += 16;
         if (enemySq.looseFormation) defVal = Math.max(2, defVal - 3);
-        if ((enemySq.onWall || enemySq.onRamp) && !isFlank) defVal += 5;
-        // 陣形打散重 Debuff（BROKEN -40% 近防 / DISORDERED -15% 近防）＋ 衝擊硬直破防
+        if ((enemySq.onWall || enemySq.onRamp) && !isFlank) defVal += 6;
         if (enemySq.cohesionState === 'BROKEN') defVal *= 0.60;
         else if (enemySq.cohesionState === 'DISORDERED') defVal *= 0.85;
         if (this.sStagger[enemy] > 0) defVal *= 0.50;
         if (this.sDensity[enemy] > 8) defVal *= 0.65;
-        // 腳下屍堆／西側空堀導致立足不穩
         const enemyCorpsePen = this.corpseGrid.getSpecAt(this.sX[enemy], this.sZ[enemy]).defPenalty;
         if (enemyCorpsePen > 0) defVal = Math.max(1, defVal - enemyCorpsePen);
         if (MAP.isInDryMoat && MAP.isInDryMoat(this.sX[enemy], this.sZ[enemy])) defVal = Math.max(1, defVal - 4);
         if (isFlank) defVal *= 0.42;
         if (this.sState[enemy] === ST_CLIMB) defVal = 0;
 
-        const minHit = isFlank ? 0.30 : 0.18;
+        const minHit = isFlank ? 0.30 : 0.16;
         const hitChance = Math.max(minHit, Math.min(0.90, 0.40 + (atk - defVal) * 0.025));
         if (this.rand() < hitChance) {
-          let dmg = 15 + atk * 1.15 - enemySq.def.armor * 0.45;
+          let dmg = 14 + atk * 1.12 - enemySq.def.armor * 0.45;
+          // 穩固槍陣正面額外 -40% 近戰傷害（一旦遭側背或打散則立即失效！）
+          if (enemySq.yariWall && !isFlank && enemySq.cohesionState !== 'BROKEN') dmg *= 0.60;
           if (this.sState[enemy] === ST_CLIMB) dmg *= 2.1;
           if (enemySq.moraleState === 'ROUTING') dmg *= 1.5;
-          if (isFlank) dmg *= 1.35;
+          if (isFlank) dmg *= 1.38;
           if (this.sStagger[enemy] > 0) dmg *= 1.30;
-          dmg = Math.max(8, dmg);
+          dmg = Math.max(6, dmg);
 
           this.sHp[enemy] -= dmg;
           this.sRecentHit[enemy] = 2.2;
           this.sHitFlash[enemy] = 0.22;
 
-          if (this.rand() < 0.20) {
+          // v0.4.8 真實受擊微退步（長槍刺擊退步更強，營造拳拳到肉的拚刀衝擊感！）
+          const microKb = sq.yariWall ? 4.4 : 2.6;
+          this.sKbVx[enemy] += (atkDirX / ad) * microKb;
+          this.sKbVz[enemy] += (atkDirZ / ad) * microKb;
+
+          if (this.rand() < 0.24) {
             this.pushEvent('MELEE_SLASH', this.sX[enemy], this.sZ[enemy], {
               angle: Math.atan2(atkDirZ, atkDirX),
               blood: true
@@ -4887,8 +5588,30 @@ body {
         if (sq.reloadTimer > 0) continue;
 
         const maxRange = this.getEffectiveRange(sq);
+        const effMinRange = sq.inYagura ? 0 : sq.def.minRange;
 
-        // 1. 火箭焚燒城門或箭櫓
+        // 1. 火箭焚燒城門或敵方箭櫓
+        if (sq.fireArrow && sq.targetYaguraId) {
+          const yag = this.yaguras.find(y => y.id === sq.targetYaguraId && y.state !== 'DESTROYED');
+          if (yag && Math.hypot(yag.x - sq.cx, yag.z - sq.cz) <= maxRange) {
+            sq.reloadTimer = sq.def.reload * 1.1;
+            sq.ammo--;
+            sq.facing = Math.atan2(yag.z - sq.cz, yag.x - sq.cx);
+            const shots = Math.min(28, Math.max(10, Math.floor(sq.alive * 0.25)));
+            for (let m = 0; m < shots; m++) {
+              const pick = sq.startIdx + Math.floor(this.rand() * sq.count);
+              if (!this.sAlive[pick]) continue;
+              this._spawnProjectile(
+                sq.fCode, sq.id, 1,
+                this.sX[pick], this.sZ[pick],
+                yag.x + (this.rand() - 0.5) * 14, yag.z + (this.rand() - 0.5) * 14,
+                18, 0.5, 22, -1, yag.idx
+              );
+            }
+            this.pushEvent('VOLLEY_BOW', sq.cx, sq.cz, { fire: true });
+            continue;
+          }
+        }
         if (sq.faction === 'attacker' && sq.fireArrow && sq.targetGateId) {
           const gate = this.gates.find(g => g.id === sq.targetGateId && g.state !== 'BREACHED');
           if (gate && Math.hypot(gate.x - sq.cx, gate.z - sq.cz) <= maxRange) {
@@ -4917,7 +5640,7 @@ body {
           const t = this.squads[sq.targetSquadId];
           if (t && t.alive > 0 && t.faction !== sq.faction) {
             const d = Math.hypot(t.cx - sq.cx, t.cz - sq.cz);
-            if (d <= maxRange && d >= sq.def.minRange) targetSq = t;
+            if (d <= maxRange && d >= effMinRange) targetSq = t;
           }
         }
         if (!targetSq) {
@@ -4926,7 +5649,7 @@ body {
             const o = this.squads[j];
             if (o.alive <= 0 || o.faction === sq.faction) continue;
             const d = Math.hypot(o.cx - sq.cx, o.cz - sq.cz);
-            if (d > maxRange || d < sq.def.minRange) continue;
+            if (d > maxRange || d < effMinRange) continue;
             const ang = Math.atan2(o.cz - sq.cz, o.cx - sq.cx);
             let diff = Math.abs(ang - sq.facing);
             if (diff > Math.PI) diff = Math.PI * 2 - diff;
@@ -4994,9 +5717,10 @@ body {
         const dh = sq.elevation - targetSq.elevation;
         let accMult = 1.0;
         let dmgMult = 1.0;
-        if (dh >= 4) { accMult = 1.48; dmgMult = 1.24; }
-        else if (dh <= -4) { accMult = 0.58; dmgMult = 0.84; }
-        if (sq.inYagura) { accMult *= 1.18; dmgMult *= 1.15; }
+        if (dh >= 4) { accMult = 1.62; dmgMult = 1.38; }
+        else if (dh <= -4) { accMult = 0.62; dmgMult = 0.88; }
+        if (sq.inYagura) { accMult *= 1.22; dmgMult *= 1.20; }
+        if (sq.onRamp || sq.onWall) { accMult *= 1.12; dmgMult *= 1.12; }
         if (isIndirectArc) { accMult *= 0.65; dmgMult *= 0.75; }
         if (targetSq.inForest) accMult *= 0.65;
 
@@ -5013,8 +5737,8 @@ body {
         }
 
         // 依部隊規模計算本輪實際發射代表箭矢數（維持千人～萬人流暢度同時保持真實戰損比例）
-        const volleyShots = Math.min(72, Math.max(12, Math.round(sq.alive * (this.scaleMult >= 4 ? 0.14 : (this.scaleMult >= 2 ? 0.25 : 0.42)))));
-        const dmgScale = (sq.alive / volleyShots) * 0.36; // 精準控管單輪傷亡率在 5%～9%
+        const volleyShots = Math.min(48, Math.max(10, Math.round(sq.alive * (this.scaleMult >= 4 ? 0.20 : (this.scaleMult >= 2 ? 0.28 : 0.38)))));
+        const dmgScale = (sq.alive / volleyShots) * 0.56; // v0.4.8 強化高台與齊射真實穿透殺傷，杜絕刮痧！
         const perShotDmg = sq.def.missileDmg * dmgMult * dmgScale;
 
         const targetAlive = [];
@@ -5083,6 +5807,18 @@ body {
             }
             continue;
           }
+          // 火箭焚櫓（同時灼傷塔內守軍）
+          if (this.pTargetYagura[i] >= 0) {
+            const y = this.yaguras[this.pTargetYagura[i]];
+            if (y && y.state !== 'DESTROYED') {
+              y.hp -= this.pDmg[i] * 0.55;
+              if (y.state === 'INTACT') {
+                y.state = 'BURNING';
+                this.pushTicker(`火箭引燃了 ${y.name}！`, 'warn');
+              }
+            }
+            continue;
+          }
 
           // 真實幾何落點碰撞（半徑 2.2m：散陣大多落空插地；坎尼擠壓人堆幾乎發發必中！）
           const cx = Math.max(0, Math.min(gGrid.cols - 1, (tx / cs) | 0));
@@ -5114,9 +5850,9 @@ body {
             const effArmor = victimSq.def.armor * (1 - this.pAp[i]);
             dmg = Math.max(5, dmg - effArmor * 0.85);
 
-            // 掩體與陣型真實減傷
-            if (victimSq.inYagura) dmg *= 0.30;       // 箭櫓木石重掩體 -70%！
-            else if (victimSq.onWall) dmg *= 0.40;    // 牆堞掩護 -60%
+            // 掩體與陣型真實減傷（v0.4.8：箭櫓享 -45% 掩體加成但可被遠程持續殺傷，鐵炮高破甲更能穿透木窗！）
+            if (victimSq.inYagura) dmg *= (this.pType[i] === 2 ? 0.72 : 0.55);
+            else if (victimSq.onWall) dmg *= 0.45;    // 牆堞掩護 -55%
             else if (victimSq.onRamp) dmg *= 0.65;    // 高台護欄 -35%
             if (victimSq.looseFormation) dmg *= 0.55; // 散陣 -45%
             if (this.sState[hitIdx] === ST_CLIMB) dmg *= 1.7;
@@ -5332,73 +6068,106 @@ body {
       }
     }
 
-    // 分階段戰國攻防 AI 指揮官
+    // ==================== v0.4.8 反應式戰區威脅總指揮官 (Tactical Reactor AI) ====================
     _updateAI() {
       const aiFac = this.playerFaction === 'attacker' ? 'defender' : 'attacker';
       const aiSquads = this.squads.filter(s => s.faction === aiFac && s.alive > 0 && s.moraleState !== 'ROUTING');
       const enemies = this.squads.filter(s => s.faction !== aiFac && s.alive > 0 && s.moraleState !== 'ROUTING');
       if (aiSquads.length === 0 || enemies.length === 0) return;
 
-      // 若有部隊進入崩潰倒數且大將戰技就緒，AI 也會聰明吹響法螺救場！
-      if (this.hornCd[aiFac] <= 0 && aiSquads.some(s => s.moraleState === 'BREAKING')) {
+      // 1. 全軍危機法螺救場（有人瀕臨崩潰或激烈白刃膠著立即鼓舞）
+      if (this.hornCd[aiFac] <= 0 && (aiSquads.some(s => s.moraleState === 'BREAKING') || aiSquads.filter(s => s.engagedCount > 8).length >= 2)) {
         this.enqueueCommand({ type: 'GENERAL_HORN', faction: aiFac });
       }
 
       if (aiFac === 'attacker') {
+        // ===== 攻城反應式 AI：防大塞車分兵＋包抄西切岸／弱牆強攀＋反制守軍出擊＋遠程拆槍陣 =====
         const nextGate = this.gates.find(g => g.type === 'gate' && g.state !== 'BREACHED');
         const westSlope = this.gates.find(g => g.id === 'west_slope');
-        let flankAssigned = false;
+        let gateAssaultCount = 0;
+        const maxGateAssault = this.scaleMult >= 4 ? 4 : (this.scaleMult >= 2 ? 3 : 2);
+        let climbAssignedCount = 0;
+        const maxClimbAssigned = this.scaleMult >= 4 ? 3 : (this.scaleMult >= 2 ? 2 : 1);
+        let slopeFlankCount = 0;
+        const maxSlopeFlank = this.scaleMult >= 4 ? 3 : (this.scaleMult >= 2 ? 2 : 1);
+
+        // 偵測出城反擊或暴露在同層的守軍
+        const exposedDefenders = enemies.filter(e => !e.inYagura && !e.onWall && !e.onRamp);
+        const rangedThreats = enemies.filter(e => (e.inYagura || e.onRamp || e.onWall || e.yariWall) && e.alive > 0);
 
         for (let i = 0; i < aiSquads.length; i++) {
           const sq = aiSquads[i];
           if (sq.climbingCount > 0) continue;
 
           if (sq.def.ranged && sq.ammo > 0) {
-            // 遠程部隊：優先點燃閉鎖城門並壓制兩翼高台／箭櫓守軍，沿山脊推進不誤入斷崖或水堀
-            if (nextGate && sq.def.canFireArrow && !sq.fireArrow && nextGate.state === 'INTACT') {
-              this.enqueueCommand({ type: 'TOGGLE_FIRE_ARROW', squadIds: [sq.id] });
+            // 遠程反應：若有完好前線城門且弓兵尚未點火箭 → 遠距火箭焚門；否則優先集火槍陣與高台箭櫓！
+            if (nextGate && sq.def.canFireArrow && nextGate.state === 'INTACT' && Math.hypot(nextGate.x - sq.cx, nextGate.z - sq.cz) <= this.getEffectiveRange(sq) * 1.15) {
+              if (!sq.fireArrow) this.enqueueCommand({ type: 'TOGGLE_FIRE_ARROW', squadIds: [sq.id] });
+              sq.targetGateId = nextGate.id;
             }
-            const priorityTgt = enemies.find(e => (e.onRamp || e.inYagura) && Math.hypot(e.cx - sq.cx, e.cz - sq.cz) <= this.getEffectiveRange(sq) * 1.15)
-                             || this._nearestSquad(sq, enemies);
-            if (priorityTgt) {
-              this.enqueueCommand({ type: 'ATTACK_SQUAD', squadIds: [sq.id], targetSquadId: priorityTgt.id });
-            }
-          } else if (sq.typeId === 'katana_samurai' && !flankAssigned && this.time > 18) {
-            // 精銳刀武士迂迴劇本：攻入松之丸後改衝「樅之丸西切岸」包抄中央大手道側翼，或強攀兩翼弱牆！
-            flankAssigned = true;
-            if (sq.tier === 1 && westSlope) {
-              this.enqueueCommand({ type: 'MOVE', squadIds: [sq.id], x: 318, z: 422, facing: -Math.PI / 2 });
-            } else if (nextGate && sq.tier === nextGate.tierFrom && sq.order !== 'CLIMB_WALL') {
-              if (sq.tier === 0) {
-                // Tier 0 兩側被南水堀阻隔，刀武士先合力隨石橋強攻大手門，絕不卡在水堀南岸！
-                this.enqueueCommand({ type: 'ASSAULT_GATE', squadIds: [sq.id], gateId: nextGate.id });
-              } else {
-                const fw = MAP.WALLS.find(w => w.tier === nextGate.tierTo && w.climbable && Math.abs((w.x1 + w.x2) * 0.5 - nextGate.x) > 65);
-                if (fw) this.enqueueCommand({ type: 'CLIMB_WALL', squadIds: [sq.id], wallId: fw.id });
-              }
-            } else if (sq.tier >= 2) {
-              const highThreat = enemies.find(e => e.tier === sq.tier && (e.onRamp || e.def.ranged)) || this._nearestSquad(sq, enemies);
-              if (highThreat) this.enqueueCommand({ type: 'ATTACK_SQUAD', squadIds: [sq.id], targetSquadId: highThreat.id });
+            const yariTarget = enemies.find(e => e.yariWall && Math.hypot(e.cx - sq.cx, e.cz - sq.cz) <= this.getEffectiveRange(sq) * 1.15);
+            const highTarget = rangedThreats.find(e => Math.hypot(e.cx - sq.cx, e.cz - sq.cz) <= this.getEffectiveRange(sq) * 1.2);
+            const pick = (sq.def.directFire ? (yariTarget || highTarget) : (highTarget || yariTarget)) || this._nearestSquad(sq, enemies);
+            if (pick && sq.targetSquadId !== pick.id) {
+              this.enqueueCommand({ type: 'ATTACK_SQUAD', squadIds: [sq.id], targetSquadId: pick.id });
             }
           } else if (sq.typeId === 'general') {
-            const front = aiSquads.find(u => !u.def.ranged && u.typeId !== 'general');
+            // 大將穩步跟進主力後方提供光環，不無腦衝進槍林送頭
+            const meleeAllies = aiSquads.filter(u => !u.def.ranged && u.typeId !== 'general');
+            const front = meleeAllies[0];
             if (front) {
               const gx = Math.max(250, Math.min(620, front.cx));
-              const gz = Math.min(728, front.cz + 62);
-              if (Math.hypot(gx - sq.cx, gz - sq.cz) > 48 && !MAP.isInMoat(gx, gz) && !MAP.isInRiverOrCliff(gx, gz)) {
+              const gz = Math.min(726, front.cz + 56);
+              if (Math.hypot(gx - sq.cx, gz - sq.cz) > 46 && !MAP.isInMoat(gx, gz) && !MAP.isInRiverOrCliff(gx, gz)) {
                 this.enqueueCommand({ type: 'MOVE', squadIds: [sq.id], x: gx, z: gz, facing: -Math.PI / 2 });
               }
             }
           } else {
-            // 主力步兵沿彎折中央大手道逐門攻破（大手門 → 矢來門 → 黑門 → 鐵門 → 本丸）
+            // 近戰主力（刀武士／槍足輕）：若附近同層有暴露守軍出城反擊，立刻包抄迎戰！
+            const nearExposed = this._nearestSquad(sq, exposedDefenders.filter(e => e.tier === sq.tier));
+            if (nearExposed && Math.hypot(nearExposed.cx - sq.cx, nearExposed.cz - sq.cz) < 72) {
+              if (sq.targetSquadId !== nearExposed.id || sq.order !== 'ATTACK') {
+                this.enqueueCommand({ type: 'ATTACK_SQUAD', squadIds: [sq.id], targetSquadId: nearExposed.id });
+              }
+              continue;
+            }
+
+            // 防單門大塞車：依規模限制每門正面強攻隊數，其餘多出隊伍自動分兵切入西切岸或強攀不同弱側石垣！
             if (nextGate && sq.tier <= nextGate.tierFrom) {
-              if (sq.order !== 'ASSAULT_GATE' || sq.targetGateId !== nextGate.id) {
-                this.enqueueCommand({ type: 'ASSAULT_GATE', squadIds: [sq.id], gateId: nextGate.id });
+              if (sq.typeId === 'katana_samurai' && sq.tier === 1 && westSlope && slopeFlankCount < maxSlopeFlank) {
+                slopeFlankCount++;
+                this.enqueueCommand({ type: 'MOVE', squadIds: [sq.id], x: 318, z: 422, facing: -Math.PI / 2 });
+              } else if (gateAssaultCount >= maxGateAssault && sq.tier >= 1 && climbAssignedCount < maxClimbAssigned && sq.order !== 'CLIMB_WALL') {
+                // 尋找遠離守軍密集區的薄弱可攀石垣奇襲！
+                const candWalls = MAP.WALLS.filter(w => w.tier === nextGate.tierTo && w.climbable);
+                let weakWall = null, bestSafe = -1;
+                for (let w = 0; w < candWalls.length; w++) {
+                  const mx = (candWalls[w].x1 + candWalls[w].x2) * 0.5;
+                  const mz = (candWalls[w].z1 + candWalls[w].z2) * 0.5;
+                  let minED = 999;
+                  for (let e = 0; e < enemies.length; e++) {
+                    const dd = Math.hypot(enemies[e].cx - mx, enemies[e].cz - mz);
+                    if (dd < minED) minED = dd;
+                  }
+                  if (minED > bestSafe) { bestSafe = minED; weakWall = candWalls[w]; }
+                }
+                if (weakWall) {
+                  climbAssignedCount++;
+                  this.enqueueCommand({ type: 'CLIMB_WALL', squadIds: [sq.id], wallId: weakWall.id });
+                }
+              } else {
+                gateAssaultCount++;
+                if (sq.order !== 'ASSAULT_GATE' || sq.targetGateId !== nextGate.id) {
+                  this.enqueueCommand({ type: 'ASSAULT_GATE', squadIds: [sq.id], gateId: nextGate.id });
+                }
               }
             } else {
-              const nearDef = this._nearestSquad(sq, enemies.filter(e => e.tier >= sq.tier));
-              if (nearDef && Math.hypot(nearDef.cx - sq.cx, nearDef.cz - sq.cz) < 95) {
-                this.enqueueCommand({ type: 'ATTACK_SQUAD', squadIds: [sq.id], targetSquadId: nearDef.id });
+              // 已進城或門已破：優先清除本層高台／箭櫓威脅，再直逼本丸天守！
+              const sameTierEnemy = this._nearestSquad(sq, enemies.filter(e => e.tier === sq.tier));
+              if (sameTierEnemy && Math.hypot(sameTierEnemy.cx - sq.cx, sameTierEnemy.cz - sq.cz) < 110) {
+                if (sq.targetSquadId !== sameTierEnemy.id || sq.order !== 'ATTACK') {
+                  this.enqueueCommand({ type: 'ATTACK_SQUAD', squadIds: [sq.id], targetSquadId: sameTierEnemy.id });
+                }
               } else {
                 this.enqueueCommand({ type: 'MOVE', squadIds: [sq.id], x: MAP.TENSHU.captureX, z: MAP.TENSHU.captureZ, facing: -Math.PI / 2 });
               }
@@ -5406,37 +6175,93 @@ body {
           }
         }
       } else {
-        // 守城 AI 劇本：依托 L 形枡形、樅之丸西高地與桐之丸東突出台打「階梯式縱深撤退＋交叉火力夾擊」！
+        // ===== 守城反應式 AI：即時偵測攀牆／破門／西切岸偷襲 → 動態調兵堵口、有序撤防、遠程集火高威脅！ =====
+        const climbers = enemies.filter(e => e.climbingCount > 0 || e.order === 'CLIMB_WALL');
+        const burningOrBreachedGates = this.gates.filter(g => g.type === 'gate' && (g.state === 'BURNING' || g.state === 'BREACHED' || g.state === 'JAMMED_OPEN'));
         const maxAtkTier = enemies.reduce((m, e) => Math.max(m, e.tier), 0);
-        const climbers = enemies.filter(e => e.climbingCount > 0 || (e.tier >= 1 && e.order === 'CLIMB_WALL'));
-        const westBreachers = enemies.filter(e => e.tier >= 2 && e.cx < 370);
+        const westBreachers = enemies.filter(e => e.tier >= 1 && e.cx < 375 && e.cz < 520);
+
+        const assignedInterceptors = new Set();
 
         for (let i = 0; i < aiSquads.length; i++) {
           const sq = aiSquads[i];
+
+          // (A) 本丸大將：死守天守，有敵踏入本丸立刻迎頭痛擊
           if (sq.typeId === 'general') {
             const inH = enemies.find(e => e.tier === 4);
-            if (inH) this.enqueueCommand({ type: 'ATTACK_SQUAD', squadIds: [sq.id], targetSquadId: inH.id });
+            if (inH && sq.targetSquadId !== inH.id) {
+              this.enqueueCommand({ type: 'ATTACK_SQUAD', squadIds: [sq.id], targetSquadId: inH.id });
+            }
             continue;
           }
+
+          // (B) 遠程守軍（弓／鐵炮）：動態集火攀牆敵軍、受脅時有序轉移上層高台／箭櫓／牆堞！
           if (sq.def.ranged && sq.ammo > 0) {
-            const nearE = this._nearestSquad(sq, enemies);
-            if (nearE && nearE.tier >= sq.tier && Math.hypot(nearE.cx - sq.cx, nearE.cz - sq.cz) < 44 && sq.tier < 4) {
+            const nearMelee = this._nearestSquad(sq, enemies.filter(e => !e.def.ranged && e.tier >= sq.tier));
+            if (nearMelee && Math.hypot(nearMelee.cx - sq.cx, nearMelee.cz - sq.cz) < 42 && !sq.inYagura && sq.tier < 4) {
               const nextTier = Math.min(4, sq.tier + 1);
-              // 優先搶佔上一層高地側射台（如桐之丸東突出台 / 樅之丸西射擊台）或空箭櫓！
               const freeRamp = MAP.RAMPS.find(r => r.tier === nextTier && !aiSquads.some(a => a.id !== sq.id && a.rampId === r.id));
               const freeYag = this.yaguras.find(y => y.tier === nextTier && y.state !== 'DESTROYED' && y.garrisonSquadId < 0);
+              const freeWall = MAP.WALLS.find(w => w.tier === nextTier && !w.isNorthCliff && w.len >= 40 && !aiSquads.some(a => a.id !== sq.id && a.wallId === w.id));
               if (freeRamp) this.enqueueCommand({ type: 'MAN_RAMP', squadIds: [sq.id], rampId: freeRamp.id });
               else if (freeYag) this.enqueueCommand({ type: 'GARRISON_YAGURA', squadIds: [sq.id], yaguraId: freeYag.id });
+              else if (freeWall) this.enqueueCommand({ type: 'MAN_WALL', squadIds: [sq.id], wallId: freeWall.id });
+              continue;
             }
-          } else if (sq.typeId === 'katana_samurai') {
-            // 桐之丸機動刀武士優先反衝攀牆者、樅之丸西切岸突破者或黑門內敵軍！
-            const urgent = climbers[0] || westBreachers[0] || enemies.find(e => e.tier >= 2) || enemies.find(e => e.tier >= 1);
-            if (urgent) this.enqueueCommand({ type: 'ATTACK_SQUAD', squadIds: [sq.id], targetSquadId: urgent.id });
-          } else if (sq.typeId === 'yari_ashigaru') {
-            if (maxAtkTier > sq.tier && sq.tier < 4) {
-              const nextT = Math.min(4, sq.tier + 1);
+            // 優先集火正在攀牆或擠在城門口的攻城軍
+            const climbInRange = climbers.find(c => Math.hypot(c.cx - sq.cx, c.cz - sq.cz) <= this.getEffectiveRange(sq));
+            if (climbInRange && sq.targetSquadId !== climbInRange.id) {
+              this.enqueueCommand({ type: 'ATTACK_SQUAD', squadIds: [sq.id], targetSquadId: climbInRange.id });
+            }
+            continue;
+          }
+
+          // (C) 機動刀武士：即時救火（優先反殺攀牆敵軍 → 攔截西切岸偷襲 → 側擊破門攻軍！）
+          if (sq.typeId === 'katana_samurai') {
+            const urgent = climbers[0] || westBreachers[0] || enemies.find(e => e.tier >= sq.tier) || enemies.find(e => e.tier >= 1);
+            if (urgent && (sq.targetSquadId !== urgent.id || sq.order !== 'ATTACK')) {
+              this.enqueueCommand({ type: 'ATTACK_SQUAD', squadIds: [sq.id], targetSquadId: urgent.id });
+              assignedInterceptors.add(sq.id);
+            }
+            continue;
+          }
+
+          // (D) 槍足輕：有序縱深撤防 ＋ 堵死起火／破口城門 ＋ 自動開啟正面槍陣！
+          if (sq.typeId === 'yari_ashigaru') {
+            // 1. 若有敵攀牆且尚無攔截隊 → 急調就近非接戰槍兵堵牆頭
+            if (climbers.length > 0 && sq.engagedCount < 4 && !assignedInterceptors.has(sq.id)) {
+              const cl = climbers[0];
+              if (cl.climbWallId) {
+                const cw = MAP.WALLS.find(w => w.id === cl.climbWallId);
+                if (cw && Math.abs(cw.tier - sq.tier) <= 1) {
+                  const mx = (cw.x1 + cw.x2) * 0.5 - cw.nx * 8;
+                  const mz = (cw.z1 + cw.z2) * 0.5 - cw.nz * 8;
+                  if (Math.hypot(mx - sq.cx, mz - sq.cz) > 22) {
+                    this.enqueueCommand({ type: 'MOVE', squadIds: [sq.id], x: mx, z: mz, facing: cw.facingAngle });
+                  }
+                  assignedInterceptors.add(sq.id);
+                  continue;
+                }
+              }
+            }
+            // 2. 前線傷亡過半或士氣危機且後方仍有防線 → 主動有序後撤重整，而非白送！
+            if ((sq.alive < sq.count * 0.36 || sq.morale < 30 || maxAtkTier > sq.tier) && sq.tier < 4) {
+              const nextT = Math.min(4, Math.max(sq.tier + 1, maxAtkTier));
               const rp = MAP.TIERS[nextT].rallyPoint;
+              if (sq.yariWall) this.enqueueCommand({ type: 'TOGGLE_YARI_WALL', squadIds: [sq.id] });
               this.enqueueCommand({ type: 'MOVE', squadIds: [sq.id], x: rp[0], z: rp[1], facing: Math.PI / 2 });
+              continue;
+            }
+            // 3. 所在層城門遭攻破／起火時，卡住門後 22m 並自動架起槍陣！
+            const threatGate = burningOrBreachedGates.find(g => g.tierTo === sq.tier);
+            if (threatGate) {
+              const holdX = threatGate.x, holdZ = threatGate.z - 22;
+              if (Math.hypot(holdX - sq.cx, holdZ - sq.cz) > 26 && sq.engagedCount < 3) {
+                if (sq.yariWall) this.enqueueCommand({ type: 'TOGGLE_YARI_WALL', squadIds: [sq.id] });
+                this.enqueueCommand({ type: 'MOVE', squadIds: [sq.id], x: holdX, z: holdZ, facing: Math.PI / 2 });
+              } else if (!sq.yariWall && sq.cohesion >= 55 && sq.order === 'IDLE') {
+                this.enqueueCommand({ type: 'TOGGLE_YARI_WALL', squadIds: [sq.id] });
+              }
             }
           }
         }
@@ -5620,8 +6445,13 @@ body {
     } else if ((fl & 1) != 0) {
       col = mix(col, vec3(1.0, 0.88, 0.42), 0.16); // 選中高亮
     }
+    if ((fl & 16) != 0) {
+      // v0.4.8 屍骸壓暗去飽和度，讓活人陣線與倒地屍海一眼分明！
+      float luma = dot(col, vec3(0.299, 0.587, 0.114));
+      col = mix(col, vec3(luma * 0.88), 0.56) * 0.62;
+    }
     if ((fl & 8) != 0) {
-      col *= 0.84; // 屍堆疊層立體陰影
+      col *= 0.82; // 屍堆疊層立體陰影
     }
     outColor = vec4(col, tex.a);
   }`;
@@ -5726,6 +6556,7 @@ body {
       this.maxParticles = 3200;
       this.particles = [];
       this._bannerRects = [];
+      this._sonaeBannerRects = [];
       this.orderRipples = [];
 
       // 實例化頂點緩衝（預分配 0 GC）
@@ -6357,8 +7188,8 @@ body {
       }
 
       // 預先生成攻守雙陣營已染色精靈圖集，供底圖壓印合併與 Canvas2D 降級直接複用！
-      this._buildTintedCorpseAtlas(this.corpseAtlasAtk, [214, 54, 41]);
-      this._buildTintedCorpseAtlas(this.corpseAtlasDef, [46, 112, 199]);
+      this._buildTintedCorpseAtlas(this.corpseAtlasAtk, [118, 52, 46]);
+      this._buildTintedCorpseAtlas(this.corpseAtlasDef, [48, 72, 108]);
     }
 
     _buildTintedCorpseAtlas(targetCanvas, facRgb) {
@@ -7304,7 +8135,7 @@ body {
           cData[off + 4] = cp.variant;
           cData[off + 5] = cp.faction;
           const isMound = cg && cg.getTierAt(cp.x, cp.z) >= 2;
-          cData[off + 6] = isMound ? 8 : 0;
+          cData[off + 6] = 16 + (isMound ? 8 : 0);
         }
         gl.useProgram(this.progSoldier);
         gl.bindVertexArray(this.vaoCorpse);
@@ -7368,28 +8199,28 @@ body {
         const pType = sim.pType[i];
         const ang = Math.atan2(sim.pTargetZ[i] - sim.pStartZ[i], sim.pTargetX[i] - sim.pStartX[i]);
 
-        // 箭雨地面投影（高拋曲射與齊射立體感極強！）
-        if (pType !== 2 && arcOff > 1.8) {
+        // 寫實細銳箭雨與地面投影（v0.4.8：告別刺眼黃色雷射棒！）
+        if (pType !== 2 && arcOff > 2.2) {
           const o0 = fCount * 9;
-          fData[o0] = gx; fData[o0 + 1] = gz; fData[o0 + 2] = 5.4; fData[o0 + 3] = 1.15;
+          fData[o0] = gx; fData[o0 + 1] = gz; fData[o0 + 2] = 4.2; fData[o0 + 3] = 0.78;
           fData[o0 + 4] = ang;
-          fData[o0 + 5] = 0.06; fData[o0 + 6] = 0.06; fData[o0 + 7] = 0.05; fData[o0 + 8] = 0.36;
+          fData[o0 + 5] = 0.06; fData[o0 + 6] = 0.06; fData[o0 + 7] = 0.05; fData[o0 + 8] = 0.24;
           fCount++;
         }
 
         const off = fCount * 9;
         fData[off] = gx; fData[off + 1] = visZ;
-        fData[off + 2] = pType === 2 ? 10.5 : (pType === 1 ? 8.2 : 7.2);
-        fData[off + 3] = pType === 1 ? 2.1 : (pType === 2 ? 1.55 : 1.45);
+        fData[off + 2] = pType === 2 ? 8.2 : (pType === 1 ? 6.2 : 5.6);
+        fData[off + 3] = pType === 1 ? 1.25 : (pType === 2 ? 1.0 : 0.88);
         fData[off + 4] = ang;
         if (pType === 2) {
-          fData[off + 5] = 1.0; fData[off + 6] = 0.94; fData[off + 7] = 0.58; fData[off + 8] = 1.0;
+          fData[off + 5] = 1.0; fData[off + 6] = 0.95; fData[off + 7] = 0.80; fData[off + 8] = 0.92;
         } else if (pType === 1) {
-          fData[off + 5] = 1.0; fData[off + 6] = 0.46; fData[off + 7] = 0.10; fData[off + 8] = 1.0;
+          fData[off + 5] = 0.98; fData[off + 6] = 0.40; fData[off + 7] = 0.12; fData[off + 8] = 0.94;
         } else if (pType === 3) {
-          fData[off + 5] = 1.0; fData[off + 6] = 0.88; fData[off + 7] = 0.42; fData[off + 8] = 0.96;
+          fData[off + 5] = 0.93; fData[off + 6] = 0.88; fData[off + 7] = 0.72; fData[off + 8] = 0.86;
         } else {
-          fData[off + 5] = 0.98; fData[off + 6] = 0.96; fData[off + 7] = 0.88; fData[off + 8] = 0.96;
+          fData[off + 5] = 0.94; fData[off + 6] = 0.92; fData[off + 7] = 0.86; fData[off + 8] = 0.88;
         }
         fCount++;
       }
@@ -7561,9 +8392,10 @@ body {
       const selSquads = selIds.map(id => sim.squads[id]).filter(s => s && s.alive > 0);
       if (selSquads.length === 0) return;
 
-      for (let i = 0; i < selSquads.length; i++) {
-        const sq = selSquads[i];
-        if (!sq.def.ranged || sq.ammo <= 0) continue;
+      const rangedSel = selSquads.filter(s => s.def.ranged && s.ammo > 0);
+      const rStep = Math.max(1, Math.ceil(rangedSel.length / 4));
+      for (let i = 0; i < rangedSel.length; i += rStep) {
+        const sq = rangedSel[i];
 
         const maxR = sim.getEffectiveRange(sq);
         const halfArc = sq.inYagura ? Math.PI : (sq.def.directFire ? 0.65 : 0.88);
@@ -7609,7 +8441,7 @@ body {
         ctx.restore();
       }
 
-      // 守城方選中遠程時高亮顯示可進駐箭櫓與枡形高台框線
+      // 守城方選中部隊時高亮顯示可進駐城牆內緣吸附條與枡形高台框線（解決不知哪段牆能駐守！）
       const first = selSquads[0];
       if (first.faction === sim.playerFaction && sim.playerFaction === 'defender') {
         ctx.save();
@@ -7620,9 +8452,43 @@ body {
           ctx.setLineDash([5, 4]);
           ctx.strokeRect(r.x - r.w * 0.5, r.z - r.h * 0.5, r.w, r.h);
         }
+        ctx.strokeStyle = 'rgba(92, 232, 184, 0.42)';
+        ctx.lineWidth = 3.2;
+        ctx.setLineDash([6, 4]);
+        for (let i = 0; i < MAP.WALLS.length; i++) {
+          const w = MAP.WALLS[i];
+          if (w.isNorthCliff || w.len < 22) continue;
+          ctx.beginPath();
+          ctx.moveTo(w.x1 - w.nx * 5.2, w.z1 - w.nz * 5.2);
+          ctx.lineTo(w.x2 - w.nx * 5.2, w.z2 - w.nz * 5.2);
+          ctx.stroke();
+        }
         ctx.setLineDash([]);
         ctx.restore();
       }
+
+      // 繪製已鎖定敵方目標之鮮紅鎖定圈與攻擊指引線
+      ctx.save();
+      for (let i = 0; i < selSquads.length; i++) {
+        const sq = selSquads[i];
+        if (sq.order === 'ATTACK' && sq.targetSquadId >= 0) {
+          const tgt = sim.squads[sq.targetSquadId];
+          if (tgt && tgt.alive > 0) {
+            ctx.strokeStyle = 'rgba(242, 76, 62, 0.85)';
+            ctx.lineWidth = 2.0;
+            ctx.setLineDash([5, 4]);
+            ctx.beginPath();
+            ctx.moveTo(sq.cx, sq.cz);
+            ctx.lineTo(tgt.cx, tgt.cz);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.beginPath();
+            ctx.arc(tgt.cx, tgt.cz, Math.max(16, Math.min(34, tgt.width * 0.36)), 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        }
+      }
+      ctx.restore();
 
       // 路徑預覽線
       ctx.save();
@@ -7762,6 +8628,13 @@ body {
           ctx.textAlign = 'center';
           ctx.fillText('櫓毀', 0, 3);
         } else {
+          if (y.hp < y.maxHp || y.state === 'BURNING') {
+            const yf = Math.max(0, y.hp / y.maxHp);
+            ctx.fillStyle = 'rgba(14,16,18,0.86)';
+            ctx.fillRect(-16, -21, 32, 4.8);
+            ctx.fillStyle = y.state === 'BURNING' ? '#ff7c24' : '#e0bd58';
+            ctx.fillRect(-15.2, -20.2, 30.4 * yf, 3.2);
+          }
           const gSq = y.garrisonSquadId >= 0 ? sim.squads[y.garrisonSquadId] : null;
           if (gSq && gSq.alive > 0) {
             ctx.strokeStyle = gSq.faction === 'attacker' ? '#f05444' : '#58e094';
@@ -7876,15 +8749,93 @@ body {
       }
     }
 
-    // 精簡防遮擋家紋徽章（縮小 ~45% 不擋戰線，同時保留寬裕隱形觸控點擊盒！）
+    // v0.4.9 縮放自適應旗牌：拉遠視角 (<0.88x) 自動將多隊「備」聚合為一桿戰國軍團大旗，拉近 (>=0.88x) 或切單隊模式展開各中隊小旗！
     _drawVerticalBanners(ctx, sim, uiState, selSet) {
       this._bannerRects.length = 0;
+      this._sonaeBannerRects.length = 0;
       const invScale = Math.max(0.62, Math.min(1.45, 1.15 / this.cam.zoom));
       const placed = [];
+      const aggregateSonae = this.cam.zoom < 0.88 && !uiState.singleSquadMode && sim.sonaes && sim.sonaes.length > 0;
+      const aggregatedSquadIds = new Set();
+
+      if (aggregateSonae) {
+        for (let s = 0; s < sim.sonaes.length; s++) {
+          const sn = sim.sonaes[s];
+          const sum = sim.getSonaeSummary(sn);
+          if (sum.alive <= 0 || sum.aliveSquads < 2) continue;
+
+          for (let k = 0; k < sn.squadIds.length; k++) aggregatedSquadIds.add(sn.squadIds[k]);
+
+          let bx = sum.cx;
+          let bz = sum.cz - 18 * invScale;
+          for (let p = 0; p < placed.length; p++) {
+            const dx = bx - placed[p].x, dz = bz - placed[p].z;
+            if (Math.abs(dx) < 42 * invScale && Math.abs(dz) < 18 * invScale) {
+              bx += (dx >= 0 ? 1 : -1) * 24 * invScale;
+              bz -= 14 * invScale;
+            }
+          }
+          placed.push({ x: bx, z: bz });
+
+          const isAtk = sn.faction === 'attacker';
+          const aliveIds = sn.squadIds.filter(id => sim.squads[id] && sim.squads[id].alive > 0);
+          const anySel = aliveIds.some(id => selSet.has(id));
+          const allSel = aliveIds.length > 0 && aliveIds.every(id => selSet.has(id));
+
+          ctx.save();
+          ctx.translate(bx, bz);
+          const boost = anySel ? 1.12 : 1.0;
+          ctx.scale(invScale * boost, invScale * boost);
+
+          const bw = 54, bh = 18;
+          // 軍團馬印長桿
+          ctx.strokeStyle = 'rgba(22,18,12,0.75)';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(0, bh * 0.5); ctx.lineTo(0, bh * 0.5 + 8); ctx.stroke();
+
+          ctx.fillStyle = sum.breaking > 0 ? 'rgba(176,30,22,0.92)'
+                        : (isAtk ? 'rgba(120,24,18,0.88)' : 'rgba(18,48,92,0.88)');
+          ctx.fillRect(-bw * 0.5, -bh * 0.5, bw, bh);
+
+          // 左側陣營色條＋右側金邊
+          ctx.fillStyle = isAtk ? '#f25644' : '#4a9af6';
+          ctx.fillRect(-bw * 0.5, -bh * 0.5, 3.6, bh);
+          ctx.strokeStyle = allSel ? '#ffe26a' : (anySel ? '#7cf2c6' : 'rgba(224,192,116,0.88)');
+          ctx.lineWidth = anySel ? 2.0 : 1.15;
+          ctx.strokeRect(-bw * 0.5, -bh * 0.5, bw, bh);
+
+          // 底部平均士氣條
+          const mFrac = Math.max(0, Math.min(1, sum.morale / 100));
+          ctx.fillStyle = 'rgba(0,0,0,0.52)';
+          ctx.fillRect(-bw * 0.5 + 4.2, bh * 0.5 - 3.2, bw - 5.6, 2.2);
+          ctx.fillStyle = sum.breaking > 0 ? '#ff4d3b' : (mFrac > 0.48 ? '#58db8e' : '#f4a024');
+          ctx.fillRect(-bw * 0.5 + 4.2, bh * 0.5 - 3.2, (bw - 5.6) * mFrac, 2.2);
+
+          ctx.fillStyle = '#fdf7e8';
+          ctx.font = 'bold 7.2px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(`${sn.name} ${sum.alive}`, 1.6, -1.2);
+          ctx.fillStyle = '#e7cf86';
+          ctx.font = 'bold 6.0px sans-serif';
+          const statusSub = sum.breaking > 0 ? '危!' : (sum.engaged > 0 ? '交戰' : (sum.yariOn > 0 ? '槍陣' : '待命'));
+          ctx.fillText(`${sum.aliveSquads}隊・${statusSub}`, 1.6, 5.2);
+          ctx.restore();
+
+          this._sonaeBannerRects.push({
+            sonaeId: sn.id,
+            faction: sn.faction,
+            squadIds: aliveIds,
+            cx: bx,
+            cz: bz,
+            w: bw * invScale,
+            h: bh * invScale
+          });
+        }
+      }
 
       for (let i = 0; i < sim.squads.length; i++) {
         const sq = sim.squads[i];
-        if (sq.alive <= 0) continue;
+        if (sq.alive <= 0 || aggregatedSquadIds.has(sq.id)) continue;
 
         let bx = sq.cx;
         let bz = sq.cz - 13 * invScale;
@@ -7982,6 +8933,81 @@ body {
       return -1;
     }
 
+    hitTestSonaeBannerScreen(sx, sy, filterFaction) {
+      let best = null;
+      let bestD = 1e9;
+      for (let i = this._sonaeBannerRects.length - 1; i >= 0; i--) {
+        const r = this._sonaeBannerRects[i];
+        if (filterFaction && r.faction !== filterFaction) continue;
+        const sc = this.worldToScreen(r.cx, r.cz);
+        const hw = Math.max(30, (r.w * 0.55) * this.cam.zoom);
+        const hh = Math.max(22, (r.h * 0.65) * this.cam.zoom);
+        if (Math.abs(sx - sc.x) <= hw && Math.abs(sy - sc.y) <= hh) {
+          const d = Math.hypot(sx - sc.x, sy - sc.y);
+          if (d < bestD) { bestD = d; best = r; }
+        }
+      }
+      return best;
+    }
+
+    // v0.4.8 螢幕像素空間選隊（不論拉多遠，保證至少 44 CSS px 手指點擊熱區！）
+    hitTestSquadScreen(sx, sy, sim, filterFaction, minRadiusPx) {
+      const minR = minRadiusPx || 44;
+      let best = null;
+      let bestDistPx = 1e9;
+      for (let i = 0; i < sim.squads.length; i++) {
+        const sq = sim.squads[i];
+        if (sq.alive <= 0) continue;
+        if (filterFaction && sq.faction !== filterFaction) continue;
+        const sc = this.worldToScreen(sq.cx, sq.cz);
+        const bodyRadPx = Math.max(minR, Math.min(72, sq.width * 0.48 * this.cam.zoom));
+        const dBody = Math.hypot(sc.x - sx, sc.y - sy);
+        if (dBody <= bodyRadPx && dBody < bestDistPx) {
+          bestDistPx = dBody;
+          best = sq;
+        }
+        // 也檢查該部隊旗牌在螢幕上的位置（最少 42x32 px 觸控熱區）
+        for (let b = 0; b < this._bannerRects.length; b++) {
+          const r = this._bannerRects[b];
+          if (r.squadId !== sq.id) continue;
+          const bc = this.worldToScreen(r.x + r.w * 0.5, r.z + r.h * 0.5);
+          const halfW = Math.max(24, (r.w * 0.5) * this.cam.zoom);
+          const halfH = Math.max(18, (r.h * 0.5) * this.cam.zoom);
+          if (Math.abs(sx - bc.x) <= halfW && Math.abs(sy - bc.y) <= halfH) {
+            const dBan = Math.hypot(bc.x - sx, bc.y - sy) * 0.85;
+            if (dBan < bestDistPx) {
+              bestDistPx = dBan;
+              best = sq;
+            }
+          }
+          break;
+        }
+      }
+      return best;
+    }
+
+    // v0.4.8 螢幕像素空間牆段命中檢測（拉遠視角也能精準點擊城牆駐守或攀爬！）
+    hitTestWallScreen(sx, sy, maxPx, requireClimbable) {
+      const limit = maxPx || 28;
+      let best = null;
+      let bestDist = limit;
+      let bestWorld = null;
+      for (let i = 0; i < MAP.WALLS.length; i++) {
+        const w = MAP.WALLS[i];
+        if (w.isNorthCliff) continue;
+        if (requireClimbable && !w.climbable) continue;
+        const p1 = this.worldToScreen(w.x1, w.z1);
+        const p2 = this.worldToScreen(w.x2, w.z2);
+        const cp = MAP.closestPointOnSegment(sx, sy, p1.x, p1.y, p2.x, p2.y);
+        if (cp.dist < bestDist) {
+          bestDist = cp.dist;
+          best = w;
+          bestWorld = { x: w.x1 + (w.x2 - w.x1) * cp.t, z: w.z1 + (w.z2 - w.z1) * cp.t };
+        }
+      }
+      return best ? { wall: best, x: bestWorld.x, z: bestWorld.z, distPx: bestDist } : null;
+    }
+
     _drawMinimap(sim) {
       if (!this.mctx || !this.minimapCanvas) return;
       const mc = this.minimapCanvas, mctx = this.mctx;
@@ -8024,7 +9050,7 @@ body {
 (function (global) {
   'use strict';
 
-  const APP_VERSION = '0.4.7';
+  const APP_VERSION = '0.4.9';
   const GITHUB_REPO = 'KPOUadmchecker/Game-develop';
   const GITHUB_RAW_VERSION = `https://raw.githubusercontent.com/${GITHUB_REPO}/main/version.json`;
   const GITHUB_RAW_HTML = `https://raw.githubusercontent.com/${GITHUB_REPO}/main/game_develop.html`;
@@ -8116,25 +9142,37 @@ body {
       this._noiseBurst(0.28, 'lowpass', 420, 0.8, 0.19, 0.005);
       this._noiseBurst(0.10, 'bandpass', 1500, 1.2, 0.10, 0);
     }
-    // 刀槍金鐵交鳴（短促高頻濾波金屬刮擦＋低頻鈍擊，絕無鋸齒波雷射音！）
+    // 刀槍金鐵交鳴（v0.4.8：隨機間隔＋雙窄帶金屬清脆刮鳴，徹底移除敲木魚悶擊！）
     playSlash() {
-      if (!this._ok('slash', 420)) return;
-      this._noiseBurst(0.055, 'bandpass', 3400 + Math.random() * 1400, 6.0, 0.028, 0);
-      this._noiseBurst(0.045, 'lowpass', 320, 1.0, 0.032, 0);
+      if (!this._ok('slash', 380 + Math.random() * 320)) return;
+      const f1 = 2900 + Math.random() * 2100;
+      this._noiseBurst(0.048, 'bandpass', f1, 9.5, 0.021, 0.004);
+      this._noiseBurst(0.035, 'highpass', 4200 + Math.random() * 1200, 1.4, 0.012, 0);
     }
-    // 法螺貝號令（低通暖色長音）
+    // 戰國法螺貝號令（多諧波泛音＋氣息吹奏感，告別單調氣笛悶音！）
     playHorn() {
-      if (!this._ok('horn', 1100)) return;
-      const t = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain(), f = this.ctx.createBiquadFilter();
-      o.type = 'sawtooth';
-      o.frequency.setValueAtTime(174, t);
-      o.frequency.linearRampToValueAtTime(196, t + 0.32);
-      o.frequency.linearRampToValueAtTime(168, t + 0.78);
-      f.type = 'lowpass'; f.frequency.value = 390;
+      if (!this._ok('horn', 1600)) return;
+      const t = this.ctx.currentTime;
+      const f = this.ctx.createBiquadFilter();
+      f.type = 'bandpass'; f.frequency.value = 340; f.Q.value = 1.6;
+      const g = this.ctx.createGain();
       g.gain.setValueAtTime(0.001, t);
-      g.gain.linearRampToValueAtTime(0.11, t + 0.14);
-      g.gain.exponentialRampToValueAtTime(0.001, t + 0.82);
-      o.connect(f); f.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + 0.85);
+      g.gain.linearRampToValueAtTime(0.09, t + 0.18);
+      g.gain.setValueAtTime(0.085, t + 0.52);
+      g.gain.exponentialRampToValueAtTime(0.0008, t + 1.05);
+      f.connect(g); g.connect(this.ctx.destination);
+
+      const freqs = [185, 277.5]; // 基音＋純五度法螺泛音
+      for (let i = 0; i < freqs.length; i++) {
+        const o = this.ctx.createOscillator();
+        o.type = i === 0 ? 'triangle' : 'sine';
+        o.frequency.setValueAtTime(freqs[i] * 0.94, t);
+        o.frequency.linearRampToValueAtTime(freqs[i], t + 0.20);
+        o.frequency.linearRampToValueAtTime(freqs[i] * 0.98, t + 0.95);
+        o.connect(f);
+        o.start(t); o.stop(t + 1.08);
+      }
+      this._noiseBurst(0.55, 'bandpass', 620, 2.2, 0.018, 0.12);
     }
     // 重裝甲冑衝撞悶響
     playImpact() {
@@ -8239,9 +9277,10 @@ body {
     });
 
     // 2. 萬人規模壓測
-    check('2. 萬人規模壓測', '10,000 人編制初始化＋無頭推進零 NaN', () => {
+    check('2. 萬人規模壓測', '70支標準中隊 (10,480人) 完整生成＋無頭推進零 NaN', () => {
       const w = new SIM.SimWorld({ seed: 100001, scale: '10000', playerFaction: 'attacker' });
-      assert(w.soldierCount >= 9000 && w.soldierCount <= SIM.MAX_SOLDIERS, `萬人總數異常: ${w.soldierCount}`);
+      assert(w.soldierCount >= 10000 && w.soldierCount <= SIM.MAX_SOLDIERS, `萬人總數異常: ${w.soldierCount}`);
+      assert(w.squads.length === 70, `萬人隊伍數異常: ${w.squads.length}`);
       w.enqueueCommand({ type: 'ASSAULT_GATE', squadIds: [0, 1], gateId: 'otemon' });
       for (let t = 0; t < 150; t++) w.step();
       let bad = 0;
@@ -8249,7 +9288,7 @@ body {
         if (!Number.isFinite(w.sX[i]) || !Number.isFinite(w.sZ[i]) || !Number.isFinite(w.sHp[i])) bad++;
       }
       assert(bad === 0, `發現 ${bad} 筆 NaN`);
-      return `同屏 ${w.soldierCount} 人推進 150 幀零 NaN (WebGL2=${controllerRef && controllerRef.renderer.useWebGL ? 'ON' : '2D-Fallback'})`;
+      return `同屏 ${w.squads.length}隊/${w.soldierCount}人 推進 150 幀零 NaN (WebGL2=${controllerRef && controllerRef.renderer.useWebGL ? 'ON' : '2D-Fallback'})`;
     });
 
     // 3. 坎尼純物理擠壓
@@ -8346,7 +9385,7 @@ body {
 
       const inlineH = document.querySelectorAll('[onclick],[onchange],[oninput]');
       assert(inlineH.length === 0, `發現 ${inlineH.length} 個內聯事件`);
-      assert(compareSemver('0.4.8', '0.4.7') === 1, '版號比對異常');
+      assert(compareSemver('0.4.10', '0.4.9') === 1, '版號比對異常');
       return `Hash=${a.computeWorldHash()}｜點地下令即解選/切隊/改走城門全過｜0 內聯事件`;
     });
 
@@ -8525,6 +9564,149 @@ body {
       return `水堀繞橋 (${Math.round(steer.x)},${Math.round(steer.z)})｜0騎牆槽位｜6秒白刃戰真實傷亡 ${totalCasualties} 人`;
     });
 
+    // 11. v0.4.8 戰鬥核心重構驗收（槍林正面拒止、箭櫓遠近可破、城牆駐守、建築硬碰撞）
+    check('11. 槍林破櫓與駐牆', '槍陣5.6m正面拒止、近戰可攻燒箭櫓殺傷塔軍、部隊駐守石垣、建築防穿模', () => {
+      // (a) 建築硬碰撞驗證：嘗試穿過松之丸御殿 (614, 470, w=64, h=24) 必須被阻擋！
+      const w = new SIM.SimWorld({ seed: 11011, scale: '2000', playerFaction: 'defender' });
+      const bRes = NAV.enforceHardWalls(614, 495, 614, 472, 'defender', w.gates, false);
+      assert(bRes.z >= 482, `士兵竟穿入松之丸御殿屋頂: z=${bRes.z.toFixed(1)}`);
+
+      // (b) 部隊駐城牆 (MAN_WALL) 驗證：派守軍駐守最近之 Tier 1 南牆，推進 240 幀後必須確實進入 onWall=true！
+      w.aiTimer = 999; // 隔離 AI 干擾，專測物理規則
+      const defBow = w.squads.find(s => s.faction === 'defender' && s.typeId === 'bow_ashigaru' && !s.inYagura);
+      const t1Walls = MAP.WALLS.filter(wl => wl.tier === 1 && !wl.isNorthCliff && wl.len >= 40);
+      t1Walls.sort((a, b) => Math.hypot((a.x1 + a.x2) * 0.5 - defBow.cx, (a.z1 + a.z2) * 0.5 - defBow.cz) -
+                             Math.hypot((b.x1 + b.x2) * 0.5 - defBow.cx, (b.z1 + b.z2) * 0.5 - defBow.cz));
+      const t1Wall = t1Walls[0];
+      assert(t1Wall, '找不到 Tier 1 可駐守城牆');
+      w.enqueueCommand({ type: 'MAN_WALL', squadIds: [defBow.id], wallId: t1Wall.id });
+      for (let t = 0; t < 240; t++) w.step();
+      assert(defBow.onWall === true, `駐守城牆失敗: onWall=${defBow.onWall}`);
+
+      // (c) 箭櫓不再無敵驗證：將攻方刀武士貼近樅之丸南櫓 (244, 424)，推進 120 幀 → 箭櫓必須起火扣血且塔內守軍出現傷亡！
+      const yag = w.yaguras.find(y => y.id === 'yag_momi_s');
+      const garSq = w.squads[yag.garrisonSquadId];
+      const initYHp = yag.hp, initGarAlive = garSq.alive;
+      const atkSam = w.squads.find(s => s.faction === 'attacker' && s.typeId === 'katana_samurai');
+      atkSam.order = 'IDLE'; atkSam.waypoints = [];
+      for (let k = 0; k < atkSam.count; k++) {
+        const idx = atkSam.startIdx + k;
+        w.sX[idx] = yag.x + 15 + (k % 8) * 1.4;
+        w.sZ[idx] = yag.z + ((k / 8) | 0) * 1.4 - 6;
+        w.sSlotX[idx] = w.sX[idx]; w.sSlotZ[idx] = w.sZ[idx];
+      }
+      w._updateSquadCentroid(atkSam);
+      for (let t = 0; t < 120; t++) w.step();
+      assert(yag.hp < initYHp && garSq.alive < initGarAlive, `箭櫓仍無敵: hp ${initYHp}→${yag.hp}, gar ${initGarAlive}→${garSq.alive}`);
+
+      // (d) 槍陣正面 5.6m 物理拒止驗證：衝鋒武士正面踏入槍林 3.5m 處必須受正面擊退！
+      const w2 = new SIM.SimWorld({ seed: 11012, scale: '2000', playerFaction: 'defender' });
+      const defY = w2.squads.find(s => s.faction === 'defender' && s.typeId === 'yari_ashigaru');
+      const atkS = w2.squads.find(s => s.faction === 'attacker' && s.typeId === 'katana_samurai');
+      defY.yariWall = true; defY.facing = Math.PI / 2;
+      const iY = defY.startIdx, iS = atkS.startIdx;
+      w2.sX[iY] = 450; w2.sZ[iY] = 520;
+      w2.sX[iS] = 450; w2.sZ[iS] = 523.5; // 正前方 3.5m
+      w2.sVz[iS] = -7.0; w2.sChargeReady[iS] = 0.9;
+      w2._rebuildSpatialGrid();
+      global.FORMATION_PHYSICS.resolveHardCollisionsAndMomentum(w2, SIM.FIXED_DT);
+      assert(w2.sKbVz[iS] > 1.0 && w2.sStagger[iS] > 0.2, `槍陣正面拒止未觸發: kbVz=${w2.sKbVz[iS].toFixed(2)}`);
+
+      return `建築防穿模 OK｜駐牆 onWall=true｜箭櫓血 ${Math.round(initYHp)}→${Math.round(yag.hp)}/塔軍 ${initGarAlive}→${garSq.alive}｜槍林拒止 +${w2.sKbVz[iS].toFixed(1)}`;
+    });
+
+    // 12. v0.4.8 流場尋路、防潰兵連鎖開門、反應AI與指定鎖敵驗收
+    check('12. 流場防連開與鎖敵', '10m流場繞障礙、敵在門外潰兵不開門、48px點敵必出ATTACK、AI即時攔截攀牆', () => {
+      // (a) 10m TypedArray 流場尋路驗證：從西山麓 (264, 668) 到大手門內 (432, 534) 在大手門破後能導出暢通向量！
+      const w = new SIM.SimWorld({ seed: 12012, scale: '2000', playerFaction: 'attacker' });
+      const otemon = w.gates.find(g => g.id === 'otemon');
+      otemon.state = 'BREACHED'; otemon.openAnim = 1;
+      const fl = NAV.getFlowSteer(264, 668, 432, 534, 'attacker', w.gates, w.corpseGrid);
+      assert(fl && fl.x > 264, `流場未向東引導過橋: ${fl ? fl.x.toFixed(1) : 'null'}`);
+
+      // (b) 防潰兵連鎖開門驗證：矢來門外有攻軍壓境時，守軍潰兵想穿矢來門絕不可開門！
+      const yarai = w.gates.find(g => g.id === 'yaraimon');
+      const atk0 = w.squads[0];
+      const defY = w.squads.find(s => s.faction === 'defender' && s.typeId === 'yari_ashigaru');
+      w.sX[atk0.startIdx] = yarai.x; w.sZ[atk0.startIdx] = yarai.z + 12; // 攻軍就在門外 12m
+      w.sX[defY.startIdx] = yarai.x; w.sZ[defY.startIdx] = yarai.z + 8;
+      w.sState[defY.startIdx] = SIM.ST_ROUT;
+      w.sSlotX[defY.startIdx] = yarai.x; w.sSlotZ[defY.startIdx] = yarai.z - 25;
+      w._rebuildSpatialGrid();
+      w.tick = 1; // ensure (tick + i) % 3 === 0 hits yaraimon (i=2)
+      w._updateGatesAndYaguras(SIM.FIXED_DT);
+      assert(yarai.state === 'INTACT', `敵軍壓境時潰兵竟幫敵人開了矢來門: ${yarai.state}`);
+
+      // (c) 指定攻擊敵軍不誤點地板驗證（拉遠至 0.55x 鏡頭，點在敵軍旁偏移 18m 處仍必須發動 ATTACK_SQUAD！）
+      if (controllerRef) {
+        const savedSim = controllerRef.sim;
+        const savedSel = controllerRef.uiState.selectedSquadIds.slice();
+        const savedZoom = controllerRef.renderer.cam.zoom;
+        try {
+          const ts = new SIM.SimWorld({ seed: 12013, scale: '2000', playerFaction: 'attacker' });
+          controllerRef.sim = ts;
+          controllerRef.renderer.cam.zoom = 0.55;
+          const mySq = ts.squads[0];
+          const enSq = ts.squads.find(s => s.faction === 'defender' && s.typeId === 'yari_ashigaru');
+          controllerRef.uiState.selectedSquadIds = [mySq.id];
+          controllerRef._handleTouchTap({ x: enSq.cx + 14, z: enSq.cz + 10 });
+          assert(ts.commandQueue.length === 1 && ts.commandQueue[0].type === 'ATTACK_SQUAD' && ts.commandQueue[0].targetSquadId === enSq.id,
+            `拉遠點擊敵軍未發動鎖敵攻擊: ${ts.commandQueue[0] ? ts.commandQueue[0].type : 'none'}`);
+        } finally {
+          controllerRef.sim = savedSim;
+          controllerRef.uiState.selectedSquadIds = savedSel;
+          controllerRef.renderer.cam.zoom = savedZoom;
+        }
+      }
+
+      // (d) 守城反應式 AI 攔截攀牆驗證
+      const w3 = new SIM.SimWorld({ seed: 12014, scale: '2000', playerFaction: 'attacker' });
+      const climber = w3.squads.find(s => s.faction === 'attacker' && s.typeId === 'katana_samurai');
+      const climbW = MAP.WALLS.find(wl => wl.tier === 1 && wl.climbable);
+      climber.order = 'CLIMB_WALL'; climber.climbWallId = climbW.id; climber.climbingCount = 15;
+      w3._updateAI();
+      const intercepted = w3.commandQueue.some(c => c.type === 'ATTACK_SQUAD' && c.targetSquadId === climber.id);
+      assert(intercepted, '守城反應 AI 未派兵攔截攀牆敵軍');
+
+      return `流場引導 OK｜敵在門外嚴防連開門 OK｜0.55x拉遠鎖敵必中｜反應AI即時攔截攀牆 OK`;
+    });
+
+    // 13. v0.4.9 方案1：鎖死單隊人數＋增隊「備」軍團指揮＋雙大將齊全＋2D梯隊展開驗收
+    check('13. 鎖編增隊與備指揮', '三檔單隊上限<=180人、萬人70隊含雙大將全安全出生、備分組與2D梯隊不溢界', () => {
+      const w5 = new SIM.SimWorld({ seed: 13005, scale: '5000', playerFaction: 'attacker' });
+      const w10 = new SIM.SimWorld({ seed: 13010, scale: '10000', playerFaction: 'attacker' });
+      assert(w5.squads.length === 36 && w5.soldierCount === 5310, `五千編制異常: ${w5.squads.length}隊/${w5.soldierCount}人`);
+      assert(w10.squads.length === 70 && w10.soldierCount === 10480, `萬人編制異常: ${w10.squads.length}隊/${w10.soldierCount}人`);
+
+      // 嚴格驗證所有中隊皆鎖死標準編制 (<=180人) 且絕無任何中隊出生於水堀／斷崖／建築內！
+      let maxSqSize = 0;
+      for (let i = 0; i < w10.squads.length; i++) {
+        const sq = w10.squads[i];
+        if (sq.count > maxSqSize) maxSqSize = sq.count;
+        assert(sq.count <= 180, `${sq.name} 超出單隊鎖編上限: ${sq.count}`);
+        assert(!MAP.isInMoat(sq.cx, sq.cz) && !MAP.isInRiverOrCliff(sq.cx, sq.cz), `${sq.name} 出生於禁區`);
+      }
+      const atkGen = w10.squads.find(s => s.faction === 'attacker' && s.typeId === 'general');
+      const defGen = w10.squads.find(s => s.faction === 'defender' && s.typeId === 'general');
+      assert(atkGen && defGen && atkGen.count === 70 && defGen.count === 70, '萬人規模雙大將未齊全生成');
+
+      // 驗證「備」分組與 2D 梯隊展開寬度不超寬
+      const atkSonaes = w10.getSonaeList('attacker');
+      assert(atkSonaes.length >= 6 && atkSonaes.length <= 8, `攻方備數異常: ${atkSonaes.length}`);
+      if (controllerRef && typeof controllerRef._computeEchelonOffsets === 'function') {
+        const van = atkSonaes[0]; // 6 squads
+        const ec = controllerRef._computeEchelonOffsets(van.squadIds.length, -Math.PI / 2, 38, 24);
+        let maxLat = 0;
+        for (let k = 0; k < ec.offsetX.length; k++) {
+          const d = Math.hypot(ec.offsetX[k], ec.offsetZ[k]);
+          if (d > maxLat) maxLat = d;
+        }
+        assert(maxLat <= 65, `6隊梯隊展開過寬: ${maxLat.toFixed(1)}m`);
+      }
+
+      return `單隊鎖死 <=${maxSqSize}人｜五千36隊/萬人70隊雙大將齊全｜${atkSonaes.length}備指揮＋2D梯隊OK`;
+    });
+
     return results;
   }
 
@@ -8547,6 +9729,7 @@ body {
 
       // 預設單次下令即自動取消選取；開啟 lockMultiMode 才持續鎖定／多選！
       this.lockMultiMode = false;
+      this.singleSquadMode = true; // 千人戰預設單隊；五千/萬人戰自動切「備(軍團)」卡片與大旗
       this.statExpanded = false;
       this.pendingClimb = null; // { squadIds, wallId }
 
@@ -8555,7 +9738,8 @@ body {
         inspectedSquadId: -1,
         dragPreview: null,
         boxSelect: null,
-        pendingClimbWallId: null
+        pendingClimbWallId: null,
+        singleSquadMode: true
       };
 
       this.pointers = new Map();
@@ -8588,6 +9772,9 @@ body {
       this.uiState.dragPreview = null;
       this.uiState.boxSelect = null;
       this.lockMultiMode = false;
+      // 千人戰 (<=8隊) 預設單隊卡片；五千／萬人戰預設「備(軍團)」分組指揮（隨時可點左上切換單隊微操！）
+      this.singleSquadMode = this.selectedScale === '2000';
+      this.uiState.singleSquadMode = this.singleSquadMode;
       this.statExpanded = false;
       this.paused = false;
       this.speed = 1.0;
@@ -8601,8 +9788,8 @@ body {
       this._syncStatCard();
       this._showTicker(
         faction === 'attacker'
-          ? `織田軍開戰（${this.sim.soldierCount}人）！v0.4.7：兩翼自動繞水堀過石橋・城門耐燒防誤開・真刀實槍流暢包抄與寫實戰場音效`
-          : `犬山城守戰（${this.sim.soldierCount}人）！v0.4.7：靜止守門絕不誤開、城門血量隨規模強化、槍陣正面高抗震不再輕易散形`,
+          ? `織田軍開戰（${this.sim.squads.filter(s=>s.faction==='attacker').length}隊・${this.sim.squads.filter(s=>s.faction==='attacker').reduce((a,s)=>a+s.alive,0)}人）！v0.4.9：鎖死標準隊編＋備(軍團)指揮，拉遠看大旗、拉近可單隊微操`
+          : `犬山城守戰（${this.sim.squads.filter(s=>s.faction==='defender').length}隊・${this.sim.squads.filter(s=>s.faction==='defender').reduce((a,s)=>a+s.alive,0)}人）！v0.4.9：各高台與箭櫓鎖死標準中隊編制，隨時可切換軍團備／單隊微操`,
         'ok'
       );
     }
@@ -8721,14 +9908,29 @@ body {
         }
         const d = parseInt(e.key, 10);
         if (d >= 1 && d <= 8) {
-          const list = this.sim.squads.filter(s => s.faction === this.sim.playerFaction);
-          const pick = list[d - 1];
-          if (pick && pick.alive > 0) {
-            this.uiState.selectedSquadIds = [pick.id];
-            this.uiState.inspectedSquadId = pick.id;
-            this._renderUnitCards();
-            this._syncStatCard();
-            this._syncHud();
+          if (!this.singleSquadMode) {
+            const sList = this.sim.getSonaeList(this.sim.playerFaction);
+            const sn = sList[d - 1];
+            if (sn) {
+              const aliveIds = sn.squadIds.filter(id => this.sim.squads[id] && this.sim.squads[id].alive > 0);
+              if (aliveIds.length > 0) {
+                this.uiState.selectedSquadIds = aliveIds;
+                this.uiState.inspectedSquadId = aliveIds[0];
+                this._renderUnitCards();
+                this._syncStatCard();
+                this._syncHud();
+              }
+            }
+          } else {
+            const list = this.sim.squads.filter(s => s.faction === this.sim.playerFaction);
+            const pick = list[d - 1];
+            if (pick && pick.alive > 0) {
+              this.uiState.selectedSquadIds = [pick.id];
+              this.uiState.inspectedSquadId = pick.id;
+              this._renderUnitCards();
+              this._syncStatCard();
+              this._syncHud();
+            }
           }
         }
         this.keys.add(e.key.toLowerCase());
@@ -8804,6 +10006,55 @@ body {
 
       if (action === 'close-modal') {
         if (el.dataset.modal) document.getElementById(el.dataset.modal).hidden = true;
+        return;
+      }
+
+      if (action === 'toggle-sonae-mode') {
+        this.singleSquadMode = !this.singleSquadMode;
+        this.uiState.singleSquadMode = this.singleSquadMode;
+        this._renderUnitCards();
+        this._syncHud();
+        this._showTicker(
+          this.singleSquadMode
+            ? '已切換為「單隊微操」：顯示每支 120–180 人中隊小旗與獨立兵牌'
+            : '已切換為「備・軍團指揮」：以戰國編制備分組指揮，拉遠顯示軍團大旗',
+          'info'
+        );
+        return;
+      }
+
+      if (action === 'select-sonae') {
+        const sonaeId = el.dataset.sonaeId;
+        const sn = this.sim.sonaes.find(s => s.id === sonaeId);
+        if (!sn) return;
+        const aliveIds = sn.squadIds.filter(id => this.sim.squads[id] && this.sim.squads[id].alive > 0);
+        if (aliveIds.length === 0) return;
+        this._hideClimbBar();
+
+        const curSet = new Set(this.uiState.selectedSquadIds);
+        const alreadyAll = aliveIds.length === this.uiState.selectedSquadIds.length && aliveIds.every(id => curSet.has(id));
+        if (this.lockMultiMode || (ev && ev.shiftKey)) {
+          if (aliveIds.every(id => curSet.has(id))) {
+            this.uiState.selectedSquadIds = this.uiState.selectedSquadIds.filter(id => !aliveIds.includes(id));
+          } else {
+            for (let k = 0; k < aliveIds.length; k++) {
+              if (!curSet.has(aliveIds[k])) this.uiState.selectedSquadIds.push(aliveIds[k]);
+            }
+          }
+          this.uiState.inspectedSquadId = aliveIds[0];
+        } else if (alreadyAll) {
+          // 再次點擊已選中的「備」→ 置中鏡頭聚焦整個軍團！
+          const sum = this.sim.getSonaeSummary(sn);
+          this.renderer.cam.x = sum.cx;
+          this.renderer.cam.z = sum.cz;
+          this.renderer.clampCamera();
+        } else {
+          this.uiState.selectedSquadIds = aliveIds.slice();
+          this.uiState.inspectedSquadId = aliveIds[0];
+        }
+        this._renderUnitCards();
+        this._syncStatCard();
+        this._syncHud();
         return;
       }
 
@@ -9028,19 +10279,25 @@ body {
       });
     }
 
-    // 精準查找世界座標命中的部隊：優先家紋徽章，其次部隊實體方陣半徑（點部隊本體必選得到！）
-    _findSquadAtWorld(wx, wz) {
+    // v0.4.8 螢幕像素優先選隊（拉遠視角也保證 >=44 CSS px 手指點擊熱區，點友軍或指定攻擊敵軍一擊必中！）
+    _findSquadAtWorld(wx, wz, filterFaction, minRadiusPx) {
+      if (this.renderer && this.renderer.viewW && this.renderer.viewH && typeof this.renderer.hitTestSquadScreen === 'function') {
+        const sp = this.renderer.worldToScreen(wx, wz);
+        const hit = this.renderer.hitTestSquadScreen(sp.x, sp.y, this.sim, filterFaction, minRadiusPx || 44);
+        if (hit) return hit;
+      }
       const hitBanner = this.renderer.hitTestBanner(wx, wz);
       if (hitBanner >= 0) {
         const sq = this.sim.squads[hitBanner];
-        if (sq && sq.alive > 0) return sq;
+        if (sq && sq.alive > 0 && (!filterFaction || sq.faction === filterFaction)) return sq;
       }
       let best = null, bestD = 1e9;
+      const zoomComp = Math.max(1, 1 / Math.max(0.35, this.renderer.cam.zoom || 1));
       for (let i = 0; i < this.sim.squads.length; i++) {
         const sq = this.sim.squads[i];
         if (sq.alive <= 0) continue;
-        // 寬裕的本體方陣感應半徑，手指點在部隊士兵群上即可精準選中！
-        const hitR = Math.max(26, Math.min(54, sq.width * 0.50));
+        if (filterFaction && sq.faction !== filterFaction) continue;
+        const hitR = Math.max(30 * zoomComp, Math.min(68 * zoomComp, sq.width * 0.55));
         const d = Math.hypot(sq.cx - wx, sq.cz - wz);
         if (d <= hitR && d < bestD) { bestD = d; best = sq; }
       }
@@ -9128,7 +10385,8 @@ body {
         return;
       }
 
-      if ((this.gesture === 'TOUCH_ORDER' || this.gesture === 'MOUSE_ORDER') && moveDist > 16) {
+      const dragThresh = this.gesture === 'TOUCH_ORDER' ? 28 : 16;
+      if ((this.gesture === 'TOUCH_ORDER' || this.gesture === 'MOUSE_ORDER') && moveDist > dragThresh) {
         const selIds = this._getControllableSelectedIds();
         if (selIds.length > 0) {
           const startW = this.renderer.screenToWorld(rec.startX, rec.startY);
@@ -9174,7 +10432,7 @@ body {
           this._handleTouchTap(worldPt);
         }
       } else if (this.gesture === 'TOUCH_ORDER') {
-        if (this.uiState.dragPreview && this.uiState.dragPreview.cmd && moveDist > 16) {
+        if (this.uiState.dragPreview && this.uiState.dragPreview.cmd && moveDist > 28) {
           const pv = this.uiState.dragPreview;
           if (pv.mode === 'CLIMB') {
             this._showClimbBar(pv.cmd.squadIds, pv.cmd.wallId);
@@ -9212,6 +10470,16 @@ body {
     }
 
     _handleDesktopLeftTap(worldPt, shiftKey) {
+      // 拉遠視角點擊軍團大旗 → 直接選取整個「備」！
+      if (this.renderer && this.renderer.cam.zoom < 0.88 && !this.singleSquadMode && this.renderer.viewW) {
+        const sp = this.renderer.worldToScreen(worldPt.x, worldPt.z);
+        const snHit = this.renderer.hitTestSonaeBannerScreen(sp.x, sp.y, this.sim.playerFaction);
+        if (snHit && snHit.squadIds.length > 0) {
+          this.uiState.selectedSquadIds = snHit.squadIds.slice();
+          this.uiState.inspectedSquadId = snHit.squadIds[0];
+          return;
+        }
+      }
       const hitSq = this._findSquadAtWorld(worldPt.x, worldPt.z);
       if (!hitSq) {
         // 桌機左鍵點空白取消選取（若想點一下就下令可直接右鍵）
@@ -9232,35 +10500,72 @@ body {
       }
     }
 
-    // 手機核心直覺管線（Select → Tap Ground to Order → Auto-Release）
+    // 手機核心直覺管線（v0.4.9：支援拉遠點軍團大旗選全備＋48px 敵軍優先鎖敵！）
     _handleTouchTap(worldPt) {
-      const hitSq = this._findSquadAtWorld(worldPt.x, worldPt.z);
       const selIds = this._getControllableSelectedIds();
+      const enemyFac = this.sim.playerFaction === 'attacker' ? 'defender' : 'attacker';
 
-      // 1. 點到任何友軍（本體或徽章）
-      if (hitSq && hitSq.faction === this.sim.playerFaction) {
+      // 拉遠視角點擊我方／敵方軍團大旗 → 一鍵選中整支「備」或指定攻擊敵軍團！
+      if (this.renderer && this.renderer.cam.zoom < 0.88 && !this.singleSquadMode && this.renderer.viewW) {
+        const sp = this.renderer.worldToScreen(worldPt.x, worldPt.z);
+        const mySnHit = this.renderer.hitTestSonaeBannerScreen(sp.x, sp.y, this.sim.playerFaction);
+        const enSnHit = this.renderer.hitTestSonaeBannerScreen(sp.x, sp.y, enemyFac);
+        if (selIds.length > 0 && enSnHit && enSnHit.squadIds.length > 0) {
+          const enLead = this.sim.squads[enSnHit.squadIds[0]];
+          if (enLead) {
+            this._issueOrderAtPoint(selIds, worldPt, enLead);
+            return;
+          }
+        }
+        if (mySnHit && mySnHit.squadIds.length > 0) {
+          const curSet = new Set(selIds);
+          const sameAll = mySnHit.squadIds.length === selIds.length && mySnHit.squadIds.every(id => curSet.has(id));
+          if (sameAll && !this.lockMultiMode) {
+            this.uiState.selectedSquadIds = [];
+            this.uiState.inspectedSquadId = -1;
+            this.statExpanded = false;
+          } else {
+            this.uiState.selectedSquadIds = mySnHit.squadIds.slice();
+            this.uiState.inspectedSquadId = mySnHit.squadIds[0];
+          }
+          return;
+        }
+      }
+      const hitFriend = this._findSquadAtWorld(worldPt.x, worldPt.z, this.sim.playerFaction, 42);
+      const hitEnemy = this._findSquadAtWorld(worldPt.x, worldPt.z, enemyFac, 48);
+
+      // 若已選中我方部隊且同時靠近敵我，比較距離：更靠近敵軍時直接下令鎖敵攻擊！
+      if (selIds.length > 0 && hitEnemy) {
+        const dE = Math.hypot(hitEnemy.cx - worldPt.x, hitEnemy.cz - worldPt.z);
+        const dF = hitFriend ? Math.hypot(hitFriend.cx - worldPt.x, hitFriend.cz - worldPt.z) : 1e9;
+        if (!hitFriend || dE <= dF * 1.15) {
+          this._issueOrderAtPoint(selIds, worldPt, hitEnemy);
+          return;
+        }
+      }
+
+      // 1. 點到友軍（本體或徽章）
+      if (hitFriend) {
         if (this.lockMultiMode) {
-          const idx = this.uiState.selectedSquadIds.indexOf(hitSq.id);
+          const idx = this.uiState.selectedSquadIds.indexOf(hitFriend.id);
           if (idx >= 0) this.uiState.selectedSquadIds.splice(idx, 1);
-          else this.uiState.selectedSquadIds.push(hitSq.id);
-          this.uiState.inspectedSquadId = hitSq.id;
-        } else if (selIds.length === 1 && selIds[0] === hitSq.id) {
-          // 再點一次已選中的自己 → 反悔無動作取消選取！
+          else this.uiState.selectedSquadIds.push(hitFriend.id);
+          this.uiState.inspectedSquadId = hitFriend.id;
+        } else if (selIds.length === 1 && selIds[0] === hitFriend.id) {
           this.uiState.selectedSquadIds = [];
           this.uiState.inspectedSquadId = -1;
           this.statExpanded = false;
         } else {
-          // 點到另一支友軍 → 直接切換選取（絕不把舊隊派過去！）
-          this.uiState.selectedSquadIds = [hitSq.id];
-          this.uiState.inspectedSquadId = hitSq.id;
+          this.uiState.selectedSquadIds = [hitFriend.id];
+          this.uiState.inspectedSquadId = hitFriend.id;
         }
         return;
       }
 
       // 2. 尚未選隊時：點敵軍檢視敵軍數值，點空地維持未選
       if (selIds.length === 0) {
-        if (hitSq && hitSq.faction !== this.sim.playerFaction) {
-          this.uiState.inspectedSquadId = hitSq.id;
+        if (hitEnemy) {
+          this.uiState.inspectedSquadId = hitEnemy.id;
         } else {
           this.uiState.inspectedSquadId = -1;
           this.statExpanded = false;
@@ -9269,22 +10574,28 @@ body {
       }
 
       // 3. 已選隊時：點敵軍／箭櫓／高台／城門／石垣／空地（第一下直接下令並自動取消選取！）
-      this._issueOrderAtPoint(selIds, worldPt, hitSq);
+      this._issueOrderAtPoint(selIds, worldPt, hitEnemy);
     }
 
-    _issueOrderAtPoint(selIds, worldPt, preHitSq) {
-      const hitSq = preHitSq !== undefined ? preHitSq : this._findSquadAtWorld(worldPt.x, worldPt.z);
+    _issueOrderAtPoint(selIds, worldPt, preHitEnemy) {
+      const enemyFac = this.sim.playerFaction === 'attacker' ? 'defender' : 'attacker';
+      const hitEnemy = (preHitEnemy && preHitEnemy.faction === enemyFac)
+        ? preHitEnemy
+        : this._findSquadAtWorld(worldPt.x, worldPt.z, enemyFac, 48);
 
-      // (a) 點擊敵軍 → 下達鎖敵指令（遠程交由行為樹停在射程邊緣開火，絕不衝去肉搏！）
-      if (hitSq && hitSq.faction !== this.sim.playerFaction) {
-        this.sim.enqueueCommand({ type: 'ATTACK_SQUAD', squadIds: selIds, targetSquadId: hitSq.id });
-        this.renderer.addOrderRipple(hitSq.cx, hitSq.cz, '#ef5444');
+      // (a) 優先鎖定敵軍（48px 螢幕像素熱區，點到敵軍立刻指定攻擊，絕不往地板衝！）
+      if (hitEnemy) {
+        this.sim.enqueueCommand({ type: 'ATTACK_SQUAD', squadIds: selIds, targetSquadId: hitEnemy.id });
+        this.renderer.addOrderRipple(hitEnemy.cx, hitEnemy.cz, '#ef5444');
+        this._showTicker(`已鎖定目標：${hitEnemy.name}！`, 'warn');
         this._afterOrderIssued();
         return;
       }
 
+      const zoomComp = Math.max(1, 1 / Math.max(0.42, this.renderer.cam.zoom || 1));
+
       // (b) 點擊箭櫓（遠程進駐／攻方焚櫓）
-      const yagHit = NAV.findYaguraAt(worldPt.x, worldPt.z, this.sim.yaguras, 26);
+      const yagHit = NAV.findYaguraAt(worldPt.x, worldPt.z, this.sim.yaguras, 28 * zoomComp);
       if (yagHit && yagHit.yagura.state !== 'DESTROYED') {
         this.sim.enqueueCommand({ type: 'GARRISON_YAGURA', squadIds: selIds, yaguraId: yagHit.yagura.id });
         this.renderer.addOrderRipple(yagHit.yagura.x, yagHit.yagura.z, '#58e094');
@@ -9293,7 +10604,7 @@ body {
       }
 
       // (c) 點擊枡形雙翼射擊高台
-      const rampHit = NAV.findRampAt(worldPt.x, worldPt.z, 6);
+      const rampHit = NAV.findRampAt(worldPt.x, worldPt.z, 8 * zoomComp);
       if (rampHit) {
         this.sim.enqueueCommand({ type: 'MAN_RAMP', squadIds: selIds, rampId: rampHit.id });
         this.renderer.addOrderRipple(rampHit.x, rampHit.z, '#58e094');
@@ -9302,7 +10613,7 @@ body {
       }
 
       // (d) 點擊城門
-      const gateHit = NAV.findGateAt(worldPt.x, worldPt.z, this.sim.gates, 24);
+      const gateHit = NAV.findGateAt(worldPt.x, worldPt.z, this.sim.gates, 26 * zoomComp);
       if (gateHit && gateHit.gate.state !== 'BREACHED') {
         this.sim.enqueueCommand({ type: 'ASSAULT_GATE', squadIds: selIds, gateId: gateHit.gate.id });
         this.renderer.addOrderRipple(gateHit.gate.x, gateHit.gate.z, '#f25c48');
@@ -9310,12 +10621,18 @@ body {
         return;
       }
 
-      // (e) 點擊石垣城牆（守方進駐牆堞；攻方彈出底部 48px 大按鈕情境確認條！）
-      const wallHit = NAV.findWallAt(worldPt.x, worldPt.z, 16, false);
+      // (e) 點擊石垣城牆（v0.4.8 改用 28px 螢幕像素熱區：拉遠也能精準點牆駐守 MAN_WALL 或確認強攀！）
+      let wallHit = null;
+      if (this.renderer && this.renderer.viewW && typeof this.renderer.hitTestWallScreen === 'function') {
+        const sp = this.renderer.worldToScreen(worldPt.x, worldPt.z);
+        wallHit = this.renderer.hitTestWallScreen(sp.x, sp.y, 28, this.sim.playerFaction === 'attacker');
+      }
+      if (!wallHit) wallHit = NAV.findWallAt(worldPt.x, worldPt.z, 18 * zoomComp, this.sim.playerFaction === 'attacker');
       if (wallHit) {
         if (this.sim.playerFaction === 'defender') {
           this.sim.enqueueCommand({ type: 'MAN_WALL', squadIds: selIds, wallId: wallHit.wall.id });
           this.renderer.addOrderRipple(wallHit.x, wallHit.z, '#58e094');
+          this._showTicker('部隊已進駐石垣牆堞（-55% 遠程傷・+32% 射程）！', 'ok');
           this._afterOrderIssued();
           return;
         } else if (wallHit.wall.climbable) {
@@ -9324,21 +10641,42 @@ body {
         }
       }
 
-      // (f) 點第一下空地 → 立刻下令移動至該處 ＋ 金色集結波紋 ＋ 自動取消選定！
+      // (f) 點第一下空地 → 立刻下令移動至該處（多隊自動排成 2D 戰國梯隊，不排成超寬一字長蛇！）
       const first = this.sim.squads[selIds[0]];
       const facing = Math.atan2(worldPt.z - first.cz, worldPt.x - first.cx);
-      const offsetsX = selIds.map((_, idx) => (idx - (selIds.length - 1) * 0.5) * 48);
+      const ec = this._computeEchelonOffsets(selIds.length, facing, 38, 24);
       this.sim.enqueueCommand({
         type: 'MOVE',
         squadIds: selIds,
         x: worldPt.x,
         z: worldPt.z,
         facing,
-        offsetX: offsetsX,
-        offsetZ: selIds.map(() => 0)
+        offsetX: ec.offsetX,
+        offsetZ: ec.offsetZ
       });
       this.renderer.addOrderRipple(worldPt.x, worldPt.z, '#f5d268');
       this._afterOrderIssued();
+    }
+
+    // v0.4.9 戰國「備」2D 梯隊陣列展開（每橫排最多 3 隊，超出的中隊自動排在第二／三線預備列，絕不溢出水堀與懸崖！）
+    _computeEchelonOffsets(n, facing, colStep, rowStep) {
+      const offsetX = [];
+      const offsetZ = [];
+      if (n <= 1) return { offsetX: [0], offsetZ: [0] };
+      const fx = Math.cos(facing), fz = Math.sin(facing);
+      const rx = -fz, rz = fx;
+      const perRow = Math.min(3, n);
+      const rows = Math.ceil(n / perRow);
+      for (let i = 0; i < n; i++) {
+        const r = Math.floor(i / perRow);
+        const c = i % perRow;
+        const cntInRow = Math.min(perRow, n - r * perRow);
+        const lat = (c - (cntInRow - 1) * 0.5) * (colStep || 38);
+        const back = -(r - (rows - 1) * 0.35) * (rowStep || 24);
+        offsetX.push(rx * lat + fx * back);
+        offsetZ.push(rz * lat + fz * back);
+      }
+      return { offsetX, offsetZ };
     }
 
     _computeDragPreview(sim, selIds, startW, endW) {
@@ -9405,22 +10743,22 @@ body {
       if (nx * (midX - firstSq.cx) + nz * (midZ - firstSq.cz) < 0) { nx = -nx; nz = -nz; }
       const facing = Math.atan2(nz, nx);
 
-      const perWidth = Math.max(24, width / Math.max(1, selIds.length));
-      const rx = -Math.sin(facing), rz = Math.cos(facing);
-      const allSlots = [], offsetsX = [], offsetsZ = [];
+      const perRow = Math.min(3, Math.max(1, selIds.length));
+      const perWidth = Math.max(24, Math.min(48, width / perRow));
+      const ec = this._computeEchelonOffsets(selIds.length, facing, perWidth + 6, 24);
+      const allSlots = [];
       for (let i = 0; i < selIds.length; i++) {
         const sq = sim.squads[selIds[i]];
-        const shift = (i - (selIds.length - 1) * 0.5) * (perWidth + 8);
-        const ox = rx * shift, oz = rz * shift;
-        offsetsX.push(ox); offsetsZ.push(oz);
-        const sList = NAV.computeFormationSlots(sq.alive, midX + ox, midZ + oz, facing, perWidth, sq.def.spacing, sq.looseFormation);
+        const ox = ec.offsetX[i], oz = ec.offsetZ[i];
+        const safeC = NAV.projectSlotToSafeGround(midX + ox, midZ + oz, midX, midZ, MAP.getTierAt(midX, midZ));
+        const sList = NAV.computeFormationSlots(sq.alive, safeC.x, safeC.z, facing, perWidth, sq.def.spacing, sq.looseFormation);
         for (let k = 0; k < sList.length; k++) allSlots.push(sList[k]);
       }
 
       return {
         mode: 'MOVE', cx: midX, cz: midZ, facing, slots: allSlots,
-        label: `拉陣行軍 (${Math.round(width)}m)`,
-        cmd: { type: 'MOVE', squadIds: selIds, x: midX, z: midZ, facing, width: perWidth, offsetX: offsetsX, offsetZ: offsetsZ }
+        label: selIds.length > 1 ? `軍團梯隊 (${selIds.length}隊・${Math.round(width)}m)` : `拉陣行軍 (${Math.round(width)}m)`,
+        cmd: { type: 'MOVE', squadIds: selIds, x: midX, z: midZ, facing, width: perWidth, offsetX: ec.offsetX, offsetZ: ec.offsetZ }
       };
     }
 
@@ -9515,6 +10853,11 @@ body {
       });
 
       // 右上精簡工具列（多選鎖定＋法螺鼓舞）
+      const sonaeBtn = document.getElementById('btnSonaeMode');
+      if (sonaeBtn) {
+        sonaeBtn.classList.toggle('active', !this.singleSquadMode);
+        sonaeBtn.textContent = this.singleSquadMode ? '單隊微操' : '備・軍團';
+      }
       const multiBtn = document.getElementById('btnMultiLock');
       if (multiBtn) {
         multiBtn.classList.toggle('active', this.lockMultiMode);
@@ -9570,14 +10913,34 @@ body {
     _renderUnitCards() {
       const dock = document.getElementById('unitDock');
       if (!dock) return;
-      const mySquads = this.sim.squads.filter(s => s.faction === this.sim.playerFaction);
       const selSet = new Set(this.uiState.selectedSquadIds);
 
+      if (!this.singleSquadMode && this.sim.sonaes && this.sim.sonaes.length > 0) {
+        const mySonaes = this.sim.getSonaeList(this.sim.playerFaction);
+        dock.innerHTML = mySonaes.map(sn => {
+          const sum = this.sim.getSonaeSummary(sn);
+          const anySel = sn.squadIds.some(id => selSet.has(id));
+          return `
+            <button class="unit-card ${anySel ? 'selected' : ''} ${sum.alive <= 0 ? 'dead' : ''}"
+                    data-action="select-sonae" data-sonae-id="${sn.id}">
+              <div class="uc-top">
+                <span class="uc-name">${sn.name}</span>
+                <span class="uc-cnt" id="uc-scnt-${sn.id}">${sum.alive}</span>
+              </div>
+              <div class="uc-bar"><div class="uc-mfill" id="uc-sm-${sn.id}" style="width:${Math.round(sum.morale)}%"></div></div>
+              <div class="uc-sub" id="uc-ssub-${sn.id}">${sum.aliveSquads}/${sum.totalSquads}隊・士氣 ${Math.round(sum.morale)}%</div>
+            </button>
+          `;
+        }).join('');
+        return;
+      }
+
+      const mySquads = this.sim.squads.filter(s => s.faction === this.sim.playerFaction);
       dock.innerHTML = mySquads.map(sq => `
         <button class="unit-card ${selSet.has(sq.id) ? 'selected' : ''} ${sq.alive <= 0 ? 'dead' : ''}"
                 data-action="select-card" data-squad-id="${sq.id}">
           <div class="uc-top">
-            <span class="uc-name">${sq.def.name}</span>
+            <span class="uc-name">${sq.name.replace(/^織田・|^犬山・/, '')}</span>
             <span class="uc-cnt" id="uc-cnt-${sq.id}">${sq.alive}</span>
           </div>
           <div class="uc-bar"><div class="uc-mfill" id="uc-m-${sq.id}" style="width:${Math.round(sq.morale)}%"></div></div>
@@ -9587,6 +10950,31 @@ body {
     }
 
     _updateUnitCardValues() {
+      if (!this.singleSquadMode && this.sim.sonaes && this.sim.sonaes.length > 0) {
+        const mySonaes = this.sim.getSonaeList(this.sim.playerFaction);
+        for (let i = 0; i < mySonaes.length; i++) {
+          const sn = mySonaes[i];
+          const sum = this.sim.getSonaeSummary(sn);
+          const cntEl = document.getElementById(`uc-scnt-${sn.id}`);
+          const mEl = document.getElementById(`uc-sm-${sn.id}`);
+          const subEl = document.getElementById(`uc-ssub-${sn.id}`);
+          if (cntEl) cntEl.textContent = String(sum.alive);
+          if (mEl) {
+            mEl.style.width = `${Math.max(0, Math.min(100, Math.round(sum.morale)))}%`;
+            mEl.dataset.state = sum.breaking > 0 ? 'BREAKING' : (sum.routing === sum.aliveSquads && sum.aliveSquads > 0 ? 'ROUTING' : (sum.morale < 32 ? 'WAVERING' : 'STEADY'));
+          }
+          if (subEl) {
+            const stTxt = sum.alive <= 0 ? '全滅'
+                        : sum.breaking > 0 ? `${sum.aliveSquads}隊・危急!`
+                        : sum.engaged > 0 ? `${sum.aliveSquads}隊・交戰中`
+                        : sum.yariOn > 0 ? `${sum.aliveSquads}隊・槍陣`
+                        : `${sum.aliveSquads}隊・士氣${Math.round(sum.morale)}%`;
+            subEl.textContent = stTxt;
+          }
+        }
+        return;
+      }
+
       const mySquads = this.sim.squads.filter(s => s.faction === this.sim.playerFaction);
       for (let i = 0; i < mySquads.length; i++) {
         const sq = mySquads[i];
@@ -9600,15 +10988,22 @@ body {
         }
         if (subEl) {
           const stTxt = sq.alive <= 0 ? '全滅'
-            : sq.moraleState === 'BREAKING' ? `崩潰 ${sq.breakTimer.toFixed(1)}s!`
-            : sq.moraleState === 'ROUTING' ? '白旗潰退'
-            : (sq.btState ? sq.btState.replace(/^BT:/, '') : `殺敵 ${sq.kills}`);
-          subEl.textContent = `${stTxt} · 士${Math.round(sq.morale)}%`;
+                      : sq.moraleState === 'BREAKING' ? `崩潰 ${sq.breakTimer.toFixed(0)}s!`
+                      : sq.moraleState === 'ROUTING' ? '潰逃'
+                      : sq.cohesionState === 'BROKEN' ? '陣形打散!'
+                      : sq.corpseTier >= 3 ? '屍山阻道'
+                      : sq.corpseTier === 2 ? '屍堆阻道'
+                      : sq.inYagura ? '駐櫓'
+                      : sq.onRamp ? '高台'
+                      : sq.onWall ? '牆堞'
+                      : sq.yariWall ? '槍陣'
+                      : sq.engagedCount > 0 ? '交戰'
+                      : `士氣${Math.round(sq.morale)}%`;
+          subEl.textContent = stTxt;
         }
       }
     }
 
-    // 可展開單行精華數值條（預設不擋戰場，點一下展開完整六維＋空間密度＋士氣因子＋BT 決策！）
     _syncStatCard() {
       const card = document.getElementById('statCard');
       if (!card) return;
@@ -9626,12 +11021,15 @@ body {
         const keyStat = sq.def.ranged ? `射${st.range}m 彈${st.ammo}` : `攻${st.meleeAtk}/防${st.meleeDef}`;
         const cohMini = (st.corpseTier >= 2 ? ` · ${st.corpseTier >= 3 ? '屍山!' : '屍堆'}` : '') + (st.cohesion < 75 ? ` · 陣${st.cohesion}%` : '');
         card.className = 'stat-card compact';
+        const selN = this.uiState.selectedSquadIds.length;
+        const totalSelAlive = selN > 1 ? this.uiState.selectedSquadIds.reduce((acc, id) => acc + ((this.sim.squads[id] && this.sim.squads[id].alive) || 0), 0) : st.alive;
+        const compactLabel = selN > 1 ? `${sq.sonaeName}(${selN}隊)` : sq.short;
         card.innerHTML = `
           <div class="sc-compact-row">
             <button class="sc-expand-hit" data-action="toggle-stat-expand">
               <span class="mon-dot ${isAtk ? 'atk' : 'def'}"></span>
-              <strong>${sq.short}</strong>
-              <span class="sc-count">${st.alive}</span>
+              <strong>${compactLabel}</strong>
+              <span class="sc-count">${totalSelAlive}</span>
               <span class="sc-mini-meta">${keyStat}${cohMini} · 殺${st.kills} · <em>${st.btState.replace(/^BT:/, '')}</em></span>
               <span class="sc-chev">▴詳情</span>
             </button>
