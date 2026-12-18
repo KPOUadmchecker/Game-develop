@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#0c1015">
-  <title>魔戒：聖盔谷之戰 v1.2.0 — 路線 A 寫實日夜雙貼圖全景・全屏零黑邊版</title>
+  <title>魔戒：聖盔谷之戰 v1.2.1 — 路線 A 寫實日夜雙貼圖全景・全屏零黑邊版</title>
   <script>
     (function () {
       var errs = [];
@@ -827,7 +827,7 @@ body {
   #honmaruStatus { display: none; }
 }
 
-/* ==================== 《魔戒：聖盔谷之戰》v1.2.0 兵牌零斷行與全屏去黑邊修正 ==================== */
+/* ==================== 《魔戒：聖盔谷之戰》v1.2.1 兵牌零斷行與全屏去黑邊修正 ==================== */
 .uc-top {
   display: flex;
   align-items: center;
@@ -860,7 +860,7 @@ body {
   <header class="top-bar">
     <div class="brand-pill">
       <span>聖盔谷</span>
-      <span class="ver-tag">v1.2.0</span>
+      <span class="ver-tag">v1.2.1</span>
     </div>
 
     <div class="status-group">
@@ -881,7 +881,7 @@ body {
   </header>
 
   <div class="sub-strip">
-    <div id="battleTicker" class="ticker-text" data-level="info">聖盔谷 v1.2.0：高清寫實日夜雙貼圖全景・900×900 像素級對齊拓撲・全屏零黑邊</div>
+    <div id="battleTicker" class="ticker-text" data-level="info">聖盔谷 v1.2.1：高清寫實日夜雙貼圖全景・900×900 像素級對齊拓撲・全屏零黑邊</div>
     <button id="updatePill" class="update-pill" data-action="apply-update" hidden>發現新版｜點此更新</button>
   </div>
 
@@ -920,7 +920,7 @@ body {
 
   <div id="startModal" class="modal-backdrop">
     <div class="modal-box">
-      <h2>《魔戒：聖盔谷之戰》v1.2.0 — 寫實日夜雙貼圖版</h2>
+      <h2>《魔戒：聖盔谷之戰》v1.2.1 — 寫實日夜雙貼圖版</h2>
       <p class="modal-sub">
         路線 A 全面升級：單檔內嵌 2K 寫實聖盔谷「暴雨火把夜」與「第五日破曉」雙全景底圖，依戰況即時絲滑交替日夜；全屏 Cover 鏡頭徹底消滅手機上下黑邊，嚴格對齊孤立弧形溪谷牆、懸空窄長堤與同心圓號角堡碰撞，並修復單人英雄陣形警告與底部兵牌斷行！
       </p>
@@ -949,8 +949,8 @@ body {
 
   <div id="menuModal" class="modal-backdrop" hidden>
     <div class="modal-box">
-      <h2>戰局選單（聖盔谷 v1.2.0）</h2>
-      <div id="menuUpdateStatus" class="update-status">GitHub 版本檢測就緒（本地 v1.2.0）</div>
+      <h2>戰局選單（聖盔谷 v1.2.1）</h2>
+      <div id="menuUpdateStatus" class="update-status">GitHub 版本檢測就緒（本地 v1.2.1）</div>
       <div id="menuCorpseStatus" class="update-status">幀率 60 FPS｜屍骸 0｜波次 #1｜日夜 0%</div>
       <div class="menu-btns">
         <button class="menu-btn primary" data-action="close-modal" data-modal="menuModal">返回聖盔谷戰場</button>
@@ -966,7 +966,7 @@ body {
       <div class="gh-links">
         <a href="https://github.com/KPOUadmchecker/Game-develop/upload/main" target="_blank" rel="noopener">一鍵上載頁</a>
         <a href="https://github.com/KPOUadmchecker/Game-develop/actions" target="_blank" rel="noopener">部署進度 Actions</a>
-        <a href="https://kpouadmchecker.github.io/Game-develop/game_develop.html?v=1.2.0" target="_blank" rel="noopener">最新遊戲版本</a>
+        <a href="https://kpouadmchecker.github.io/Game-develop/game_develop.html?v=1.2.1" target="_blank" rel="noopener">最新遊戲版本</a>
       </div>
     </div>
   </div>
@@ -1006,7 +1006,7 @@ window.HELMS_DEEP_ASSETS = {
   <script>
 // @ts-check
 /**
- * Module 1: map_helmsdeep.js — 《魔戒：聖盔谷之戰》v1.2.0 高清寫實全景底圖・像素級對齊拓撲引擎 (900m×900m)
+ * Module 1: map_helmsdeep.js — 《魔戒：聖盔谷之戰》v1.2.1 高清寫實全景底圖・像素級對齊拓撲引擎 (900m×900m)
  * 嚴格對照 2K 高清寫實聖盔谷俯視底圖（日／夜雙貼圖）：
  *  - Tier 0 (0m)：聖盔谷外谷地（開闊泥濘苔草亂石谷地、溪谷溪流、南側艾辛格大軍推進區、東南黎明陡坡）
  *  - Tier 1 (+10m)：孤立弧形溪谷牆 (Deeping Wall) 與牆後崎嶇峽谷 (Deeping Coomb) ＋ 懸空窄長堤 (Causeway)
@@ -1020,9 +1020,9 @@ window.HELMS_DEEP_ASSETS = {
   const WORLD_H = 900;
 
   function getNorthCliffZ(x) {
-    if (x < 455) return 230 - Math.sin(x * 0.006) * 14;
-    if (x < 570) return 195;
-    return 192 + Math.max(0, (x - 760) * 0.45);
+    if (x < 430) return 246 - Math.sin(x * 0.006) * 10;
+    if (x < 580) return 215;
+    return 222;
   }
 
   const TIERS = [
@@ -1038,94 +1038,98 @@ window.HELMS_DEEP_ASSETS = {
       name: '溪谷牆・溪谷內谷',
       elevation: 10,
       poly: [
-        [46, 250], [195, 240], [345, 245], [455, 212], [555, 195],
-        [795, 200], [855, 315], [855, 425], [795, 488], [710, 514],
-        [666, 520], [636, 586], [594, 650], [540, 704], [496, 680],
-        [556, 622], [598, 560], [620, 510], [566, 476], [532, 412],
-        [434, 410], [398, 386], [344, 352], [282, 324], [206, 298],
-        [124, 282], [46, 272]
+        [52, 260], [140, 250], [240, 248], [345, 250], [415, 258],
+        [450, 295], [508, 300], [545, 280], [630, 225], [785, 225],
+        [828, 325], [826, 428], [776, 466], [710, 474], [664, 512],
+        [628, 578], [586, 646], [528, 706], [488, 684], [550, 622],
+        [594, 560], [622, 502], [576, 456], [526, 378], [442, 412],
+        [424, 404], [396, 384], [346, 353], [255, 314], [185, 294],
+        [115, 280], [52, 272]
       ],
-      labelPos: [275, 280],
+      labelPos: [275, 278],
       rallyPoint: [340, 310]
     },
     {
       id: 2,
-      name: '號角堡外環庭院',
+      name: '號角堡外環步道',
       elevation: 16,
       poly: [
-        [560, 208], [788, 210], [844, 318], [844, 416], [784, 474],
-        [706, 498], [642, 502], [586, 470], [552, 416], [546, 356],
-        [554, 288]
+        [548, 310], [586, 260], [650, 232], [776, 234], [816, 328],
+        [812, 418], [768, 450], [702, 454], [634, 444], [590, 422],
+        [560, 384], [546, 344]
       ],
-      labelPos: [646, 444],
-      rallyPoint: [646, 448]
+      labelPos: [656, 426],
+      rallyPoint: [662, 424]
     },
     {
       id: 3,
       name: '號角堡內堡・大廳',
       elevation: 24,
       poly: [
-        [618, 224], [776, 226], [806, 304], [788, 368], [746, 392],
-        [676, 392], [624, 366], [610, 304]
+        [638, 250], [766, 252], [782, 310], [764, 346], [710, 350],
+        [652, 342], [634, 304]
       ],
-      labelPos: [716, 328],
-      rallyPoint: [716, 294]
+      labelPos: [712, 312],
+      rallyPoint: [712, 302]
     }
   ];
 
-  // 每道城門與通道皆附帶精確朝外單位法向量 (nx, nz)，指向 tierTo -> tierFrom！
+  // 每道門洞嚴格對齊寫實拱門與真實平地步道，並附帶精確外法線向量 (tierTo -> tierFrom)
   const GATES_DEF = [
-    { id: 'culvert_breach', name: '排水道缺口', type: 'breach', tierFrom: 0, tierTo: 1, x: 371, z: 369, nx: -0.53, nz: 0.85, width: 52, maxHp: 999999, initialClosed: true },
-    { id: 'causeway_entry', name: '長堤入口',   type: 'slope',  tierFrom: 0, tierTo: 1, x: 518, z: 692, nx: -0.68, nz: 0.73, width: 36, maxHp: 999999 },
-    { id: 'main_gate',      name: '號角堡主門', type: 'gate',   tierFrom: 1, tierTo: 2, x: 642, z: 502, nx: -0.18, nz: 0.98, width: 36, maxHp: 3500 },
-    { id: 'coomb_gate',     name: '溪谷聯門',   type: 'gate',   tierFrom: 1, tierTo: 2, x: 550, z: 386, nx: -0.96, nz: 0.28, width: 32, maxHp: 2200 },
-    { id: 'citadel_gate',   name: '內堡拱門',   type: 'gate',   tierFrom: 2, tierTo: 3, x: 711, z: 392, nx:  0.00, nz: 1.00, width: 34, maxHp: 2800 }
+    { id: 'culvert_breach', name: '排水道缺口', type: 'breach', tierFrom: 0, tierTo: 1, x: 371, z: 368, nx: -0.52, nz: 0.85, width: 52, maxHp: 999999, initialClosed: true },
+    { id: 'causeway_entry', name: '長堤入口',   type: 'slope',  tierFrom: 0, tierTo: 1, x: 508, z: 695, nx: -0.68, nz: 0.73, width: 38, maxHp: 999999 },
+    { id: 'main_gate',      name: '號角堡主門', type: 'gate',   tierFrom: 1, tierTo: 2, x: 666, z: 424, nx: -0.10, nz: 0.99, width: 36, maxHp: 3500 },
+    { id: 'coomb_gate',     name: '溪谷階門',   type: 'gate',   tierFrom: 1, tierTo: 2, x: 548, z: 342, nx: -0.92, nz: 0.39, width: 30, maxHp: 2200 },
+    { id: 'citadel_gate',   name: '內堡拱門',   type: 'gate',   tierFrom: 2, tierTo: 3, x: 754, z: 348, nx:  0.42, nz: 0.91, width: 30, maxHp: 2800 }
   ];
 
-  const CULVERT = { x: 371, z: 369, streamEntryX: 358, streamEntryZ: 392, blastRadius: 46, wallId: null, breached: false };
+  const CULVERT = { x: 371, z: 368, streamEntryX: 356, streamEntryZ: 392, blastRadius: 46, wallId: null, breached: false };
 
   const CAUSEWAY = {
-    path: [[518, 692], [568, 636], [608, 574], [634, 526], [642, 502]],
+    path: [[508, 695], [552, 646], [596, 586], [632, 520], [644, 474], [646, 446]],
     width: 30,
-    poly: [[496, 680], [540, 704], [594, 650], [636, 586], [666, 520], [620, 510], [598, 560], [556, 622]]
+    poly: [[488, 684], [528, 706], [586, 646], [628, 578], [664, 512], [622, 502], [594, 560], [550, 622]]
   };
 
-  const STREAM_PATH = [[371, 369], [332, 412], [282, 456], [234, 514], [198, 594], [176, 680], [148, 790], [116, 895]];
+  const STREAM_PATH = [[371, 368], [332, 412], [282, 456], [234, 514], [198, 594], [176, 680], [148, 790], [116, 895]];
 
-  // 號角堡內外牆射擊平台（對應寫實底圖實際城頭寬道，不再繪製任何多餘灰塊！）
+  // 嚴格落在寫實水平石道上的射擊平台（絕不懸空壓在垂直石牆立面上！）
   const RAMPS = [
-    { id: 'ramp_gate_w', name: '主門西箭台',   tier: 2, gateId: 'main_gate',    x: 594, z: 446, w: 38, h: 24, elevBonus: 4.5, facing: Math.PI * 0.62, rampSide: 'north' },
-    { id: 'ramp_gate_e', name: '主門東環牆台', tier: 2, gateId: 'main_gate',    x: 756, z: 454, w: 40, h: 22, elevBonus: 4.5, facing: Math.PI * 0.56, rampSide: 'north' },
-    { id: 'ramp_cit_s',  name: '內堡胸牆露台', tier: 3, gateId: 'citadel_gate', x: 668, z: 356, w: 42, h: 22, elevBonus: 4.5, facing: Math.PI * 0.54, rampSide: 'north' }
+    { id: 'ramp_gate_w', name: '主門西胸牆道', tier: 2, gateId: 'main_gate',    x: 612, z: 412, w: 34, h: 18, elevBonus: 4.5, facing: Math.PI * 0.62, rampSide: 'north' },
+    { id: 'ramp_gate_e', name: '主門東環步道', tier: 2, gateId: 'main_gate',    x: 752, z: 422, w: 36, h: 18, elevBonus: 4.5, facing: Math.PI * 0.56, rampSide: 'north' },
+    { id: 'ramp_cit_s',  name: '內堡平地露台', tier: 3, gateId: 'citadel_gate', x: 678, z: 320, w: 38, h: 18, elevBonus: 4.5, facing: Math.PI * 0.54, rampSide: 'north' }
   ];
 
-  // 寫實底圖中既有的 6 座關鍵石塔（僅作為駐守點與戰術座標，不覆蓋向量圓盤！）
   const TOWERS_DEF = [
-    { id: 'tw_culvert_bastion', name: '溪谷轉角圓塔', tier: 1, x: 432, z: 402, radius: 15, elevBonus: 8.5, maxHp: 1900, facing: Math.PI * 0.65 },
-    { id: 'tw_gate_left',       name: '主門西塔樓',   tier: 2, x: 604, z: 470, radius: 16, elevBonus: 9.0, maxHp: 2100, facing: Math.PI * 0.55 },
-    { id: 'tw_gate_right',      name: '主門東塔樓',   tier: 2, x: 696, z: 484, radius: 16, elevBonus: 9.0, maxHp: 2100, facing: Math.PI * 0.58 },
-    { id: 'tw_ring_west',       name: '外環西望樓',   tier: 2, x: 540, z: 334, radius: 15, elevBonus: 8.5, maxHp: 1800, facing: Math.PI * 0.72 },
-    { id: 'tw_horn_tower',      name: '聖盔號角塔',   tier: 3, x: 580, z: 224, radius: 20, elevBonus: 18.0, maxHp: 999999, facing: Math.PI * 0.55, isHornTower: true },
-    { id: 'tw_ring_east',       name: '外環東崖塔',   tier: 2, x: 820, z: 416, radius: 15, elevBonus: 8.5, maxHp: 1800, facing: Math.PI * 0.52 }
+    { id: 'tw_culvert_bastion', name: '溪谷轉角圓塔', tier: 1, x: 432, z: 402, radius: 14, elevBonus: 8.5, maxHp: 1900, facing: Math.PI * 0.65 },
+    { id: 'tw_gate_left',       name: '主門西塔樓',   tier: 2, x: 604, z: 420, radius: 14, elevBonus: 9.0, maxHp: 2100, facing: Math.PI * 0.55 },
+    { id: 'tw_gate_right',      name: '主門東塔樓',   tier: 2, x: 702, z: 432, radius: 14, elevBonus: 9.0, maxHp: 2100, facing: Math.PI * 0.58 },
+    { id: 'tw_ring_west',       name: '外環西望樓',   tier: 2, x: 564, z: 332, radius: 13, elevBonus: 8.5, maxHp: 1800, facing: Math.PI * 0.72 },
+    { id: 'tw_horn_tower',      name: '聖盔號角塔',   tier: 3, x: 580, z: 224, radius: 18, elevBonus: 18.0, maxHp: 999999, facing: Math.PI * 0.55, isHornTower: true },
+    { id: 'tw_ring_east',       name: '外環東崖塔',   tier: 2, x: 792, z: 404, radius: 13, elevBonus: 8.5, maxHp: 1800, facing: Math.PI * 0.52 }
   ];
 
-  // 國王大廳前石階廣場與閃耀洞穴避難口（死守佔領點）
-  const GLITTERING_CAVES = { x: 735, z: 242, w: 64, h: 24, height: 22, captureX: 716, captureZ: 294, captureRadius: 34, captureDuration: 30 };
+  const GLITTERING_CAVES = { x: 735, z: 242, w: 58, h: 20, height: 22, captureX: 712, captureZ: 300, captureRadius: 32, captureDuration: 30 };
 
-  // 寫實底圖已包含全部真實建築細節，BUILDINGS 僅保留空陣列避免任何矩形碰撞誤擋！
   const BUILDINGS = [];
 
+  // 2.5D 垂直石牆立面與陡峭山崖禁區：任何士兵與英雄永不可在垂直牆面或懸崖上「空中行走」！
   const CLIFFS = [
-    { id: 'cliff_west_low',   name: '西側斷崖',     unlockable: false, poly: [[0, 515], [84, 588], [108, 695], [58, 765], [0, 775]] },
-    { id: 'cliff_east_upper', name: '白山東側絕壁', unlockable: false, poly: [[796, 170], [900, 170], [900, 495], [846, 446], [858, 315]] },
-    { id: 'east_dawn_slope',  name: '東側黎明陡坡', unlockable: true,  poly: [[762, 495], [900, 488], [900, 825], [790, 810], [748, 665]] }
+    { id: 'cliff_west_low',    name: '西側斷崖',       unlockable: false, poly: [[0, 515], [84, 588], [108, 695], [58, 765], [0, 775]] },
+    { id: 'cliff_east_upper',  name: '白山東側絕壁',   unlockable: false, poly: [[818, 170], [900, 170], [900, 495], [824, 452], [832, 315]] },
+    { id: 'east_dawn_slope',   name: '東側黎明陡坡',   unlockable: true,  poly: [[762, 495], [900, 488], [900, 825], [790, 810], [748, 665]] },
+    { id: 'cliff_coomb_east',  name: '溪谷東側陡岩',   unlockable: false, poly: [[426, 220], [542, 200], [534, 326], [478, 356], [434, 348]] },
+    { id: 'facade_connector',  name: '聯牆垂直石面',   unlockable: false, poly: [[430, 408], [528, 368], [566, 448], [470, 466], [420, 448]] },
+    { id: 'facade_hornburg_w', name: '號角堡西立面',   unlockable: false, poly: [[546, 412], [618, 442], [620, 502], [558, 492], [534, 446]] },
+    { id: 'facade_hornburg_e', name: '號角堡東立面',   unlockable: false, poly: [[668, 450], [790, 448], [820, 498], [674, 518]] },
+    { id: 'facade_inner_keep', name: '內堡綠旗垂直牆', unlockable: false, poly: [[622, 344], [736, 354], [736, 398], [654, 404], [610, 376]] }
   ];
 
   const DAWN_CHARGE_ZONE = { spawnMinX: 775, spawnMaxX: 878, spawnMinZ: 540, spawnMaxZ: 780, chargeTargetX: 335, chargeTargetZ: 580, facing: Math.PI * 0.94 };
 
   const ROADS = [
-    [[518, 692], [568, 636], [608, 574], [642, 502], [662, 438], [711, 392], [716, 294]],
-    [[371, 369], [448, 376], [550, 386], [620, 420]]
+    [[508, 695], [552, 646], [596, 586], [632, 520], [646, 446], [666, 424], [754, 348], [712, 300]],
+    [[371, 368], [392, 326], [548, 342], [612, 412]]
   ];
 
   const HILLS = [
@@ -1136,7 +1140,7 @@ window.HELMS_DEEP_ASSETS = {
 
   const FORESTS = [];
 
-  // 逐像素對齊夜景底圖 (input_file_10.png) 中真實燃燒的 12 處火把／火盆座標，供 WebGL2 動態搖曳暖光使用！
+  // 逐像素對齊夜景底圖中真實燃燒的 12 處火把／火盆座標
   const TORCHES = [
     { x: 219, z: 296, r: 46, intensity: 0.55 },
     { x: 301, z: 313, r: 46, intensity: 0.55 },
@@ -1287,8 +1291,8 @@ window.HELMS_DEEP_ASSETS = {
           const climbable = !isNorthCliff && segLen >= 22 && (isDeepingWall || (t === 2 && nz > 0.25 && segMidZ > 410));
           let wallTag = null;
           if (isDeepingWall && !isCulvert) {
-            if (segMidX > 125 && segMidX < 210) wallTag = 'dw_west';
-            else if (segMidX > 275 && segMidX < 345) wallTag = 'dw_east';
+            if (segMidX > 120 && segMidX < 200) wallTag = 'dw_west';
+            else if (segMidX > 260 && segMidX < 340) wallTag = 'dw_east';
           }
           const wObj = { id: 'wall_' + (++wallIdx), tier: t, tierBelow: t - 1, x1, z1, x2, z2, len: segLen, nx, nz, facingAngle, isNorthCliff, isDeepingWall, isCulvert, wallTag, breached: false, climbable, slots };
           if (isCulvert) CULVERT.wallId = wObj.id;
@@ -2649,13 +2653,10 @@ window.HELMS_DEEP_ASSETS = {
       const c = i % cols;
       const fx = cols === 1 ? 0.5 : c / (cols - 1);
       const fz = rows === 1 ? 0.5 : r / (rows - 1);
-      slots[i] = {
-        x: ramp.x - usableW * 0.5 + fx * usableW,
-        z: ramp.z - usableH * 0.5 + fz * usableH,
-        angle: ramp.facing,
-        row: r,
-        col: c
-      };
+      const rawX = ramp.x - usableW * 0.5 + fx * usableW;
+      const rawZ = ramp.z - usableH * 0.5 + fz * usableH;
+      const safe = projectSlotToSafeGround(rawX, rawZ, ramp.x, ramp.z, ramp.tier);
+      slots[i] = { x: safe.x, z: safe.z, angle: ramp.facing, row: r, col: c };
     }
     return slots;
   }
@@ -2678,7 +2679,7 @@ window.HELMS_DEEP_ASSETS = {
       const col = i % perRow;
       const frac = perRow === 1 ? 0.5 : col / (perRow - 1);
       const along = margin + frac * usable;
-      const backDist = 4.6 + Math.min(rank, 5) * 1.85;
+      const backDist = 3.8 + Math.min(rank, 3) * 1.65;
       let sx = wall.x1 + ux * along - wall.nx * backDist;
       let sz = wall.z1 + uz * along - wall.nz * backDist;
       if (MAP.getTierAt(sx, sz) !== wall.tier || MAP.isInMoat(sx, sz) || MAP.isInRiverOrCliff(sx, sz) || isInBuilding(sx, sz, 1.0)) {
@@ -3400,7 +3401,7 @@ window.HELMS_DEEP_ASSETS = {
           } else {
             const tgt = findNearestEnemyForHero(sim, h, sim.getEffectiveRange(h) * 1.1, false);
             if (tgt) { attackTargetHero(sim, h, tgt); h.btState = '英雄AI:精靈神射點殺'; }
-            else { const post = breachOpen ? [594, 446] : [260, 304]; moveHeroTo(sim, h, post[0], post[1], Math.PI * 0.5); h.btState = '英雄AI:警戒溪谷牆頭'; }
+            else { const post = breachOpen ? [612, 412] : [240, 304]; moveHeroTo(sim, h, post[0], post[1], Math.PI * 0.5); h.btState = '英雄AI:警戒溪谷牆頭'; }
           }
         } else if (h.heroId === 'aragorn' || h.heroId === 'gimli') {
           if (dawnActive) {
@@ -3410,7 +3411,7 @@ window.HELMS_DEEP_ASSETS = {
           } else if (mainGateBroken && sim.keepRetreatTriggered) {
             const inKeepEnemy = findNearestEnemyForHero(sim, h, 95, false);
             if (inKeepEnemy && inKeepEnemy.tier >= 2) { attackTargetHero(sim, h, inKeepEnemy); h.btState = '英雄AI:號角堡死戰'; }
-            else { moveHeroTo(sim, h, h.heroId === 'aragorn' ? 630 : 668, 444, Math.PI * 0.55); h.btState = '英雄AI:退守號角堡內庭'; }
+            else { moveHeroTo(sim, h, h.heroId === 'aragorn' ? 648 : 676, 426, Math.PI * 0.55); h.btState = '英雄AI:退守號角堡內庭'; }
           } else if (breachOpen) {
             const nearBreach = findNearestEnemyForHero(sim, h, 110, false);
             if (nearBreach && (nearBreach.tier >= 1 || Math.hypot(nearBreach.cx - MAP.CULVERT.x, nearBreach.cz - MAP.CULVERT.z) < 75)) {
@@ -3419,23 +3420,23 @@ window.HELMS_DEEP_ASSETS = {
           } else {
             const climber = sim.squads.find(s => s.faction === 'attacker' && s.alive > 0 && (s.climbingCount > 0 || s.tier >= 1));
             if (climber) { attackTargetHero(sim, h, climber); h.btState = '英雄AI:攔截雲梯登牆敵軍'; }
-            else { const p = h.heroId === 'aragorn' ? [388, 356] : [336, 338]; moveHeroTo(sim, h, p[0], p[1], Math.PI * 0.5); h.btState = '英雄AI:巡防溪谷牆'; }
+            else { const p = h.heroId === 'aragorn' ? [378, 344] : [336, 336]; moveHeroTo(sim, h, p[0], p[1], Math.PI * 0.5); h.btState = '英雄AI:巡防溪谷牆'; }
           }
         } else if (h.heroId === 'haldir') {
           const climber = sim.squads.find(s => s.faction === 'attacker' && s.alive > 0 && s.tier === 1 && Math.hypot(s.cx - h.cx, s.cz - h.cz) < 75);
           if (climber) { attackTargetHero(sim, h, climber); h.btState = '英雄AI:精靈彎刃血戰'; }
-          else if (sim.keepRetreatTriggered) { moveHeroTo(sim, h, 594, 446, Math.PI * 0.55); h.btState = '英雄AI:率精靈退守號角堡'; }
-          else { moveHeroTo(sim, h, 148, 276, Math.PI * 0.55); h.btState = '英雄AI:指揮精靈弓陣'; }
+          else if (sim.keepRetreatTriggered) { moveHeroTo(sim, h, 612, 412, Math.PI * 0.55); h.btState = '英雄AI:率精靈退守號角堡'; }
+          else { moveHeroTo(sim, h, 132, 274, Math.PI * 0.55); h.btState = '英雄AI:指揮精靈弓陣'; }
         } else if (h.heroId === 'theoden') {
           if (dawnActive || sim.hornBuffTimer.defender > 0) {
             const tgt = findNearestEnemyForHero(sim, h, 240, false);
             if (tgt && tgt.tier >= 1) { attackTargetHero(sim, h, tgt); h.btState = '英雄AI:國王決死反衝'; }
-            else moveHeroTo(sim, h, 668, 440, Math.PI * 0.55);
+            else moveHeroTo(sim, h, 666, 424, Math.PI * 0.55);
           } else if (mainGateBroken || sim.keepRetreatTriggered) {
             const innerThreat = findNearestEnemyForHero(sim, h, 68, false);
             if (innerThreat && innerThreat.tier >= 3) { attackTargetHero(sim, h, innerThreat); h.btState = '英雄AI:捍衛國王大廳'; }
-            else { moveHeroTo(sim, h, 716, 326, Math.PI * 0.55); h.btState = '英雄AI:鎮守內城大廳'; }
-          } else { moveHeroTo(sim, h, 710, 356, Math.PI * 0.55); h.btState = '英雄AI:坐鎮號角堡督戰'; }
+            else { moveHeroTo(sim, h, 712, 296, Math.PI * 0.55); h.btState = '英雄AI:鎮守內城大廳'; }
+          } else { moveHeroTo(sim, h, 712, 294, Math.PI * 0.55); h.btState = '英雄AI:坐鎮號角堡督戰'; }
         } else if (h.heroId === 'gandalf' || h.heroId === 'eomer') {
           const tgt = findNearestEnemyForHero(sim, h, 520, false);
           if (tgt) { attackTargetHero(sim, h, tgt); h.btState = h.heroId === 'gandalf' ? '英雄AI:白袍聖光俯衝破敵' : '英雄AI:洛汗鐵騎側翼橫掃'; }
@@ -4294,7 +4295,7 @@ window.HELMS_DEEP_ASSETS = {
       this.maxActiveAttackerSquads = this.preset.maxAtkSquads;
       this.waveNumber = 1; this.waveTimer = 42; this.waveCheckTimer = 2.0;
 
-      this.batteringRam = { active: false, x: 516, z: 694, angle: -Math.PI * 0.34, hp: 1400, maxHp: 1400, swingCd: 0, wpIdx: 0 };
+      this.batteringRam = { active: false, x: 508, z: 695, angle: -Math.PI * 0.34, hp: 1400, maxHp: 1400, swingCd: 0, wpIdx: 0 };
       this.hornCd = { attacker: 0, defender: 0 };
       this.hornBuffTimer = { attacker: 0, defender: 0 };
 
@@ -4423,20 +4424,20 @@ window.HELMS_DEEP_ASSETS = {
       const wallW = MAP.WALLS.find(w => w.wallTag === 'dw_west');
       const wallE = MAP.WALLS.find(w => w.wallTag === 'dw_east');
       // 嚴格像素對齊高清寫實聖盔谷：精靈站上孤立弧形溪谷牆、長槍鎮守排水道與主門、皇衛護衛內堡大廳！
-      this._spawnSquad('defender', 'elven_archers',     165, 286, S, 56, { wallId: wallW ? wallW.id : null, unitNo: 1, customName: '精靈・西牆' });
-      this._spawnSquad('defender', 'elven_archers',     312, 330, S, 54, { wallId: wallE ? wallE.id : null, unitNo: 2, customName: '精靈・東牆' });
-      this._spawnSquad('defender', 'elven_archers',     594, 446, S, 36, { rampId: 'ramp_gate_w', unitNo: 3, customName: '精靈・胸牆' });
-      this._spawnSquad('defender', 'rohan_spearmen',    366, 332, S, 42, { yariWall: true, unitNo: 1, customName: '洛槍・排水' });
-      this._spawnSquad('defender', 'rohan_militia',     230, 278, S, 38, { yariWall: true, unitNo: 1, customName: '民兵・西谷' });
-      this._spawnSquad('defender', 'rohan_militia',     445, 366, S, 38, { yariWall: true, unitNo: 2, customName: '民兵・東谷' });
-      this._spawnSquad('defender', 'rohan_spearmen',    644, 466, S, 36, { yariWall: true, unitNo: 2, customName: '洛槍・主門' });
-      this._spawnSquad('defender', 'rohan_royal_guard', 710, 330, S, 34, { lastStand: true, unitNo: 1, customName: '皇衛・內堡' });
+      this._spawnSquad('defender', 'elven_archers',     165, 284, S, 54, { wallId: wallW ? wallW.id : null, unitNo: 1, customName: '精靈・西牆' });
+      this._spawnSquad('defender', 'elven_archers',     298, 326, S, 52, { wallId: wallE ? wallE.id : null, unitNo: 2, customName: '精靈・東牆' });
+      this._spawnSquad('defender', 'elven_archers',     612, 412, S, 32, { rampId: 'ramp_gate_w', unitNo: 3, customName: '精靈・胸牆' });
+      this._spawnSquad('defender', 'rohan_spearmen',    354, 326, S, 38, { yariWall: true, unitNo: 1, customName: '洛槍・排水' });
+      this._spawnSquad('defender', 'rohan_militia',     216, 276, S, 36, { yariWall: true, unitNo: 1, customName: '民兵・西谷' });
+      this._spawnSquad('defender', 'rohan_militia',     386, 304, S, 34, { yariWall: true, unitNo: 2, customName: '民兵・東谷' });
+      this._spawnSquad('defender', 'rohan_spearmen',    666, 424, S, 34, { yariWall: true, unitNo: 2, customName: '洛槍・主門' });
+      this._spawnSquad('defender', 'rohan_royal_guard', 706, 314, S, 32, { lastStand: true, unitNo: 1, customName: '皇衛・內堡' });
 
-      this._spawnSquad('defender', 'hero_aragorn', 388, 356, S, 10, { heroId: 'aragorn', isHero: true });
-      this._spawnSquad('defender', 'hero_legolas', 260, 304, S, 10, { heroId: 'legolas', isHero: true });
-      this._spawnSquad('defender', 'hero_gimli',   336, 338, S, 10, { heroId: 'gimli',   isHero: true });
-      this._spawnSquad('defender', 'hero_theoden', 710, 356, S, 10, { heroId: 'theoden', isHero: true });
-      this._spawnSquad('defender', 'hero_haldir',  148, 276, S, 10, { heroId: 'haldir',  isHero: true });
+      this._spawnSquad('defender', 'hero_aragorn', 378, 344, S, 10, { heroId: 'aragorn', isHero: true });
+      this._spawnSquad('defender', 'hero_legolas', 240, 304, S, 10, { heroId: 'legolas', isHero: true });
+      this._spawnSquad('defender', 'hero_gimli',   336, 336, S, 10, { heroId: 'gimli',   isHero: true });
+      this._spawnSquad('defender', 'hero_theoden', 712, 294, S, 10, { heroId: 'theoden', isHero: true });
+      this._spawnSquad('defender', 'hero_haldir',  132, 274, S, 10, { heroId: 'haldir',  isHero: true });
 
       this._spawnSquad('attacker', 'uruk_pikemen',     245, 595, N, 46, { unitNo: 1 });
       this._spawnSquad('attacker', 'uruk_pikemen',     382, 610, N, 46, { unitNo: 2 });
@@ -4449,7 +4450,7 @@ window.HELMS_DEEP_ASSETS = {
       this._spawnSquad('attacker', 'uruk_berserkers',  354, 765, N, 36, { unitNo: 1 });
 
       if (global.HERO_AI_DIALOGUE) {
-        global.HERO_AI_DIALOGUE.addDialogue(this, '哈爾達', '我們曾與人類並肩作戰，今日羅斯洛立安前來履行古老的盟約！', 148, 276, { isHero: true, duration: 5.5 });
+        global.HERO_AI_DIALOGUE.addDialogue(this, '哈爾達', '我們曾與人類並肩作戰，今日羅斯洛立安前來履行古老的盟約！', 132, 274, { isHero: true, duration: 5.5 });
       }
     }
 
@@ -4499,15 +4500,15 @@ window.HELMS_DEEP_ASSETS = {
       if (!this.misfireTriggered && this.time >= 10) {
         this.misfireTriggered = true;
         if (DLG) {
-          DLG.addDialogue(this, '希優頓王', '戰役就此展開！拉弓放箭！', 710, 356, { isHero: true, duration: 5.5 });
-          DLG.addDialogue(this, '亞拉岡', 'Dartho！不要留情，他們絕不會對我們手軟！', 388, 356, { isHero: true, duration: 5.5 });
+          DLG.addDialogue(this, '希優頓王', '戰役就此展開！拉弓放箭！', 712, 294, { isHero: true, duration: 5.5 });
+          DLG.addDialogue(this, '亞拉岡', 'Dartho！不要留情，他們絕不會對我們手軟！', 378, 344, { isHero: true, duration: 5.5 });
         }
         this.pushEvent('VOLLEY_BOW', 280, 440, {});
       }
 
       if (!this.ladderWaveTriggered && this.time >= 36) {
         this.ladderWaveTriggered = true; this.batteringRam.active = true;
-        if (DLG) DLG.addDialogue(this, '金靂', '他們推梯子上來了！終於輪到我的戰斧開張啦！', 336, 338, { isHero: true, duration: 5.5 });
+        if (DLG) DLG.addDialogue(this, '金靂', '他們推梯子上來了！終於輪到我的戰斧開張啦！', 336, 336, { isHero: true, duration: 5.5 });
         this.pushTicker('警報：強獸人架設雲梯強攀溪谷牆，裝甲衝車正沿長堤逼近主城門！', 'warn');
       }
 
@@ -4542,7 +4543,7 @@ window.HELMS_DEEP_ASSETS = {
           if (tb) {
             tb.order = 'MOVE'; tb.waypoints = [{ x: MAP.CULVERT.streamEntryX, z: MAP.CULVERT.streamEntryZ, tier: 0 }];
             this._assignSlotsForFinalWaypoint(tb);
-            if (DLG) DLG.addDialogue(this, '亞拉岡', '放倒他，勒苟拉斯！別讓他靠近排水道！', 388, 356, { isHero: true, level: 'bad', duration: 6.5 });
+            if (DLG) DLG.addDialogue(this, '亞拉岡', '放倒他，勒苟拉斯！別讓他靠近排水道！', 378, 344, { isHero: true, level: 'bad', duration: 6.5 });
             this.pushTicker('🔥 緊急警報：火把狂戰士正衝向溪谷牆排水道！立即集火攔截！', 'bad');
           }
         }
@@ -4560,7 +4561,7 @@ window.HELMS_DEEP_ASSETS = {
         const mg = this.gates.find(g => g.id === 'main_gate');
         if (this.culvertBreached || (mg && (mg.state === 'BREACHED' || mg.hp < mg.maxHp * 0.45)) || this.time > this.dawnTime * 0.60) {
           this.keepRetreatTriggered = true; this.hornUnlocked = true;
-          if (DLG) DLG.addDialogue(this, '希優頓王', '退守號角堡！聖盔大錘號角將在深谷再次迴盪！', 710, 356, { isHero: true, level: 'warn', duration: 6.5 });
+          if (DLG) DLG.addDialogue(this, '希優頓王', '退守號角堡！聖盔大錘號角將在深谷再次迴盪！', 712, 294, { isHero: true, level: 'warn', duration: 6.5 });
           this.pushTicker('📯 「聖盔大錘號角」已解鎖！點擊左上角按鈕可全軍士氣拉滿並發動希優頓決死反衝！', 'ok');
         }
       }
@@ -5409,7 +5410,7 @@ window.HELMS_DEEP_ASSETS = {
   <script>
 // @ts-check
 /**
- * Module 7: webgl_renderer_hd.js — 《魔戒：聖盔谷之戰》v1.2.0 高清寫實日夜雙貼圖 WebGL2 渲染引擎
+ * Module 7: webgl_renderer_hd.js — 《魔戒：聖盔谷之戰》v1.2.1 高清寫實日夜雙貼圖 WebGL2 渲染引擎
  * 路線 A 電影級視覺重鑄：
  *  1. 內嵌 2K 寫實聖盔谷「黑夜火把版」＋「第五日破曉版」雙貼圖，於 WebGL2 片元著色器依 dayProgress 絲滑日夜交替！
  *  2. 徹底移除舊版所有向量灰牆、磁磚格線、火柴盒建築與假圓塔，100% 呈現寫實花崗岩峽谷與同心圓號角堡！
@@ -5461,23 +5462,35 @@ window.HELMS_DEEP_ASSETS = {
     vec3 dayBase   = texture(uDayTex, vUv).rgb;
     vec4 decal     = texture(uDecalTex, vUv);
 
-    // 日夜雙貼圖平滑融合：0.0~0.52 維持深沉火把暴雨夜，0.52~0.98 絲滑迎來第五日破曉晨光！
-    float dayMix = smoothstep(0.50, 0.96, uDayProgress);
+    // 1. 提取夜景底圖上真實繪製的暖橘火盆／火把自發光區，確保黑夜調暗時火光依然熾熱耀眼！
+    float fireMask = smoothstep(0.06, 0.24, nightBase.r - nightBase.b) * smoothstep(0.18, 0.52, nightBase.r);
+
+    // 2. 日夜雙貼圖融合：0.0~0.55 為真實伸手不見五指的暴雨黑夜，0.55~0.80 轉破曉微光，0.80~1.0 迎來第五日燦爛金晨！
+    float dayMix = smoothstep(0.54, 0.96, uDayProgress);
     vec3 baseCol = mix(nightBase, dayBase, dayMix);
 
-    // 夜間冷藍暴雨調色 → 破曉暖金晨光調色（絕不死灰、絕不過曝）
-    vec3 nightGrade = vec3(0.76, 0.84, 1.02);
-    vec3 twilightGrade = vec3(0.92, 0.90, 0.98);
-    vec3 dawnGrade  = vec3(1.14, 1.03, 0.86);
-    vec3 grade = uDayProgress < 0.65
-      ? mix(nightGrade, twilightGrade, smoothstep(0.30, 0.65, uDayProgress))
-      : mix(twilightGrade, dawnGrade, smoothstep(0.65, 1.00, uDayProgress));
-    vec3 col = baseCol * grade;
+    // 3. 真正深沉的黑夜暴雨調色（高反差深午夜藍＋北側高山暴雨暗雲壓頂！）
+    float nightWeight = 1.0 - dayMix;
+    vec3 darkContrast = pow(max(baseCol, vec3(0.001)), vec3(1.24));
+    vec3 midnightGrade = vec3(0.24, 0.31, 0.48);
+    vec3 twilightGrade = vec3(0.56, 0.62, 0.78);
+    vec3 dawnGrade     = vec3(1.18, 1.05, 0.84);
+    vec3 grade = uDayProgress < 0.68
+      ? mix(midnightGrade, twilightGrade, smoothstep(0.32, 0.68, uDayProgress))
+      : mix(twilightGrade, dawnGrade, smoothstep(0.68, 1.00, uDayProgress));
 
-    // 疊加戰場持久化血泊、爆破焦土碎石與殘箭貼花
-    col = mix(col, decal.rgb * mix(vec3(0.72, 0.78, 0.92), vec3(1.06, 1.0, 0.90), dayMix), decal.a);
+    vec3 col = mix(baseCol, darkContrast, nightWeight * 0.85) * grade;
 
-    // 克制暖橘火把搖曳微光＋爆破火光＋白袍甘道夫聖光（限幅保護，絕不燒成白圓球！）
+    // 頂部山峰與暗夜天幕壓暗層（營造真正暴雨壓境的漆黑天空壓迫感！）
+    float skyShadow = 1.0 - smoothstep(0.42, 0.0, vUv.y) * 0.48 * nightWeight;
+    col *= skyShadow;
+
+    // 4. 疊加戰場血泊、焦黑碎石爆破坑貼花
+    col = mix(col, decal.rgb * mix(vec3(0.36, 0.42, 0.56), vec3(1.06, 1.0, 0.90), dayMix), decal.a);
+
+    // 5. 保留並強化夜景真實火把自發光＋12 組動態暖橘點光源搖曳（在深暗黑夜中燃起電影火光對比！）
+    col += nightBase * vec3(1.35, 0.92, 0.55) * (fireMask * 1.45 * nightWeight);
+
     vec3 pGlow = vec3(0.0);
     for (int i = 0; i < 16; i++) {
       if (i >= uLightCount) break;
@@ -5487,24 +5500,24 @@ window.HELMS_DEEP_ASSETS = {
       if (dist < rad) {
         float t = 1.0 - dist / rad;
         float att = t * t * (3.0 - 2.0 * t) * uLights[i].w;
-        pGlow += uLightCols[i] * (att * 0.42);
+        pGlow += uLightCols[i] * (att * 0.78);
       }
     }
-    col += col * min(pGlow, vec3(0.65, 0.42, 0.20)) + min(pGlow, vec3(0.28, 0.16, 0.06)) * 0.25;
+    col += baseCol * min(pGlow, vec3(0.92, 0.56, 0.22)) + min(pGlow, vec3(0.24, 0.13, 0.04)) * 0.35;
 
-    // 第五日黎明自東南陡坡傾瀉的暖金晨光漫射
+    // 6. 第五日黎明自東南陡坡傾瀉的暖金晨光漫射
     if (uDawnGlow > 0.01) {
-      float eastRay = smoothstep(320.0, 885.0, vWorld.x) * smoothstep(140.0, 720.0, vWorld.y);
-      col += vec3(0.36, 0.27, 0.12) * (eastRay * uDawnGlow);
+      float eastRay = smoothstep(300.0, 885.0, vWorld.x) * smoothstep(120.0, 740.0, vWorld.y);
+      col += vec3(0.42, 0.30, 0.12) * (eastRay * uDawnGlow);
     }
 
-    // 暴雨閃電瞬時冷藍白光
+    // 7. 暴雨閃電瞬時冷藍白光照亮整個暗夜峽谷！
     if (uFlash > 0.01) {
-      col = mix(col, col * vec3(1.38, 1.48, 1.72) + vec3(0.05, 0.07, 0.12), uFlash * 0.68);
+      col = mix(col, baseCol * vec3(1.15, 1.28, 1.55) + vec3(0.04, 0.06, 0.12), uFlash * 0.82);
     }
 
     vec2 cen = vUv - vec2(0.5);
-    float vig = 1.0 - dot(cen, cen) * 0.16;
+    float vig = 1.0 - dot(cen, cen) * mix(0.36, 0.14, dayMix);
     outColor = vec4(clamp(col * vig, 0.0, 1.0), 1.0);
   }`;
 
@@ -6123,8 +6136,8 @@ window.HELMS_DEEP_ASSETS = {
       const p = Math.max(0, Math.min(1, sim.dayProgress || 0));
       const rainStrength = Math.max(0, 1.0 - Math.max(0, (p - 0.60) / 0.32));
       const dawnGlow = Math.max(0, (p - 0.68) / 0.32);
-      const sunCol = [0.34 + p * 0.78, 0.42 + p * 0.56, 0.58 + p * 0.20];
-      const unitLight = [0.84 + p * 0.30, 0.88 + p * 0.24, 0.96 + p * 0.12];
+      const sunCol = [0.24 + p * 0.88, 0.31 + p * 0.68, 0.48 + p * 0.32];
+      const unitLight = [0.60 + p * 0.52, 0.66 + p * 0.42, 0.80 + p * 0.20];
       return { p, rainStrength, dawnGlow, sunCol, unitLight };
     }
 
@@ -6496,11 +6509,12 @@ window.HELMS_DEEP_ASSETS = {
 
     _drawBattleDialoguesScreen(ctx, sim) {
       const bubbles = sim.dialogueBubbles; if (!bubbles || bubbles.length === 0) return;
-      const vw = this.viewW, vh = this.viewH, maxBoxW = Math.min(208, vw - 24), padX = 8, lineH = 14;
+      const vw = this.viewW, vh = this.viewH, maxBoxW = Math.min(176, vw - 24), padX = 7, lineH = 13;
+      const placedRects = [];
       ctx.save(); ctx.textAlign = 'left';
       for (let i = 0; i < bubbles.length; i++) {
         const b = bubbles[i], alpha = Math.min(1, b.life / 0.75), sc = this.worldToScreen(b.x, b.z);
-        ctx.font = b.isHero ? '700 11px -apple-system,"Noto Sans TC",sans-serif' : '500 10.5px -apple-system,"Noto Sans TC",sans-serif';
+        ctx.font = b.isHero ? '700 10px -apple-system,"Noto Sans TC",sans-serif' : '500 9.5px -apple-system,"Noto Sans TC",sans-serif';
         const fullText = `${b.speaker}：「${b.text}」`, lines = []; let cur = '';
         for (let ci = 0; ci < fullText.length; ci++) {
           const nxt = cur + fullText[ci];
@@ -6517,8 +6531,15 @@ window.HELMS_DEEP_ASSETS = {
         let boxW = 0; for (let l = 0; l < lines.length; l++) boxW = Math.max(boxW, ctx.measureText(lines[l]).width);
         boxW = Math.min(maxBoxW, Math.ceil(boxW + padX * 2));
         const boxH = lines.length * lineH + 8;
-        const bx = Math.max(10, Math.min(vw - boxW - 10, sc.x - boxW * 0.5));
-        const by = Math.max(58, Math.min(vh - boxH - 46, sc.y - boxH - 22 - i * 4));
+        let bx = Math.max(8, Math.min(vw - boxW - 8, sc.x - boxW * 0.5));
+        let by = Math.max(60, Math.min(vh - boxH - 48, sc.y - boxH - 20));
+        for (let p = 0; p < placedRects.length; p++) {
+          const r = placedRects[p];
+          if (bx < r.x + r.w + 6 && bx + boxW + 6 > r.x && by < r.y + r.h + 4 && by + boxH + 4 > r.y) {
+            by = Math.max(60, r.y - boxH - 6);
+          }
+        }
+        placedRects.push({ x: bx, y: by, w: boxW, h: boxH });
         ctx.globalAlpha = alpha;
         ctx.fillStyle = b.isHero ? 'rgba(24, 20, 12, 0.90)' : 'rgba(14, 19, 25, 0.84)';
         ctx.strokeStyle = b.isHero ? 'rgba(242, 200, 82, 0.85)' : (b.mood === 'despair' ? 'rgba(140, 168, 196, 0.65)' : 'rgba(102, 212, 150, 0.68)');
@@ -6540,6 +6561,17 @@ window.HELMS_DEEP_ASSETS = {
 
     _drawAtmosphereScreen(ctx, lightState, dt) {
       const vw = this.viewW, vh = this.viewH;
+      // 暴雨黑夜壓頂濃雲暗幕（隨黎明破曉自然消散）
+      const nightAmt = Math.max(0, 1.0 - lightState.p * 1.45);
+      if (nightAmt > 0.02) {
+        ctx.save();
+        const sg = ctx.createLinearGradient(0, 0, 0, vh * 0.48);
+        sg.addColorStop(0, `rgba(4, 7, 14, ${0.62 * nightAmt})`);
+        sg.addColorStop(0.55, `rgba(8, 13, 24, ${0.24 * nightAmt})`);
+        sg.addColorStop(1, 'rgba(8, 13, 24, 0.0)');
+        ctx.fillStyle = sg; ctx.fillRect(0, 0, vw, vh * 0.48);
+        ctx.restore();
+      }
       if (lightState.rainStrength > 0.05) {
         ctx.save(); ctx.strokeStyle = `rgba(176, 204, 232, ${0.24 * lightState.rainStrength})`; ctx.lineWidth = 1.05; ctx.beginPath();
         for (let i = 0; i < this.rainDrops.length; i++) {
@@ -6618,7 +6650,7 @@ window.HELMS_DEEP_ASSETS = {
 (function (global) {
   'use strict';
 
-  const APP_VERSION = '1.2.0';
+  const APP_VERSION = '1.2.1';
   const GITHUB_REPO = 'KPOUadmchecker/Game-develop';
   const GITHUB_RAW_VERSION = `https://raw.githubusercontent.com/${GITHUB_REPO}/main/version.json`;
   const GITHUB_RAW_HTML = `https://raw.githubusercontent.com/${GITHUB_REPO}/main/game_develop.html`;
@@ -6688,7 +6720,7 @@ window.HELMS_DEEP_ASSETS = {
         const ux = (g.nx || 0) / l, uz = (g.nz || 1) / l;
         assert(MAP.getTierAt(g.x + ux * 18, g.z + uz * 18) === g.tierFrom && MAP.getTierAt(g.x - ux * 18, g.z - uz * 18) === g.tierTo, `${g.name} 法線層級錯位`);
       }
-      assert(MAP.getTierAt(716, 294) === 3, '閃耀洞穴佔領點層級異常');
+      assert(MAP.getTierAt(712, 300) === 3 && !MAP.isInCliff(712, 300), '閃耀洞穴佔領點層級異常');
       return `900×900 寫實底圖對齊：${MAP.WALLS.length} 牆段 / 5 斜向門道 / 6 塔樓全通過`;
     });
 
@@ -6698,7 +6730,7 @@ window.HELMS_DEEP_ASSETS = {
       assert(!NAV.isGatePassableFor(bg, 'attacker'), '未炸前缺口不可通行');
       w.triggerCulvertExplosion(null);
       assert(MAP.dynamicState.culvertBreached && bg.state === 'BREACHED' && NAV.isGatePassableFor(bg, 'attacker'), '爆破後缺口未開啟');
-      const r = NAV.buildMacroRoute(330, 445, 390, 320, 'attacker', w.gates, w.corpseGrid);
+      const r = NAV.buildMacroRoute(330, 445, 366, 324, 'attacker', w.gates, w.corpseGrid);
       assert(!r.blockedByGateId && r.waypoints.length >= 2, '炸開後尋路未連通');
       MAP.resetDynamicTopology();
       return '爆破前封鎖 → 爆破後 48m 永久缺口即時連通流場';
@@ -6773,7 +6805,7 @@ window.HELMS_DEEP_ASSETS = {
       const initHp = mg.hp;
       for (let t = 0; t < 10; t++) w.step();
       assert(mg.hp < initHp, '衝車未能撞擊消耗主城門血量');
-      const steer = NAV.getSoldierSteerTarget(mg.x + 22, mg.z + 20, mg.x - 4, mg.z - 26, 'defender', w.gates, w.corpseGrid);
+      const steer = NAV.getSoldierSteerTarget(mg.x + 18, mg.z + 22, mg.x + 2, mg.z - 22, 'defender', w.gates, w.corpseGrid);
       assert(Math.hypot(steer.x - (mg.x + mg.nx * 18), steer.z - (mg.z + mg.nz * 18)) <= 4, '斜向門洞漏斗未對齊門心法線');
       return `衝車撞擊主門 (${initHp} → ${Math.round(mg.hp)}) ＋ 單兵漏斗精準導引通過`;
     });
