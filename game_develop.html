@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#0c1015">
-  <title>魔戒：聖盔谷之戰 v1.0.0 — WebGL2 PBR 光影・自主電影英雄與騎兵衝鋒版</title>
+  <title>魔戒：聖盔谷之戰 v1.0.1 — WebGL2 PBR 光影・自主電影英雄與騎兵衝鋒版</title>
   <script>
     (function () {
       var errs = [];
@@ -690,7 +690,7 @@ body {
   .unit-card { flex: 0 0 100px; padding: 5px 6px; }
 }
 
-/* ==================== 《魔戒：聖盔谷之戰》v1.0.0 專屬暗石金邊與英雄觀戰條樣式 ==================== */
+/* ==================== 《魔戒：聖盔谷之戰》v1.0.1 專屬暗石金邊與英雄觀戰條樣式 ==================== */
 :root {
   --bg-ink: #0c1015;
   --panel-bg: rgba(13, 17, 23, 0.93);
@@ -747,7 +747,7 @@ body {
   <header class="top-bar">
     <div class="brand-pill">
       <span>聖盔谷之戰</span>
-      <span class="ver-tag">v1.0.0</span>
+      <span class="ver-tag">v1.0.1</span>
     </div>
 
     <div class="status-group">
@@ -811,7 +811,7 @@ body {
   <!-- 開局規模與陣營選擇彈窗 -->
   <div id="startModal" class="modal-backdrop">
     <div class="modal-box">
-      <h2>《魔戒：聖盔谷之戰》v1.0.0</h2>
+      <h2>《魔戒：聖盔谷之戰》v1.0.1</h2>
       <p class="modal-sub">
         基於 WebGL2 PBR 切線法線動態光影與零依賴交響 BGM 重構：體驗黑夜傾盆暴雨、火把狂戰士炸毀溪谷牆、自主電影英雄並肩死戰，撐至第五日黎明迎來白袍甘道夫與洛汗重騎海俯衝橫掃強獸人！
       </p>
@@ -841,8 +841,8 @@ body {
   <!-- 戰局選單彈窗 -->
   <div id="menuModal" class="modal-backdrop" hidden>
     <div class="modal-box">
-      <h2>戰局選單（聖盔谷 v1.0.0）</h2>
-      <div id="menuUpdateStatus" class="update-status">GitHub 版本檢測就緒（本地 v1.0.0）</div>
+      <h2>戰局選單（聖盔谷 v1.0.1）</h2>
+      <div id="menuUpdateStatus" class="update-status">GitHub 版本檢測就緒（本地 v1.0.1）</div>
       <div id="menuCorpseStatus" class="update-status">幀率 60 FPS｜屍骸 0｜波次 #1｜日夜 0%</div>
       <div class="menu-btns">
         <button class="menu-btn primary" data-action="close-modal" data-modal="menuModal">返回聖盔谷戰場</button>
@@ -857,7 +857,7 @@ body {
       <div class="gh-links">
         <a href="https://github.com/KPOUadmchecker/Game-develop/upload/main" target="_blank" rel="noopener">一鍵上載頁</a>
         <a href="https://github.com/KPOUadmchecker/Game-develop/actions" target="_blank" rel="noopener">部署進度 Actions</a>
-        <a href="https://kpouadmchecker.github.io/Game-develop/game_develop.html?v=1.0.0" target="_blank" rel="noopener">最新遊戲版本</a>
+        <a href="https://kpouadmchecker.github.io/Game-develop/game_develop.html?v=1.0.1" target="_blank" rel="noopener">最新遊戲版本</a>
       </div>
     </div>
   </div>
@@ -1836,6 +1836,13 @@ body {
   const FF_BASE_BLOCK = new Uint8Array(FF_N);
   const FF_DRY = new Uint8Array(FF_N);
 
+  const FF_DX = [1, -1, 0, 0, 1, -1, 1, -1];
+  const FF_DZ = [0, 0, 1, -1, 1, 1, -1, -1];
+  const FF_STEP = [10, 10, 10, 10, 14, 14, 14, 14];
+
+  const _ffCache = new Map();
+  const _ffQueue = new Int32Array(FF_N * 4);
+
   let _lastTopologyVer = -1;
   function refreshTopologyGrid() {
     const ver = (MAP.dynamicState && MAP.dynamicState.topologyVersion) || 1;
@@ -1853,16 +1860,9 @@ body {
         FF_DRY[idx] = (MAP.isInDryMoat && MAP.isInDryMoat(cx, cz)) ? 1 : 0;
       }
     }
-    if (typeof _ffCache !== 'undefined') _ffCache.clear();
+    _ffCache.clear();
   }
   refreshTopologyGrid();
-
-  const FF_DX = [1, -1, 0, 0, 1, -1, 1, -1];
-  const FF_DZ = [0, 0, 1, -1, 1, 1, -1, -1];
-  const FF_STEP = [10, 10, 10, 10, 14, 14, 14, 14];
-
-  const _ffCache = new Map();
-  const _ffQueue = new Int32Array(FF_N * 4);
 
   function _gateStateMask(gates, faction) {
     let mask = faction === 'defender' ? 1 : 0;
@@ -2326,7 +2326,7 @@ body {
         }
       }
     }
-    const tenshuTop = MAP.TIERS[4].elevation + MAP.TENSHU.height;
+    const tenshuTop = MAP.TIERS[MAP.TIERS.length - 1].elevation + MAP.TENSHU.height;
     if (sElev < tenshuTop && tElev < tenshuTop) {
       if (MAP.segmentIntersectsBox(sx, sz, tx, tz, MAP.TENSHU.x, MAP.TENSHU.z, MAP.TENSHU.w, MAP.TENSHU.h)) {
         return { status: 'BLOCKED_BUILDING', blockerSquadId: -1 };
@@ -5504,7 +5504,7 @@ body {
           sunCol: gl.getUniformLocation(this.progMap, 'uSunColor'), amb: gl.getUniformLocation(this.progMap, 'uAmbient'),
           flash: gl.getUniformLocation(this.progMap, 'uFlash'), wet: gl.getUniformLocation(this.progMap, 'uRainWet'),
           dawn: gl.getUniformLocation(this.progMap, 'uDawnGlow'), lCnt: gl.getUniformLocation(this.progMap, 'uLightCount'),
-          lights: gl.getUniformLocation(this.progMap, 'uLights'), lCols: gl.getUniformLocation(this.progMap, 'uLightCols')
+          lights: gl.getUniformLocation(this.progMap, 'uLights') || gl.getUniformLocation(this.progMap, 'uLights[0]'), lCols: gl.getUniformLocation(this.progMap, 'uLightCols') || gl.getUniformLocation(this.progMap, 'uLightCols[0]')
         };
 
         this.bufUnitQuad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, this.bufUnitQuad);
@@ -6371,7 +6371,7 @@ body {
 (function (global) {
   'use strict';
 
-  const APP_VERSION = '1.0.0';
+  const APP_VERSION = '1.0.1';
   const GITHUB_REPO = 'KPOUadmchecker/Game-develop';
   const GITHUB_RAW_VERSION = `https://raw.githubusercontent.com/${GITHUB_REPO}/main/version.json`;
   const GITHUB_RAW_HTML = `https://raw.githubusercontent.com/${GITHUB_REPO}/main/game_develop.html`;
@@ -6424,6 +6424,8 @@ body {
   }
 
   function runSelfTestSuite(controllerRef) {
+    const savedDyn = { culvertBreached: !!(MAP.dynamicState && MAP.dynamicState.culvertBreached), eastSlopeUnlocked: !!(MAP.dynamicState && MAP.dynamicState.eastSlopeUnlocked) };
+    const savedMood = controllerRef && controllerRef.sfx ? controllerRef.sfx.mood : 'calm_storm';
     const results = [];
     function check(group, name, fn) {
       try { results.push({ group, name, pass: true, detail: fn() || 'OK' }); }
@@ -6595,6 +6597,12 @@ body {
       return `200 幀全系統壓測零 NaN（活躍人數 ${w.squads.reduce((a, s) => a + s.alive, 0)}，總陣亡 ${w.corpseGrid.totalDeaths}）`;
     });
 
+    // 還原實戰拓撲與 BGM 狀態，確保戰中開啟自檢絕不影響當前戰局！
+    MAP.resetDynamicTopology();
+    if (savedDyn.culvertBreached) MAP.breachCulvert();
+    if (savedDyn.eastSlopeUnlocked) MAP.unlockEastSlope();
+    if (NAV && typeof NAV.refreshTopologyGrid === 'function') NAV.refreshTopologyGrid();
+    if (controllerRef && controllerRef.sfx) controllerRef.sfx.setMood(savedMood);
     return results;
   }
 
