@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#121514">
-  <title>犬山城攻防戰 v0.4.5 — 實機深度調校與痛點總修復版</title>
+  <title>犬山城攻防戰 v0.4.6 — 實機深度調校與痛點總修復版</title>
   <script>
     (function () {
       var errs = [];
@@ -39,7 +39,7 @@
     })();
   </script>
   <style>
-/* style.css — 犬山城攻防戰 v0.4.5 直覺雙端操控與動態情境 HUD 樣式表 */
+/* style.css — 犬山城攻防戰 v0.4.6 直覺雙端操控與動態情境 HUD 樣式表 */
 :root {
   --bg-ink: #121514;
   --panel-bg: rgba(18, 20, 22, 0.92);
@@ -704,7 +704,7 @@ body {
   <header class="top-bar">
     <div class="brand-pill">
       <span>犬山城攻防戰</span>
-      <span class="ver-tag">v0.4.5</span>
+      <span class="ver-tag">v0.4.6</span>
     </div>
 
     <div class="status-group">
@@ -727,7 +727,7 @@ body {
   </header>
 
   <div class="sub-strip">
-    <div id="battleTicker" class="ticker-text" data-level="info">v0.4.5：實機痛點總修復（城門防誤開＋耐燒・水堀繞橋・零穿牆・流暢包抄與真實殺傷・寫實戰國音效）</div>
+    <div id="battleTicker" class="ticker-text" data-level="info">v0.4.6：實機痛點總修復（城門防誤開＋耐燒・水堀繞橋・零穿牆・流暢包抄與真實殺傷・寫實戰國音效）</div>
     <button id="updatePill" class="update-pill" data-action="apply-update" hidden>發現新版｜點此更新</button>
   </div>
 
@@ -770,7 +770,7 @@ body {
   <!-- 開局規模與陣營選擇彈窗 -->
   <div id="startModal" class="modal-backdrop">
     <div class="modal-box">
-      <h2>犬山城攻防戰 v0.4.5 — 實機深度調校與痛點總修復版</h2>
+      <h2>犬山城攻防戰 v0.4.6 — 實機深度調校與痛點總修復版</h2>
       <p class="modal-sub">
         針對實機影片 7 大核心痛點全面根治：守軍靜止絕不誤開城門且城門血量隨規模放大、南側兩翼自動繞水堀過石橋、推擠與拉陣嚴格防騎牆／穿牆、過門不再誤觸散形、拉開近戰死鎖實現流暢包抄與真實屍山戰損，並以全濾波噪音擬音重寫寫實戰國音效。
       </p>
@@ -800,8 +800,8 @@ body {
   <!-- 戰局選單彈窗 -->
   <div id="menuModal" class="modal-backdrop" hidden>
     <div class="modal-box">
-      <h2>戰局選單（v0.4.5）</h2>
-      <div id="menuUpdateStatus" class="update-status">GitHub 版本檢測就緒（本地 v0.4.5）</div>
+      <h2>戰局選單（v0.4.6）</h2>
+      <div id="menuUpdateStatus" class="update-status">GitHub 版本檢測就緒（本地 v0.4.6）</div>
       <div id="menuCorpseStatus" class="update-status">即時幀率 60 FPS｜精細屍骸 0｜屍堆障礙格 0</div>
       <div class="menu-btns">
         <button class="menu-btn primary" data-action="close-modal" data-modal="menuModal">返回戰場</button>
@@ -2504,6 +2504,10 @@ body {
 
   const ST_CLIMB = 3;
   const ST_YAGURA = 5;
+  // 中心優先 9 格偏移與每格掃描上限（中心格 28、四正向各 8、四斜向各 5）
+  const CELL_DX  = [0,  0, 0, -1, 1, -1,  1, -1, 1];
+  const CELL_DZ  = [0, -1, 1,  0, 0, -1, -1,  1, 1];
+  const CELL_CAP = [28, 8, 8,  8, 8,  5,  5,  5, 5];
 
   // 1. 計算中隊即時縱深抵抗力 (Bracing)
   function computeSquadBracing(sq) {
@@ -2567,7 +2571,7 @@ body {
       sq.frameChargeHits = 0;
     }
 
-    // v0.4.5 快照推擠前座標，供推擠後硬牆檢定精準攔截跨層穿牆！
+    // v0.4.6 快照推擠前座標，供推擠後硬牆檢定精準攔截跨層穿牆！
     const sPrevX = sim.sPrevX;
     const sPrevZ = sim.sPrevZ;
     for (let i = 0; i < sim.soldierCount; i++) {
@@ -2594,21 +2598,21 @@ body {
 
       const cx = Math.max(0, Math.min(cols - 1, (xi / cs) | 0));
       const cz = Math.max(0, Math.min(rows - 1, (zi / cs) | 0));
-      const minX = cx > 0 ? cx - 1 : 0;
-      const maxX = cx < cols - 1 ? cx + 1 : cx;
-      const minZ = cz > 0 ? cz - 1 : 0;
-      const maxZ = cz < rows - 1 ? cz + 1 : cz;
 
       let density = 0;
       let bestEnemy = -1;
       let bestED2 = ENGAGE_RANGE_SQ;
       let visited = 0;
 
-      for (let rz = minZ; rz <= maxZ; rz++) {
-        const rowOff = rz * cols;
-        for (let rx = minX; rx <= maxX; rx++) {
-          let o = head[rowOff + rx];
-          while (o !== -1 && visited < 30) {
+      // v0.4.6 中心優先 9 格掃描＋單格配額：永遠優先掃描自身所在格 (cx,cz)，杜絕北／西擁擠鄰格吃光遍歷額度！
+      for (let dir = 0; dir < 9 && visited < 56; dir++) {
+        const rx = cx + CELL_DX[dir];
+        const rz = cz + CELL_DZ[dir];
+        if (rx < 0 || rx >= cols || rz < 0 || rz >= rows) continue;
+        let o = head[rz * cols + rx];
+        let cellVisited = 0;
+        const cellCap = CELL_CAP[dir];
+        while (o !== -1 && cellVisited < cellCap && visited < 56) {
             if (o !== i && sAlive[o]) {
               const stO = sState[o];
               if (stO !== ST_YAGURA) {
@@ -2768,10 +2772,10 @@ body {
                 }
               }
               visited++;
+              cellVisited++;
             }
             o = next[o];
           }
-        }
       }
 
       sDensity[i] = density > 25 ? 25 : density;
@@ -2874,7 +2878,7 @@ body {
         sq.lineDisplacement *= 0.85;
       }
 
-      // ===== 陣形完整度 (Cohesion 0–100%) 動態演化（v0.4.5：過城門不再誤觸散形，僅真實戰鬥衝擊扣減！） =====
+      // ===== 陣形完整度 (Cohesion 0–100%) 動態演化（v0.4.6：過城門不再誤觸散形，僅真實戰鬥衝擊扣減！） =====
       let cohDelta = 0;
       if (sq.moraleState === 'ROUTING' || sq.climbingCount > 0) {
         cohDelta = -22 * dt;
@@ -3387,7 +3391,7 @@ body {
       // 表現層單幀事件佇列（血霧、刀弧、硝煙、永久殘跡烙印、音效、戰報）
       this.events = [];
 
-      // 城門實例（v0.4.5：血量隨千人／五千／萬人規模縮放 ＋ 每幀上限防瞬間秒破！）
+      // 城門實例（v0.4.6：血量隨千人／五千／萬人規模縮放 ＋ 每幀上限防瞬間秒破！）
       const gateHpMult = 1 + (this.scaleMult - 1) * 0.75;
       const yagHpMult = 1 + (this.scaleMult - 1) * 0.50;
       this.gates = MAP.GATES_DEF.map((g, idx) => {
@@ -4232,7 +4236,7 @@ body {
 
         g.tickDmg = 0;
 
-        // 檢測門洞周圍的友軍與敵軍（v0.4.5：僅當守軍「正主動行軍／潰退跨越此城門」時才開門；靜止卡門槍陣絕不幫敵人開門！）
+        // 檢測門洞周圍的友軍與敵軍（v0.4.6：僅當守軍「正主動行軍／潰退跨越此城門」時才開門；靜止卡門槍陣絕不幫敵人開門！）
         if ((this.tick + i) % 3 === 0) {
           let defCrossing = false;
           let defRoutingCross = false;
@@ -4680,7 +4684,7 @@ body {
 
         if (this.sAttackCd[i] > 0 || this.sStagger[i] > 0) continue;
 
-        // ===== v0.4.5 寫實白刃戰節奏（坎尼密度上限 1.75x，杜絕零傷亡死鎖，讓屍堆障礙真正堆起！） =====
+        // ===== v0.4.6 寫實白刃戰節奏（坎尼密度上限 1.75x，杜絕零傷亡死鎖，讓屍堆障礙真正堆起！） =====
         const dens = this.sDensity[i];
         const swingPenalty = dens > 6 ? (1 + Math.min(0.75, (dens - 6) * 0.10)) : 1.0;
         this.sAttackCd[i] = (0.95 + this.rand() * 0.40) * swingPenalty;
@@ -7963,7 +7967,7 @@ body {
 (function (global) {
   'use strict';
 
-  const APP_VERSION = '0.4.5';
+  const APP_VERSION = '0.4.6';
   const GITHUB_REPO = 'KPOUadmchecker/Game-develop';
   const GITHUB_RAW_VERSION = `https://raw.githubusercontent.com/${GITHUB_REPO}/main/version.json`;
   const GITHUB_RAW_HTML = `https://raw.githubusercontent.com/${GITHUB_REPO}/main/game_develop.html`;
@@ -7979,7 +7983,7 @@ body {
     return el && el.closest ? el.closest(selector) : null;
   }
 
-  // ==================== Web Audio 寫實擬音戰國音效引擎 (v0.4.5：全濾波噪音擬音，徹底消滅電子嗶啵雜音！) ====================
+  // ==================== Web Audio 寫實擬音戰國音效引擎 (v0.4.6：全濾波噪音擬音，徹底消滅電子嗶啵雜音！) ====================
   class SoundFX {
     constructor() {
       this.ctx = null;
@@ -8197,16 +8201,22 @@ body {
       const defSquads = w.squads.filter(s => s.faction === 'defender').slice(0, 3);
       for (let s = 0; s < defSquads.length; s++) {
         const sq = defSquads[s];
+        sq.yariWall = false; sq.onRamp = false; sq.rampId = null;
+        sq.waypoints = []; sq.order = 'IDLE';
         for (let k = 0; k < sq.count; k++) {
           const idx = sq.startIdx + k;
-          w.sX[idx] = 454 + ((k % 10) - 5) * 0.8;
-          w.sZ[idx] = 192 + (Math.floor(k / 10) - 8) * 0.8;
+          const px = 454 + ((k % 10) - 5) * 0.72 + (s - 1) * 0.25;
+          const pz = 192 + (Math.floor(k / 10) - 8) * 0.72;
+          w.sX[idx] = px; w.sZ[idx] = pz;
+          w.sSlotX[idx] = px; w.sSlotZ[idx] = pz;
+          w.sAnchorX[idx] = px; w.sAnchorZ[idx] = pz;
         }
+        w._updateSquadCentroid(sq);
       }
       for (let t = 0; t < 16; t++) w.step();
       const st = w.getEffectiveSquadStats(defSquads[0]);
-      assert(st.avgDensity >= 8.0 && st.speed < defSquads[0].def.speed, `擠壓未生效: dens=${st.avgDensity}`);
-      return `本丸堆疊實測密度 ${st.avgDensity}｜速度降至 ${st.speed} m/s`;
+      assert(st.avgDensity >= 8.0 && st.speed < defSquads[0].def.speed * 0.85, `擠壓未生效: dens=${st.avgDensity}, spd=${st.speed}`);
+      return `本丸堆疊實測密度 ${st.avgDensity}｜純擠壓降速至 ${st.speed} m/s`;
     });
 
     // 4. 兵種行為樹 BT（遠程點敵軍不衝肉搏＋近敵自動拉打迴避）
@@ -8252,9 +8262,16 @@ body {
       assert(otemon.state === 'OPEN_FRIENDLY' || otemon.openAnim > 0.1, `守軍主動出門未自動開門: ${otemon.state}`);
 
       const sq = w.squads[0];
+      // 模擬真實重損＋側襲＋陣形打散＋火器震懾（目標士氣跌破 10），驗證進入 4 秒崩潰緩衝不秒逃
+      const keepAlive = Math.max(1, Math.floor(sq.count * 0.25));
+      for (let k = keepAlive; k < sq.count; k++) w.sAlive[sq.startIdx + k] = 0;
+      sq.alive = keepAlive;
+      sq.flankedTimer = 3.0;
+      sq.cohesionState = 'BROKEN';
+      sq.shockPenalty = 12;
       sq.morale = 5;
       w._updateMoraleAndRouting(0.45);
-      assert(sq.moraleState === 'BREAKING' && sq.breakTimer > 3.0, `未觸發 4s 緩衝: ${sq.moraleState}`);
+      assert(sq.moraleState === 'BREAKING' && sq.breakTimer > 3.0, `未觸發 4s 緩衝: ${sq.moraleState} (m=${sq.morale.toFixed(1)})`);
       return `5千人門血 ${otemon.maxHp}｜靜止緊閉/出門才開 OK｜崩潰緩衝 ${sq.breakTimer.toFixed(1)}s`;
     });
 
@@ -8272,7 +8289,7 @@ body {
 
       const inlineH = document.querySelectorAll('[onclick],[onchange],[oninput]');
       assert(inlineH.length === 0, `發現 ${inlineH.length} 個內聯事件`);
-      assert(compareSemver('0.4.6', '0.4.5') === 1, '版號比對異常');
+      assert(compareSemver('0.4.7', '0.4.6') === 1, '版號比對異常');
       return `Hash=${a.computeWorldHash()}｜點地下令即解選/切隊/改走城門全過｜0 內聯事件`;
     });
 
@@ -8407,7 +8424,7 @@ body {
       return `三面斷崖阻絕 OK｜空堀移速 ${normalSpd}→${drySt.speed} m/s｜15軍團史實佈陣零卡死`;
     });
 
-    // 10. v0.4.5 實機影片 7 大痛點回歸驗證（水堀繞橋、防穿牆、過門不散形、包圍真實殺傷）
+    // 10. v0.4.6 實機影片 7 大痛點回歸驗證（水堀繞橋、防穿牆、過門不散形、包圍真實殺傷）
     check('10. 實機痛點總驗收', '水堀自動繞橋、拉陣防騎牆、推擠零穿牆、包圍大將真實戰損', () => {
       // (a) 水堀繞道過橋驗證：西翼 (264, 668) 進攻 Tier 1 必先經南側橋口 (420, 626) 繞開水堀！
       const w = new SIM.SimWorld({ seed: 95959, scale: '2000', playerFaction: 'attacker' });
@@ -8527,8 +8544,8 @@ body {
       this._syncStatCard();
       this._showTicker(
         faction === 'attacker'
-          ? `織田軍開戰（${this.sim.soldierCount}人）！v0.4.5：兩翼自動繞水堀過石橋・城門耐燒防誤開・真刀實槍流暢包抄與寫實戰場音效`
-          : `犬山城守戰（${this.sim.soldierCount}人）！v0.4.5：靜止守門絕不誤開、城門血量隨規模強化、槍陣正面高抗震不再輕易散形`,
+          ? `織田軍開戰（${this.sim.soldierCount}人）！v0.4.6：兩翼自動繞水堀過石橋・城門耐燒防誤開・真刀實槍流暢包抄與寫實戰場音效`
+          : `犬山城守戰（${this.sim.soldierCount}人）！v0.4.6：靜止守門絕不誤開、城門血量隨規模強化、槍陣正面高抗震不再輕易散形`,
         'ok'
       );
     }
