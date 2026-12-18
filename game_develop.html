@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#121514">
-  <title>犬山城攻防戰 v0.4.6 — 實機深度調校與痛點總修復版</title>
+  <title>犬山城攻防戰 v0.4.7 — 實機深度調校與痛點總修復版</title>
   <script>
     (function () {
       var errs = [];
@@ -39,7 +39,7 @@
     })();
   </script>
   <style>
-/* style.css — 犬山城攻防戰 v0.4.6 直覺雙端操控與動態情境 HUD 樣式表 */
+/* style.css — 犬山城攻防戰 v0.4.7 直覺雙端操控與動態情境 HUD 樣式表 */
 :root {
   --bg-ink: #121514;
   --panel-bg: rgba(18, 20, 22, 0.92);
@@ -704,7 +704,7 @@ body {
   <header class="top-bar">
     <div class="brand-pill">
       <span>犬山城攻防戰</span>
-      <span class="ver-tag">v0.4.6</span>
+      <span class="ver-tag">v0.4.7</span>
     </div>
 
     <div class="status-group">
@@ -727,7 +727,7 @@ body {
   </header>
 
   <div class="sub-strip">
-    <div id="battleTicker" class="ticker-text" data-level="info">v0.4.6：實機痛點總修復（城門防誤開＋耐燒・水堀繞橋・零穿牆・流暢包抄與真實殺傷・寫實戰國音效）</div>
+    <div id="battleTicker" class="ticker-text" data-level="info">v0.4.7：實機痛點總修復（城門防誤開＋耐燒・水堀繞橋・零穿牆・流暢包抄與真實殺傷・寫實戰國音效）</div>
     <button id="updatePill" class="update-pill" data-action="apply-update" hidden>發現新版｜點此更新</button>
   </div>
 
@@ -770,7 +770,7 @@ body {
   <!-- 開局規模與陣營選擇彈窗 -->
   <div id="startModal" class="modal-backdrop">
     <div class="modal-box">
-      <h2>犬山城攻防戰 v0.4.6 — 實機深度調校與痛點總修復版</h2>
+      <h2>犬山城攻防戰 v0.4.7 — 實機深度調校與痛點總修復版</h2>
       <p class="modal-sub">
         針對實機影片 7 大核心痛點全面根治：守軍靜止絕不誤開城門且城門血量隨規模放大、南側兩翼自動繞水堀過石橋、推擠與拉陣嚴格防騎牆／穿牆、過門不再誤觸散形、拉開近戰死鎖實現流暢包抄與真實屍山戰損，並以全濾波噪音擬音重寫寫實戰國音效。
       </p>
@@ -800,8 +800,8 @@ body {
   <!-- 戰局選單彈窗 -->
   <div id="menuModal" class="modal-backdrop" hidden>
     <div class="modal-box">
-      <h2>戰局選單（v0.4.6）</h2>
-      <div id="menuUpdateStatus" class="update-status">GitHub 版本檢測就緒（本地 v0.4.6）</div>
+      <h2>戰局選單（v0.4.7）</h2>
+      <div id="menuUpdateStatus" class="update-status">GitHub 版本檢測就緒（本地 v0.4.7）</div>
       <div id="menuCorpseStatus" class="update-status">即時幀率 60 FPS｜精細屍骸 0｜屍堆障礙格 0</div>
       <div class="menu-btns">
         <button class="menu-btn primary" data-action="close-modal" data-modal="menuModal">返回戰場</button>
@@ -2540,8 +2540,9 @@ body {
     const cs = gGrid.cellSize;
     const cols = gGrid.cols;
     const rows = gGrid.rows;
-    const head = gGrid.head;
-    const next = gGrid.next;
+    const headAtk = gGrid.headAtk;
+    const headDef = gGrid.headDef;
+    const nextFac = gGrid.nextFac;
 
     const sAlive = sim.sAlive;
     const sSquad = sim.sSquad;
@@ -2571,7 +2572,7 @@ body {
       sq.frameChargeHits = 0;
     }
 
-    // v0.4.6 快照推擠前座標，供推擠後硬牆檢定精準攔截跨層穿牆！
+    // v0.4.7 快照推擠前座標，供推擠後硬牆檢定精準攔截跨層穿牆！
     const sPrevX = sim.sPrevX;
     const sPrevZ = sim.sPrevZ;
     for (let i = 0; i < sim.soldierCount; i++) {
@@ -2604,178 +2605,197 @@ body {
       let bestED2 = ENGAGE_RANGE_SQ;
       let visited = 0;
 
-      // v0.4.6 中心優先 9 格掃描＋單格配額：永遠優先掃描自身所在格 (cx,cz)，杜絕北／西擁擠鄰格吃光遍歷額度！
-      for (let dir = 0; dir < 9 && visited < 56; dir++) {
+      const allyHead = facI === 0 ? headAtk : headDef;
+      const enemyHead = facI === 0 ? headDef : headAtk;
+
+      // (1) 友軍鏈結柔和防重疊（獨立額度，絕不與敵軍爭搶掃描配額！）
+      for (let dir = 0; dir < 9 && visited < 28; dir++) {
         const rx = cx + CELL_DX[dir];
         const rz = cz + CELL_DZ[dir];
         if (rx < 0 || rx >= cols || rz < 0 || rz >= rows) continue;
-        let o = head[rz * cols + rx];
+        let o = allyHead[rz * cols + rx];
         let cellVisited = 0;
         const cellCap = CELL_CAP[dir];
-        while (o !== -1 && cellVisited < cellCap && visited < 56) {
-            if (o !== i && sAlive[o]) {
-              const stO = sState[o];
-              if (stO !== ST_YAGURA) {
-                const dx = sX[i] - sX[o];
-                const dz = sZ[i] - sZ[o];
-                const d2 = dx * dx + dz * dz;
-
-                if (sFaction[o] === facI) {
-                  // ===== 友軍：坎尼密度統計＋柔和防重疊（單向配對 o > i 防重複計算） =====
-                  if (d2 < 7.3) {
-                    density++;
-                    if (o > i && d2 > 0.0001 && d2 < ALLY_MIN_D2 && stO !== ST_CLIMB) {
-                      const d = Math.sqrt(d2);
-                      const push = (ALLY_MIN_DIST - d) * 0.24;
-                      const nx = dx / d;
-                      const nz = dz / d;
-                      sX[i] += nx * push;
-                      sZ[i] += nz * push;
-                      sX[o] -= nx * push;
-                      sZ[o] -= nz * push;
-                    }
-                  }
-                } else {
-                  // ===== 敵我互動：近戰鎖敵 ＋ 剛體硬碰撞排斥 ＋ 質量動量衝撞！ =====
-                  const oClimbTop = stO === ST_CLIMB && sim.sClimbProg[o] > 0.58;
-                  if (d2 < bestED2 && sqI.moraleState !== 'ROUTING') {
-                    const oTier = MAP.getTierAt(sX[o], sZ[o]);
-                    if (myTier === oTier || oClimbTop) {
-                      bestED2 = d2;
-                      bestEnemy = o;
-                    }
-                  }
-
-                  // 敵我硬碰撞排斥（嚴格 o > i 單向配對：確保動量守恆與雙倍效能！）
-                  if (o > i && d2 < ENEMY_MIN_D2 && stO !== ST_CLIMB) {
-                    const oTier = MAP.getTierAt(sX[o], sZ[o]);
-                    if (myTier === oTier) {
-                      const sqO = squads[sSquad[o]];
-                      let d = Math.sqrt(d2);
-                      let nx, nz;
-                      if (d < 0.01) {
-                        // 極端重疊時依陣營朝向強行拉開
-                        nx = Math.cos(sqI.facing);
-                        nz = Math.sin(sqI.facing);
-                        d = 0.01;
-                      } else {
-                        nx = dx / d; // 由 o 指向 i
-                        nz = dz / d;
-                      }
-
-                      const overlap = ENEMY_MIN_DIST - d;
-                      const massI = sqI.def.mass || 1.0;
-                      const massO = sqO.def.mass || 1.0;
-
-                      // 檢查兩者是否遭受正面或側背撞擊（正面槍陣有完整抵抗力，側背抵抗力砍半）
-                      const fIx = Math.cos(sqI.facing), fIz = Math.sin(sqI.facing);
-                      const fOx = Math.cos(sqO.facing), fOz = Math.sin(sqO.facing);
-                      // i 面對 o 的方向為 (-nx, -nz)
-                      const iFacingEnemy = (fIx * (-nx) + fIz * (-nz)) > 0.1;
-                      const oFacingEnemy = (fOx * nx + fOz * nz) > 0.1;
-
-                      const resI = sqI.bracing * (iFacingEnemy ? 1.0 : 0.45) * (sStagger[i] > 0 ? 0.42 : 1.0);
-                      const resO = sqO.bracing * (oFacingEnemy ? 1.0 : 0.45) * (sStagger[o] > 0 ? 0.42 : 1.0);
-                      const totalRes = resI + resO + 0.001;
-
-                      // 質量＋抵抗力加權的剛體硬分離（重裝／槍陣紋絲不動，輕裝／薄線被推飛！）
-                      const shareI = resO / totalRes;
-                      const shareO = resI / totalRes;
-                      const sepScale = 0.92;
-                      sX[i] += nx * overlap * shareI * sepScale;
-                      sZ[i] += nz * overlap * shareI * sepScale;
-                      sX[o] -= nx * overlap * shareO * sepScale;
-                      sZ[o] -= nz * overlap * shareO * sepScale;
-
-                      sqI.frameEnemyContacts++;
-                      sqO.frameEnemyContacts++;
-
-                      // 計算衝鋒動量衝撞（i 衝向 o 的速度分量）
-                      const vIntoO = sVx[i] * (-nx) + sVz[i] * (-nz);
-                      const vIntoI = sVx[o] * nx + sVz[o] * nz;
-
-                      // (A) i 衝擊 o（屍堆阻道 Tier 2/3 時衝鋒動量歸 0！）
-                      const cSpecI = sim.corpseGrid ? sim.corpseGrid.getSpecAt(sX[i], sZ[i]) : null;
-                      const inDryI = MAP.isInDryMoat && MAP.isInDryMoat(sX[i], sZ[i]);
-                      const chargeMultI = inDryI ? 0 : (cSpecI ? cSpecI.chargeMult : 1.0);
-                      if (vIntoO > 3.2 && sChargeReady[i] > 0.30 && chargeMultI > 0.01) {
-                        const momentumI = massI * vIntoO * (sqI.def.charge * 0.075 + 0.65) * chargeMultI;
-                        const ratio = momentumI / Math.max(0.7, resO * 2.2);
-                        if (ratio > 0.32) {
-                          const kb = Math.min(18, 4.5 + ratio * 7.8);
-                          sKbVx[o] -= nx * kb;
-                          sKbVz[o] -= nz * kb;
-                          sStagger[o] = Math.max(sStagger[o], Math.min(0.85, 0.25 + ratio * 0.36));
-                          // 局部槽位彎曲讓位（重裝撞擊讓守軍局部凹陷！）
-                          const dent = Math.min(4.8, ratio * 2.4);
-                          sSlotX[o] -= nx * dent;
-                          sSlotZ[o] -= nz * dent;
-                          sqO.framePushReceived += ratio * 2.6;
-                          sqI.framePushDealt += ratio * 2.0;
-                          sqO.frameChargeHits++;
-                          if (sim.rand() < 0.22) {
-                            sim.pushEvent('CHARGE_IMPACT', sX[o], sZ[o], {
-                              angle: Math.atan2(-nz, -nx),
-                              heavy: massI >= 1.5
-                            });
-                          }
-                        } else {
-                          // 撞上高抵抗槍陣！攻方自身微幅彈回硬直
-                          sKbVx[i] += nx * 4.2;
-                          sKbVz[i] += nz * 4.2;
-                          sStagger[i] = Math.max(sStagger[i], 0.32);
-                        }
-                        sChargeReady[i] = 0;
-                      }
-
-                      // (B) o 衝擊 i（屍堆阻道 Tier 2/3 時衝鋒動量歸 0！）
-                      const cSpecO = sim.corpseGrid ? sim.corpseGrid.getSpecAt(sX[o], sZ[o]) : null;
-                      const inDryO = MAP.isInDryMoat && MAP.isInDryMoat(sX[o], sZ[o]);
-                      const chargeMultO = inDryO ? 0 : (cSpecO ? cSpecO.chargeMult : 1.0);
-                      if (vIntoI > 3.2 && sChargeReady[o] > 0.30 && chargeMultO > 0.01) {
-                        const momentumO = massO * vIntoI * (sqO.def.charge * 0.075 + 0.65) * chargeMultO;
-                        const ratio = momentumO / Math.max(0.7, resI * 2.2);
-                        if (ratio > 0.32) {
-                          const kb = Math.min(18, 4.5 + ratio * 7.8);
-                          sKbVx[i] += nx * kb;
-                          sKbVz[i] += nz * kb;
-                          sStagger[i] = Math.max(sStagger[i], Math.min(0.85, 0.25 + ratio * 0.36));
-                          const dent = Math.min(4.8, ratio * 2.4);
-                          sSlotX[i] += nx * dent;
-                          sSlotZ[i] += nz * dent;
-                          sqI.framePushReceived += ratio * 2.6;
-                          sqO.framePushDealt += ratio * 2.0;
-                          sqI.frameChargeHits++;
-                          if (sim.rand() < 0.22) {
-                            sim.pushEvent('CHARGE_IMPACT', sX[i], sZ[i], {
-                              angle: Math.atan2(nz, nx),
-                              heavy: massO >= 1.5
-                            });
-                          }
-                        } else {
-                          sKbVx[o] -= nx * 4.2;
-                          sKbVz[o] -= nz * 4.2;
-                          sStagger[o] = Math.max(sStagger[o], 0.32);
-                        }
-                        sChargeReady[o] = 0;
-                      }
-
-                      // (C) 持續肉搏擠壓推力（大隊重裝武士持續壓前，輕裝守軍節節後退！）
-                      const grindI = massI * (0.65 + sqI.def.meleeAtk * 0.032) * (sStagger[i] > 0 ? 0.3 : 1.0);
-                      const grindO = massO * (0.65 + sqO.def.meleeAtk * 0.032) * (sStagger[o] > 0 ? 0.3 : 1.0);
-                      sqI.framePushDealt += grindI * 0.06;
-                      sqO.framePushReceived += grindI * 0.06;
-                      sqO.framePushDealt += grindO * 0.06;
-                      sqI.framePushReceived += grindO * 0.06;
-                    }
-                  }
+        while (o !== -1 && cellVisited < cellCap && visited < 28) {
+          if (o !== i && sAlive[o]) {
+            const stO = sState[o];
+            if (stO !== ST_YAGURA) {
+              const dx = sX[i] - sX[o];
+              const dz = sZ[i] - sZ[o];
+              const d2 = dx * dx + dz * dz;
+              if (d2 < 7.3) {
+                density++;
+                if (o > i && d2 > 0.0001 && d2 < ALLY_MIN_D2 && stO !== ST_CLIMB) {
+                  const d = Math.sqrt(d2);
+                  const push = (ALLY_MIN_DIST - d) * 0.24;
+                  const nx = dx / d;
+                  const nz = dz / d;
+                  sX[i] += nx * push;
+                  sZ[i] += nz * push;
+                  sX[o] -= nx * push;
+                  sZ[o] -= nz * push;
                 }
               }
               visited++;
               cellVisited++;
             }
-            o = next[o];
           }
+          o = nextFac[o];
+        }
+      }
+
+      // 結合 4m×4m 精確同陣營人數場（O(1) 零截斷盲區：徹底杜絕高人數堆疊被鄰隊鏈結掩蓋！）
+      const exact4m = gGrid.getExactAllyCount4m(xi, zi, facI) - 1;
+      if (exact4m > density) density = exact4m;
+
+      // (2) 敵軍專用鏈結掃描：近戰鎖敵 ＋ 剛體硬碰撞排斥 ＋ 質量動量衝撞（永不被友軍人堆屏蔽！）
+      let eVisited = 0;
+      for (let dir = 0; dir < 9 && eVisited < 36; dir++) {
+        const rx = cx + CELL_DX[dir];
+        const rz = cz + CELL_DZ[dir];
+        if (rx < 0 || rx >= cols || rz < 0 || rz >= rows) continue;
+        let o = enemyHead[rz * cols + rx];
+        let cellVisited = 0;
+        const cellCap = CELL_CAP[dir];
+        while (o !== -1 && cellVisited < cellCap && eVisited < 36) {
+          if (sAlive[o]) {
+            const stO = sState[o];
+            if (stO !== ST_YAGURA) {
+              const dx = sX[i] - sX[o];
+              const dz = sZ[i] - sZ[o];
+              const d2 = dx * dx + dz * dz;
+
+              const oClimbTop = stO === ST_CLIMB && sim.sClimbProg[o] > 0.58;
+              if (d2 < bestED2 && sqI.moraleState !== 'ROUTING') {
+                const oTier = MAP.getTierAt(sX[o], sZ[o]);
+                if (myTier === oTier || oClimbTop) {
+                  bestED2 = d2;
+                  bestEnemy = o;
+                }
+              }
+
+              // 敵我硬碰撞排斥（嚴格 o > i 單向配對：確保動量守恆與雙倍效能！）
+              if (o > i && d2 < ENEMY_MIN_D2 && stO !== ST_CLIMB) {
+                const oTier = MAP.getTierAt(sX[o], sZ[o]);
+                if (myTier === oTier) {
+                  const sqO = squads[sSquad[o]];
+                  let d = Math.sqrt(d2);
+                  let nx, nz;
+                  if (d < 0.01) {
+                    nx = Math.cos(sqI.facing);
+                    nz = Math.sin(sqI.facing);
+                    d = 0.01;
+                  } else {
+                    nx = dx / d; // 由 o 指向 i
+                    nz = dz / d;
+                  }
+
+                  const overlap = ENEMY_MIN_DIST - d;
+                  const massI = sqI.def.mass || 1.0;
+                  const massO = sqO.def.mass || 1.0;
+
+                  const fIx = Math.cos(sqI.facing), fIz = Math.sin(sqI.facing);
+                  const fOx = Math.cos(sqO.facing), fOz = Math.sin(sqO.facing);
+                  const iFacingEnemy = (fIx * (-nx) + fIz * (-nz)) > 0.1;
+                  const oFacingEnemy = (fOx * nx + fOz * nz) > 0.1;
+
+                  const resI = sqI.bracing * (iFacingEnemy ? 1.0 : 0.45) * (sStagger[i] > 0 ? 0.42 : 1.0);
+                  const resO = sqO.bracing * (oFacingEnemy ? 1.0 : 0.45) * (sStagger[o] > 0 ? 0.42 : 1.0);
+                  const totalRes = resI + resO + 0.001;
+
+                  const shareI = resO / totalRes;
+                  const shareO = resI / totalRes;
+                  const sepScale = 0.92;
+                  sX[i] += nx * overlap * shareI * sepScale;
+                  sZ[i] += nz * overlap * shareI * sepScale;
+                  sX[o] -= nx * overlap * shareO * sepScale;
+                  sZ[o] -= nz * overlap * shareO * sepScale;
+
+                  sqI.frameEnemyContacts++;
+                  sqO.frameEnemyContacts++;
+
+                  const vIntoO = sVx[i] * (-nx) + sVz[i] * (-nz);
+                  const vIntoI = sVx[o] * nx + sVz[o] * nz;
+
+                  // (A) i 衝擊 o
+                  const cSpecI = sim.corpseGrid ? sim.corpseGrid.getSpecAt(sX[i], sZ[i]) : null;
+                  const inDryI = MAP.isInDryMoat && MAP.isInDryMoat(sX[i], sZ[i]);
+                  const chargeMultI = inDryI ? 0 : (cSpecI ? cSpecI.chargeMult : 1.0);
+                  if (vIntoO > 3.2 && sChargeReady[i] > 0.30 && chargeMultI > 0.01) {
+                    const momentumI = massI * vIntoO * (sqI.def.charge * 0.075 + 0.65) * chargeMultI;
+                    const ratio = momentumI / Math.max(0.7, resO * 2.2);
+                    if (ratio > 0.32) {
+                      const kb = Math.min(18, 4.5 + ratio * 7.8);
+                      sKbVx[o] -= nx * kb;
+                      sKbVz[o] -= nz * kb;
+                      sStagger[o] = Math.max(sStagger[o], Math.min(0.85, 0.25 + ratio * 0.36));
+                      const dent = Math.min(4.8, ratio * 2.4);
+                      sSlotX[o] -= nx * dent;
+                      sSlotZ[o] -= nz * dent;
+                      sqO.framePushReceived += ratio * 2.6;
+                      sqI.framePushDealt += ratio * 2.0;
+                      sqO.frameChargeHits++;
+                      if (sim.rand() < 0.22) {
+                        sim.pushEvent('CHARGE_IMPACT', sX[o], sZ[o], {
+                          angle: Math.atan2(-nz, -nx),
+                          heavy: massI >= 1.5
+                        });
+                      }
+                    } else {
+                      sKbVx[i] += nx * 4.2;
+                      sKbVz[i] += nz * 4.2;
+                      sStagger[i] = Math.max(sStagger[i], 0.32);
+                    }
+                    sChargeReady[i] = 0;
+                  }
+
+                  // (B) o 衝擊 i
+                  const cSpecO = sim.corpseGrid ? sim.corpseGrid.getSpecAt(sX[o], sZ[o]) : null;
+                  const inDryO = MAP.isInDryMoat && MAP.isInDryMoat(sX[o], sZ[o]);
+                  const chargeMultO = inDryO ? 0 : (cSpecO ? cSpecO.chargeMult : 1.0);
+                  if (vIntoI > 3.2 && sChargeReady[o] > 0.30 && chargeMultO > 0.01) {
+                    const momentumO = massO * vIntoI * (sqO.def.charge * 0.075 + 0.65) * chargeMultO;
+                    const ratio = momentumO / Math.max(0.7, resI * 2.2);
+                    if (ratio > 0.32) {
+                      const kb = Math.min(18, 4.5 + ratio * 7.8);
+                      sKbVx[i] += nx * kb;
+                      sKbVz[i] += nz * kb;
+                      sStagger[i] = Math.max(sStagger[i], Math.min(0.85, 0.25 + ratio * 0.36));
+                      const dent = Math.min(4.8, ratio * 2.4);
+                      sSlotX[i] += nx * dent;
+                      sSlotZ[i] += nz * dent;
+                      sqI.framePushReceived += ratio * 2.6;
+                      sqO.framePushDealt += ratio * 2.0;
+                      sqI.frameChargeHits++;
+                      if (sim.rand() < 0.22) {
+                        sim.pushEvent('CHARGE_IMPACT', sX[i], sZ[i], {
+                          angle: Math.atan2(nz, nx),
+                          heavy: massO >= 1.5
+                        });
+                      }
+                    } else {
+                      sKbVx[o] -= nx * 4.2;
+                      sKbVz[o] -= nz * 4.2;
+                      sStagger[o] = Math.max(sStagger[o], 0.32);
+                    }
+                    sChargeReady[o] = 0;
+                  }
+
+                  // (C) 持續肉搏擠壓推力
+                  const grindI = massI * (0.65 + sqI.def.meleeAtk * 0.032) * (sStagger[i] > 0 ? 0.3 : 1.0);
+                  const grindO = massO * (0.65 + sqO.def.meleeAtk * 0.032) * (sStagger[o] > 0 ? 0.3 : 1.0);
+                  sqI.framePushDealt += grindI * 0.06;
+                  sqO.framePushReceived += grindI * 0.06;
+                  sqO.framePushDealt += grindO * 0.06;
+                  sqI.framePushReceived += grindO * 0.06;
+                }
+              }
+              eVisited++;
+              cellVisited++;
+            }
+          }
+          o = nextFac[o];
+        }
       }
 
       sDensity[i] = density > 25 ? 25 : density;
@@ -2878,7 +2898,7 @@ body {
         sq.lineDisplacement *= 0.85;
       }
 
-      // ===== 陣形完整度 (Cohesion 0–100%) 動態演化（v0.4.6：過城門不再誤觸散形，僅真實戰鬥衝擊扣減！） =====
+      // ===== 陣形完整度 (Cohesion 0–100%) 動態演化（v0.4.7：過城門不再誤觸散形，僅真實戰鬥衝擊扣減！） =====
       let cohDelta = 0;
       if (sq.moraleState === 'ROUTING' || sq.climbingCount > 0) {
         cohDelta = -22 * dt;
@@ -3278,20 +3298,33 @@ body {
     }
   };
 
-  // 零 GC 靜態鏈結空間雜湊網格（Int32Array，專為萬人同屏設計）
+  // 零 GC 靜態分陣營雙鏈結空間雜湊網格 ＋ 4m×4m 精確 O(1) 坎尼密度場（v0.4.7：萬人極密混戰零截斷盲區！）
   class FastSpatialGrid {
     constructor(cellSize) {
       this.cellSize = cellSize || 12;
       this.cols = Math.ceil(MAP.WORLD_W / this.cellSize) + 2;
       this.rows = Math.ceil(MAP.WORLD_H / this.cellSize) + 2;
-      this.head = new Int32Array(this.cols * this.rows);
+      const nCells = this.cols * this.rows;
+      this.head = new Int32Array(nCells);
       this.next = new Int32Array(MAX_SOLDIERS);
-      this.head.fill(-1);
+      this.headAtk = new Int32Array(nCells);
+      this.headDef = new Int32Array(nCells);
+      this.nextFac = new Int32Array(MAX_SOLDIERS);
+      // 4m × 4m 精確同陣營人數密度場（225×190，完全不受鏈結截斷上限影響！）
+      this.dCols = Math.ceil(MAP.WORLD_W / 4);
+      this.dRows = Math.ceil(MAP.WORLD_H / 4);
+      this.densAtk = new Uint16Array(this.dCols * this.dRows);
+      this.densDef = new Uint16Array(this.dCols * this.dRows);
+      this.clear();
     }
     clear() {
       this.head.fill(-1);
+      this.headAtk.fill(-1);
+      this.headDef.fill(-1);
+      this.densAtk.fill(0);
+      this.densDef.fill(0);
     }
-    insert(idx, x, z) {
+    insert(idx, x, z, faction) {
       let cx = (x / this.cellSize) | 0;
       let cz = (z / this.cellSize) | 0;
       if (cx < 0) cx = 0; else if (cx >= this.cols) cx = this.cols - 1;
@@ -3299,6 +3332,30 @@ body {
       const cell = cz * this.cols + cx;
       this.next[idx] = this.head[cell];
       this.head[cell] = idx;
+
+      let dx = (x * 0.25) | 0;
+      let dz = (z * 0.25) | 0;
+      if (dx < 0) dx = 0; else if (dx >= this.dCols) dx = this.dCols - 1;
+      if (dz < 0) dz = 0; else if (dz >= this.dRows) dz = this.dRows - 1;
+      const dCell = dz * this.dCols + dx;
+
+      if (faction === 1) {
+        this.nextFac[idx] = this.headDef[cell];
+        this.headDef[cell] = idx;
+        this.densDef[dCell]++;
+      } else {
+        this.nextFac[idx] = this.headAtk[cell];
+        this.headAtk[cell] = idx;
+        this.densAtk[dCell]++;
+      }
+    }
+    getExactAllyCount4m(x, z, faction) {
+      let dx = (x * 0.25) | 0;
+      let dz = (z * 0.25) | 0;
+      if (dx < 0) dx = 0; else if (dx >= this.dCols) dx = this.dCols - 1;
+      if (dz < 0) dz = 0; else if (dz >= this.dRows) dz = this.dRows - 1;
+      const dCell = dz * this.dCols + dx;
+      return faction === 1 ? this.densDef[dCell] : this.densAtk[dCell];
     }
   }
 
@@ -3391,7 +3448,7 @@ body {
       // 表現層單幀事件佇列（血霧、刀弧、硝煙、永久殘跡烙印、音效、戰報）
       this.events = [];
 
-      // 城門實例（v0.4.6：血量隨千人／五千／萬人規模縮放 ＋ 每幀上限防瞬間秒破！）
+      // 城門實例（v0.4.7：血量隨千人／五千／萬人規模縮放 ＋ 每幀上限防瞬間秒破！）
       const gateHpMult = 1 + (this.scaleMult - 1) * 0.75;
       const yagHpMult = 1 + (this.scaleMult - 1) * 0.50;
       this.gates = MAP.GATES_DEF.map((g, idx) => {
@@ -4216,7 +4273,7 @@ body {
     _rebuildSpatialGrid() {
       this.grid.clear();
       for (let i = 0; i < this.soldierCount; i++) {
-        if (this.sAlive[i]) this.grid.insert(i, this.sX[i], this.sZ[i]);
+        if (this.sAlive[i]) this.grid.insert(i, this.sX[i], this.sZ[i], this.sFaction[i]);
       }
     }
 
@@ -4236,7 +4293,7 @@ body {
 
         g.tickDmg = 0;
 
-        // 檢測門洞周圍的友軍與敵軍（v0.4.6：僅當守軍「正主動行軍／潰退跨越此城門」時才開門；靜止卡門槍陣絕不幫敵人開門！）
+        // 檢測門洞周圍的友軍與敵軍（v0.4.7：僅當守軍「正主動行軍／潰退跨越此城門」時才開門；靜止卡門槍陣絕不幫敵人開門！）
         if ((this.tick + i) % 3 === 0) {
           let defCrossing = false;
           let defRoutingCross = false;
@@ -4684,7 +4741,7 @@ body {
 
         if (this.sAttackCd[i] > 0 || this.sStagger[i] > 0) continue;
 
-        // ===== v0.4.6 寫實白刃戰節奏（坎尼密度上限 1.75x，杜絕零傷亡死鎖，讓屍堆障礙真正堆起！） =====
+        // ===== v0.4.7 寫實白刃戰節奏（坎尼密度上限 1.75x，杜絕零傷亡死鎖，讓屍堆障礙真正堆起！） =====
         const dens = this.sDensity[i];
         const swingPenalty = dens > 6 ? (1 + Math.min(0.75, (dens - 6) * 0.10)) : 1.0;
         this.sAttackCd[i] = (0.95 + this.rand() * 0.40) * swingPenalty;
@@ -7967,7 +8024,7 @@ body {
 (function (global) {
   'use strict';
 
-  const APP_VERSION = '0.4.6';
+  const APP_VERSION = '0.4.7';
   const GITHUB_REPO = 'KPOUadmchecker/Game-develop';
   const GITHUB_RAW_VERSION = `https://raw.githubusercontent.com/${GITHUB_REPO}/main/version.json`;
   const GITHUB_RAW_HTML = `https://raw.githubusercontent.com/${GITHUB_REPO}/main/game_develop.html`;
@@ -7983,7 +8040,7 @@ body {
     return el && el.closest ? el.closest(selector) : null;
   }
 
-  // ==================== Web Audio 寫實擬音戰國音效引擎 (v0.4.6：全濾波噪音擬音，徹底消滅電子嗶啵雜音！) ====================
+  // ==================== Web Audio 寫實擬音戰國音效引擎 (v0.4.7：全濾波噪音擬音，徹底消滅電子嗶啵雜音！) ====================
   class SoundFX {
     constructor() {
       this.ctx = null;
@@ -8289,7 +8346,7 @@ body {
 
       const inlineH = document.querySelectorAll('[onclick],[onchange],[oninput]');
       assert(inlineH.length === 0, `發現 ${inlineH.length} 個內聯事件`);
-      assert(compareSemver('0.4.7', '0.4.6') === 1, '版號比對異常');
+      assert(compareSemver('0.4.8', '0.4.7') === 1, '版號比對異常');
       return `Hash=${a.computeWorldHash()}｜點地下令即解選/切隊/改走城門全過｜0 內聯事件`;
     });
 
@@ -8424,7 +8481,7 @@ body {
       return `三面斷崖阻絕 OK｜空堀移速 ${normalSpd}→${drySt.speed} m/s｜15軍團史實佈陣零卡死`;
     });
 
-    // 10. v0.4.6 實機影片 7 大痛點回歸驗證（水堀繞橋、防穿牆、過門不散形、包圍真實殺傷）
+    // 10. v0.4.7 實機影片 7 大痛點回歸驗證（水堀繞橋、防穿牆、過門不散形、包圍真實殺傷）
     check('10. 實機痛點總驗收', '水堀自動繞橋、拉陣防騎牆、推擠零穿牆、包圍大將真實戰損', () => {
       // (a) 水堀繞道過橋驗證：西翼 (264, 668) 進攻 Tier 1 必先經南側橋口 (420, 626) 繞開水堀！
       const w = new SIM.SimWorld({ seed: 95959, scale: '2000', playerFaction: 'attacker' });
@@ -8544,8 +8601,8 @@ body {
       this._syncStatCard();
       this._showTicker(
         faction === 'attacker'
-          ? `織田軍開戰（${this.sim.soldierCount}人）！v0.4.6：兩翼自動繞水堀過石橋・城門耐燒防誤開・真刀實槍流暢包抄與寫實戰場音效`
-          : `犬山城守戰（${this.sim.soldierCount}人）！v0.4.6：靜止守門絕不誤開、城門血量隨規模強化、槍陣正面高抗震不再輕易散形`,
+          ? `織田軍開戰（${this.sim.soldierCount}人）！v0.4.7：兩翼自動繞水堀過石橋・城門耐燒防誤開・真刀實槍流暢包抄與寫實戰場音效`
+          : `犬山城守戰（${this.sim.soldierCount}人）！v0.4.7：靜止守門絕不誤開、城門血量隨規模強化、槍陣正面高抗震不再輕易散形`,
         'ok'
       );
     }
